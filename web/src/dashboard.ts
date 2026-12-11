@@ -1852,7 +1852,25 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </button>
           </div>
 
-          <div id="protected-prompt-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-slate-800 bg-[#f8fafc] p-3 sm:p-4 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed overflow-x-auto lg:overflow-y-auto touch-scroll w-full min-w-0 lg:flex-1 lg:min-h-0 shadow-2xs">Submit a prompt to inspect the zero-PII payload sent to the AI model...</div>
+          <div id="protected-prompt-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-slate-800 bg-[#f8fafc] p-3 sm:p-4 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed overflow-x-auto lg:overflow-y-auto touch-scroll w-full min-w-0 lg:flex-1 lg:min-h-[120px] shadow-2xs">Submit a prompt to inspect the zero-PII payload sent to the AI model...</div>
+
+          <!-- Token Link Chain (Masked Token <-> Original Term) -->
+          <div id="token-link-chain-container" class="mt-4 pt-4 border-t border-groq-grayBorder flex flex-col min-h-0 lg:max-h-[46%] shrink-0">
+            <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
+              <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#f0523d]"></i>
+                Token Link Chain
+              </span>
+              <span id="token-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder">
+                0 Links
+              </span>
+            </div>
+            <div id="token-link-chain" class="space-y-2 overflow-y-auto pr-0.5 touch-scroll">
+              <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
+                Submit a prompt to view the token-to-term link chain...
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Parameters Drawer Backdrop for mobile -->
@@ -5201,12 +5219,52 @@ console.log(data.choices[0].message.content);</div>
       alert('AI Output copied to clipboard!');
     }
 
+    function renderTokenLinkChain(tokenMap) {
+      const chainEl = document.getElementById('token-link-chain');
+      const countEl = document.getElementById('token-link-count');
+      if (!chainEl) return;
+
+      const entries = Object.entries(tokenMap || {});
+      if (countEl) {
+        countEl.textContent = entries.length + (entries.length === 1 ? ' Link' : ' Links');
+      }
+
+      if (entries.length === 0) {
+        chainEl.innerHTML =
+          '<div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">' +
+          'No masked entities in current prompt.' +
+          '</div>';
+        return;
+      }
+
+      chainEl.innerHTML = entries
+        .map(([token, original]) => {
+          return (
+            '<div class="flex items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs">' +
+              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-semibold shrink-0">' +
+                '<span class="text-[10px]">🔒</span>' + escapeHtml(token) +
+              '</span>' +
+              '<span class="flex items-center text-groq-textSubtle shrink-0" aria-hidden="true">' +
+                '<span class="w-2.5 h-px bg-slate-300"></span>' +
+                '<span class="px-1 text-[11px] text-[#f0523d]">🔗</span>' +
+                '<span class="w-2.5 h-px bg-slate-300"></span>' +
+              '</span>' +
+              '<span class="text-groq-dark bg-white border border-groq-grayBorder rounded-md px-2 py-0.5 break-all min-w-0 flex-1">' +
+                escapeHtml(String(original)) +
+              '</span>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
     function clearResponse() {
       document.getElementById('welcome-message').classList.remove('hidden');
       const protText = document.getElementById('protected-prompt-text');
       if (protText) protText.textContent = 'Submit a prompt to inspect the zero-PII payload sent to the AI model...';
       const badge = document.getElementById('protected-entities-badge');
       if (badge) badge.textContent = 'Zero Raw PII';
+      renderTokenLinkChain({});
       const rehydBox = document.getElementById('output-rehydrated-container');
       if (rehydBox) rehydBox.classList.add('hidden');
       currentProtectedPrompt = '';
@@ -5593,6 +5651,7 @@ console.log(data.choices[0].message.content);</div>
           if (protBox) protBox.classList.remove('hidden');
           const protText = document.getElementById('protected-prompt-text');
           if (protText) protText.innerHTML = renderProtectedPrompt(protectedPrompt, tokenMap);
+          renderTokenLinkChain(tokenMap);
 
           // Render Output 2: AI Output with highlighted rehydration and hover tooltips
           const rehydBox = document.getElementById('output-rehydrated-container');
@@ -5657,6 +5716,7 @@ console.log(data.choices[0].message.content);</div>
           document.getElementById('welcome-message').classList.add('hidden');
           const protText = document.getElementById('protected-prompt-text');
           if (protText) protText.textContent = 'Request did not complete.';
+          renderTokenLinkChain({});
           const rehydBox = document.getElementById('output-rehydrated-container');
           if (rehydBox) rehydBox.classList.remove('hidden');
           const errObj = data.error || data;
