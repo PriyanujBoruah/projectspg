@@ -6,9 +6,20 @@
 
 export const ADMIN_EMAILS = new Set(["boruahpriyanuj2004@gmail.com"]);
 
-export function isAdminEmail(email?: string): boolean {
+export function isAdminEmail(email?: string, env?: any): boolean {
   if (!email) return false;
-  return ADMIN_EMAILS.has(email.toLowerCase().trim());
+  const normalized = email.toLowerCase().trim();
+  if (ADMIN_EMAILS.has(normalized)) return true;
+
+  const extraAdmins = env?.ADMIN_EMAILS || (globalThis as any).process?.env?.ADMIN_EMAILS;
+  if (typeof extraAdmins === "string" && extraAdmins.trim().length > 0) {
+    return extraAdmins
+      .split(",")
+      .map((e) => e.toLowerCase().trim())
+      .filter(Boolean)
+      .includes(normalized);
+  }
+  return false;
 }
 
 export type AccessLevel = "Pro" | "Free";
@@ -213,9 +224,13 @@ export async function createInvitationCode(
 
   let code = data.code?.trim().toUpperCase();
   if (!code) {
-    const part1 = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const part2 = Math.random().toString(36).substring(2, 6).toUpperCase();
-    code = `SPG-${part1}-${part2}`;
+    const bytes = new Uint8Array(4);
+    crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+    code = `SPG-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
   }
 
   const description = data.description?.trim() || "Partner Onboarding";

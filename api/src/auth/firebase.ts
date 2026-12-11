@@ -171,3 +171,23 @@ export async function verifyFirebaseIdToken(
     return null;
   }
 }
+
+/**
+ * Extracts and verifies a Firebase user from an Authorization Bearer header,
+ * ignoring ProjectSPG API keys (`Bearer spg_...`).
+ */
+export async function extractFirebaseUserFromHeader(
+  authHeader?: string | null
+): Promise<FirebaseUser | null> {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return null;
+  }
+  if (authHeader.toLowerCase().startsWith("bearer spg_")) {
+    return null;
+  }
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return null;
+  }
+  return verifyFirebaseIdToken(token);
+}

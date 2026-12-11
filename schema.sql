@@ -111,3 +111,17 @@ CREATE TABLE IF NOT EXISTS daily_usage_limits (
     updated_at INTEGER NOT NULL
 );
 
+-- =========================================================================
+-- Marketing / Free-Tier Lead Capture Table
+-- =========================================================================
+CREATE TABLE IF NOT EXISTS leads (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    company_asn TEXT,
+    country TEXT,
+    ip TEXT,
+    source TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
-  DEFAULT_PLATFORM_KEYS,
+  resolvePlatformKey,
   isFreeTierRequest,
   checkFreeTierRateLimit,
   checkProTierRateLimit,
@@ -21,11 +21,17 @@ describe("Free Tier Rate Limiter & Upstream Provider Keys", () => {
     (globalThis as any).__DISABLE_RATE_LIMIT__ = false;
   });
 
-  it("should provide pre-configured platform keys for all supported services", () => {
-    expect(DEFAULT_PLATFORM_KEYS.groq.startsWith("gsk_")).toBe(true);
-    expect(DEFAULT_PLATFORM_KEYS.gemini.startsWith("AQ.")).toBe(true);
-    expect(DEFAULT_PLATFORM_KEYS.openrouter.startsWith("sk-or-v1-")).toBe(true);
-    expect(DEFAULT_PLATFORM_KEYS.mistral.startsWith("mstrl_")).toBe(true);
+  it("should resolve platform keys from Worker env bindings and process.env without hardcoded secrets", () => {
+    const mockEnv = {
+      GROQ_API_KEY: "gsk_mock_env_key",
+      GEMINI_API_KEY: "AQ.mock_env_key",
+      OPENROUTER_API_KEY: "sk-or-v1-mock_env_key",
+      MISTRAL_API_KEY: "mstrl_mock_env_key",
+    };
+    expect(resolvePlatformKey("groq", mockEnv)).toBe("gsk_mock_env_key");
+    expect(resolvePlatformKey("gemini", mockEnv)).toBe("AQ.mock_env_key");
+    expect(resolvePlatformKey("openrouter", mockEnv)).toBe("sk-or-v1-mock_env_key");
+    expect(resolvePlatformKey("mistral", mockEnv)).toBe("mstrl_mock_env_key");
   });
 
   it("should identify free tier vs paid tier accurately", () => {

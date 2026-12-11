@@ -8,7 +8,10 @@ export type CanonicalCategory =
   | "europe_non_eu"
   | "africa"
   | "oceania"
-  | "corporate";
+  | "corporate"
+  | "sg_pdpa"
+  | "sg_mas"
+  | "sg_healthcare";
 
 export interface EntityRule {
   id: string;
@@ -32,6 +35,9 @@ export const CANONICAL_PACK_IDS = [
   "africa",
   "oceania",
   "corporate",
+  "sg_pdpa",
+  "sg_mas",
+  "sg_healthcare",
   "global",
 ] as const;
 
@@ -60,4 +66,16 @@ export const CANONICAL_PACK_ALIASES: Record<string, CanonicalCategory> = {
   africa: "africa",
   oceania: "oceania",
   corporate: "corporate",
+  sg_pdpa: "sg_pdpa",
+  "sg-pdpa": "sg_pdpa",
+  pdpa: "sg_pdpa",
+  sg_mas: "sg_mas",
+  "sg-mas": "sg_mas",
+  mas: "sg_mas",
+  sg_finance: "sg_mas",
+  "sg-finance": "sg_mas",
+  sg_healthcare: "sg_healthcare",
+  "sg-healthcare": "sg_healthcare",
+  sg_moh: "sg_healthcare",
+  "sg-moh": "sg_healthcare",
 };

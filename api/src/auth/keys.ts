@@ -35,6 +35,65 @@ const CACHE_TTL_MS = 60_000; // 1 minute
 
 // Local fallback store for environments without Cloudflare D1 binding
 const localKeyStore = new Map<string, ApiKeyRecord>();
+let isApiKeysTableInitialized = false;
+
+function extractByokProviders(record: {
+  byok_google_key?: string | null;
+  byok_mistral_key?: string | null;
+  byok_groq_key?: string | null;
+}): string[] {
+  const providers: string[] = [];
+  if (record.byok_google_key) providers.push("Google");
+  if (record.byok_mistral_key) providers.push("Mistral");
+  if (record.byok_groq_key) providers.push("Groq");
+  return providers;
+}
+
+function maskSecretPrefix(secret?: string | null): string | null {
+  return secret ? `${secret.slice(0, 4)}••••••••` : null;
+}
+
+function formatMaskedKeyRecord(row: any): ApiKeyRecord {
+  return {
+    ...row,
+    monthly_quota: row.tier === "pro" && row.monthly_quota < 100_000 ? 100_000 : row.monthly_quota,
+    byok_providers: extractByokProviders(row),
+    byok_google_key: maskSecretPrefix(row.byok_google_key),
+    byok_mistral_key: maskSecretPrefix(row.byok_mistral_key),
+    byok_groq_key: maskSecretPrefix(row.byok_groq_key),
+  } as ApiKeyRecord;
+}
+
+async function ensureApiKeysTable(db: any): Promise<void> {
+  if (isApiKeysTableInitialized || !db || typeof db.prepare !== "function") return;
+  try {
+    await db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS api_keys (
+           id TEXT PRIMARY KEY,
+           key_hash TEXT UNIQUE NOT NULL,
+           key_prefix TEXT NOT NULL,
+           name TEXT NOT NULL,
+           tier TEXT DEFAULT 'free',
+           monthly_quota INTEGER DEFAULT 10000,
+           requests_used INTEGER DEFAULT 0,
+           is_active INTEGER DEFAULT 1,
+           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+           user_id TEXT DEFAULT 'anonymous',
+           byok_google_key TEXT,
+           byok_mistral_key TEXT,
+           byok_groq_key TEXT
+         )`
+      )
+      .run();
+  } catch {}
+  for (const col of ["user_id", "byok_google_key", "byok_mistral_key", "byok_groq_key"]) {
+    try {
+      await db.prepare(`ALTER TABLE api_keys ADD COLUMN ${col} TEXT`).run();
+    } catch {}
+  }
+  isApiKeysTableInitialized = true;
+}
 
 /**
  * Hash raw API key with SHA-256 using standard Web Crypto
@@ -81,17 +140,18 @@ export async function createApiKey(
   const rawKey = generateRawKey(tier === "free" && name.toLowerCase().includes("test"));
   const keyHash = await hashApiKey(rawKey);
   const keyPrefix = rawKey.slice(0, 14) + "...";
-  const id = `key_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  const id = `key_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
   const createdAt = new Date().toISOString();
 
   const googleKey = byokKeys?.googleKey?.trim() || null;
   const mistralKey = byokKeys?.mistralKey?.trim() || null;
   const groqKey = byokKeys?.groqKey?.trim() || null;
 
-  const providers: string[] = [];
-  if (googleKey) providers.push("Google");
-  if (mistralKey) providers.push("Mistral");
-  if (groqKey) providers.push("Groq");
+  const providers = extractByokProviders({
+    byok_google_key: googleKey,
+    byok_mistral_key: mistralKey,
+    byok_groq_key: groqKey,
+  });
 
   let effectiveQuota: number;
   if (tier === "byok") {
@@ -122,41 +182,7 @@ export async function createApiKey(
 
   const db = env?.DB;
   if (db && typeof db.prepare === "function") {
-    // 1. Ensure table and columns exist
-    try {
-      await db
-        .prepare(
-          `CREATE TABLE IF NOT EXISTS api_keys (
-             id TEXT PRIMARY KEY,
-             key_hash TEXT UNIQUE NOT NULL,
-             key_prefix TEXT NOT NULL,
-             name TEXT NOT NULL,
-             tier TEXT DEFAULT 'free',
-             monthly_quota INTEGER DEFAULT 10000,
-             requests_used INTEGER DEFAULT 0,
-             is_active INTEGER DEFAULT 1,
-             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-             user_id TEXT DEFAULT 'anonymous',
-             byok_google_key TEXT,
-             byok_mistral_key TEXT,
-             byok_groq_key TEXT
-           )`
-        )
-        .run();
-    } catch {}
-
-    try {
-      await db.prepare(`ALTER TABLE api_keys ADD COLUMN user_id TEXT`).run();
-    } catch {}
-    try {
-      await db.prepare(`ALTER TABLE api_keys ADD COLUMN byok_google_key TEXT`).run();
-    } catch {}
-    try {
-      await db.prepare(`ALTER TABLE api_keys ADD COLUMN byok_mistral_key TEXT`).run();
-    } catch {}
-    try {
-      await db.prepare(`ALTER TABLE api_keys ADD COLUMN byok_groq_key TEXT`).run();
-    } catch {}
+    await ensureApiKeysTable(db);
 
     try {
       await db
@@ -211,11 +237,6 @@ export async function validateApiKey(rawKey: string, env: any): Promise<ApiKeyVa
         .bind(keyHash)
         .first();
       if (res) {
-        const providers: string[] = [];
-        if (res.byok_google_key) providers.push("Google");
-        if (res.byok_mistral_key) providers.push("Mistral");
-        if (res.byok_groq_key) providers.push("Groq");
-
         record = {
           id: res.id,
           key_prefix: res.key_prefix,
@@ -229,7 +250,7 @@ export async function validateApiKey(rawKey: string, env: any): Promise<ApiKeyVa
           byok_google_key: res.byok_google_key,
           byok_mistral_key: res.byok_mistral_key,
           byok_groq_key: res.byok_groq_key,
-          byok_providers: providers,
+          byok_providers: extractByokProviders(res),
         };
         inMemoryKeyCache.set(keyHash, { record, cachedAt: Date.now() });
       }
@@ -285,20 +306,7 @@ export async function listApiKeys(env: any, userId?: string): Promise<ApiKeyReco
       query += ` ORDER BY created_at DESC`;
       const res = await db.prepare(query).bind(...params).all();
       if (res && Array.isArray(res.results)) {
-        return (res.results as any[]).map((row) => {
-          const providers: string[] = [];
-          if (row.byok_google_key) providers.push("Google");
-          if (row.byok_mistral_key) providers.push("Mistral");
-          if (row.byok_groq_key) providers.push("Groq");
-          return {
-            ...row,
-            monthly_quota: row.tier === "pro" && row.monthly_quota < 100_000 ? 100_000 : row.monthly_quota,
-            byok_providers: providers,
-            byok_google_key: row.byok_google_key ? (row.byok_google_key.slice(0, 4) + "••••••••") : null,
-            byok_mistral_key: row.byok_mistral_key ? (row.byok_mistral_key.slice(0, 4) + "••••••••") : null,
-            byok_groq_key: row.byok_groq_key ? (row.byok_groq_key.slice(0, 4) + "••••••••") : null,
-          } as ApiKeyRecord;
-        });
+        return (res.results as any[]).map(formatMaskedKeyRecord);
       }
     } catch {
       // fallback to local store
@@ -309,19 +317,7 @@ export async function listApiKeys(env: any, userId?: string): Promise<ApiKeyReco
     keys = keys.filter((k) => k.user_id === userId);
   }
   return keys
-    .map((row) => {
-      const providers: string[] = [];
-      if (row.byok_google_key) providers.push("Google");
-      if (row.byok_mistral_key) providers.push("Mistral");
-      if (row.byok_groq_key) providers.push("Groq");
-      return {
-        ...row,
-        byok_providers: providers,
-        byok_google_key: row.byok_google_key ? (row.byok_google_key.slice(0, 4) + "••••••••") : null,
-        byok_mistral_key: row.byok_mistral_key ? (row.byok_mistral_key.slice(0, 4) + "••••••••") : null,
-        byok_groq_key: row.byok_groq_key ? (row.byok_groq_key.slice(0, 4) + "••••••••") : null,
-      } as ApiKeyRecord;
-    })
+    .map(formatMaskedKeyRecord)
     .sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );

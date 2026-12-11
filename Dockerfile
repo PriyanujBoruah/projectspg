@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci
 
-COPY src ./src
+COPY api/src ./api/src
 RUN npm run build
 
 # Hardened minimal production runtime container (~35MB)

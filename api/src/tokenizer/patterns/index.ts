@@ -15,6 +15,11 @@ import { EUROPEAN_UNION_RULES } from "./european_union";
 import { EUROPE_NON_EU_RULES } from "./europe_non_eu";
 import { AFRICA_RULES } from "./africa";
 import { OCEANIA_RULES } from "./oceania";
+import {
+  SG_PDPA_RULES,
+  SG_MAS_RULES,
+  SG_HEALTHCARE_RULES,
+} from "../../singapore";
 
 // Re-export types and individual pack collections
 export * from "./types";
@@ -41,6 +46,9 @@ export const ENTERPRISE_RULESET: Rule[] = [
   ...EUROPE_NON_EU_RULES,
   ...AFRICA_RULES,
   ...OCEANIA_RULES,
+  ...SG_PDPA_RULES,
+  ...SG_MAS_RULES,
+  ...SG_HEALTHCARE_RULES,
 ];
 
 /**
@@ -84,12 +92,18 @@ export function resolveActiveRules(categories?: string[]): {
 
   for (const raw of requested) {
     const slug = raw.toLowerCase().trim();
+    if (slug === "singapore" || slug === "sg") {
+      canonicalSet.add("sg_pdpa");
+      canonicalSet.add("sg_mas");
+      canonicalSet.add("sg_healthcare");
+      continue;
+    }
     const canonical = CANONICAL_PACK_ALIASES[slug];
     if (!canonical) {
       return {
         rules: [],
         resolvedPacks: [],
-        error: `Invalid pack ID '${raw}'. The API accepts Canonical Pack IDs (e.g. all, south_east_asia, asia_non_sea, north_america, south_america, european_union, europe_non_eu, africa, oceania, corporate, global).`,
+        error: `Invalid pack ID '${raw}'. The API accepts Canonical Pack IDs (e.g. all, singapore, sg_pdpa, sg_mas, sg_healthcare, south_east_asia, asia_non_sea, north_america, south_america, european_union, europe_non_eu, africa, oceania, corporate, global).`,
       };
     }
     canonicalSet.add(canonical);

@@ -524,7 +524,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
     expect(data.choices[0].message.content).toBe("Acknowledged secure@vault.io");
   });
 
-  it("should automatically forward with pre-configured Groq platform key when user has no key", async () => {
+  it("should automatically forward with Groq platform key from env when user has no key", async () => {
     let capturedUrl: string = "";
     let capturedAuth: string = "";
 
@@ -537,21 +537,25 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       );
     });
 
-    const res = await app.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: "Explain quantum computing" }],
-      }),
-    });
+    const res = await app.request(
+      "/v1/chat/completions",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [{ role: "user", content: "Explain quantum computing" }],
+        }),
+      },
+      { GROQ_API_KEY: "gsk_test_platform_groq_key" }
+    );
 
     expect(res.status).toBe(200);
     expect(capturedUrl).toBe("https://api.groq.com/openai/v1/chat/completions");
-    expect(capturedAuth.startsWith("Bearer gsk_")).toBe(true);
+    expect(capturedAuth).toBe("Bearer gsk_test_platform_groq_key");
   });
 
-  it("should automatically forward with pre-configured Google Gemini platform key when user has no key", async () => {
+  it("should automatically forward with Google Gemini platform key from env when user has no key", async () => {
     let capturedUrl: string = "";
     let capturedAuth: string = "";
 
@@ -564,18 +568,22 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       );
     });
 
-    const res = await app.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "gemini-2.5-flash",
-        messages: [{ role: "user", content: "Summarize this report" }],
-      }),
-    });
+    const res = await app.request(
+      "/v1/chat/completions",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gemini-2.5-flash",
+          messages: [{ role: "user", content: "Summarize this report" }],
+        }),
+      },
+      { GEMINI_API_KEY: "AQ.test_platform_gemini_key" }
+    );
 
     expect(res.status).toBe(200);
     expect(capturedUrl).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
-    expect(capturedAuth.startsWith("Bearer AQ.")).toBe(true);
+    expect(capturedAuth).toBe("Bearer AQ.test_platform_gemini_key");
   });
 
   it("should enforce 1 request per 15 seconds rate limit on free tier when enabled", async () => {

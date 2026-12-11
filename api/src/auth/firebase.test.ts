@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import app from "../index";
+import app from "../../../web/src/index";
 import { verifyFirebaseIdToken, FIREBASE_CONFIG } from "./firebase";
 import { createApiKey, listApiKeys } from "./keys";
 

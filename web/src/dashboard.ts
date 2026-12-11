@@ -384,6 +384,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
           <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
           <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
+          <a href="/command-center" id="nav-command-center" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Command Center</a>
           <button onclick="switchView('admin-invites')" id="nav-admin-invites" class="nav-item hidden text-purple-600 font-semibold hover:text-purple-800 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-purple-50">
             <i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i>
             <span>Admin Invites</span>
@@ -391,13 +392,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </nav>
       </div>
 
-      <!-- Right: Live Public Access Badge / User Profile -->
+      <!-- Right: User Profile -->
       <div class="flex items-center gap-2 sm:gap-3.5">
-        <!-- Live Public Access Badge (Shown when logged out) -->
-        <button id="btn-login-trigger" onclick="switchView('playground')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium text-xs shadow-2xs transition flex items-center gap-1.5 cursor-pointer" title="Zero-friction public access enabled">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Free Public Access</span>
-        </button>
 
         <!-- User Profile Dropdown (Shown when logged in) -->
         <div id="user-profile-menu-container" class="relative hidden flex items-center gap-2">
@@ -452,6 +448,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
       <button onclick="switchView('docs')" id="nav-mobile-docs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Docs</button>
+      <a href="/command-center" id="nav-mobile-command-center" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Command Center</a>
       <button onclick="switchView('admin-invites')" id="nav-mobile-admin-invites" class="nav-mobile-item hidden flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-purple-700 bg-purple-50 border border-purple-200 shadow-2xs">Admin Invites</button>
     </div>
 

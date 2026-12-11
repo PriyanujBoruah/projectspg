@@ -1,14 +1,20 @@
-import { Hono, Context } from "hono";
+import { Hono } from "hono";
 import { tokenize, rehydrate } from "../tokenizer/engine";
 import { saveTokenSession, getTokenSession, purgeTokenSession } from "../vault/session";
-import { computeSha256Fingerprint } from "../vault/crypto";
-import { recordAuditEvent, recordApiCallLog, AuditEntitySummary } from "../audit/logger";
+import { recordAuditEvent, recordApiCallLog } from "../audit/logger";
 import {
   resolveClientIdentifier,
   checkFreeTierRateLimit,
   createRateLimitErrorPayload,
   getRateLimitHeaders,
 } from "../auth/rate_limiter";
+import {
+  resolveCustomKeywords,
+  resolveCategories,
+  resolveEncryptionKey,
+  getExecutionCtx,
+  buildAuditEntitySummaries,
+} from "./request_helpers";
 
 export interface Env {
   DB?: D1Database;
@@ -20,59 +26,6 @@ const MAX_PAYLOAD_BYTES = 1_048_576; // 1 MB payload limit safeguard for Edge is
  * Data De-identification & Reversible Tokenization Engine Router
  */
 const tokenizationApp = new Hono<{ Bindings: Env }>();
-
-/**
- * Extract Custom Enterprise Entities/Keywords from request headers
- */
-function resolveCustomKeywords(c: Context): string[] {
-  const headerVal = c.req.header("x-custom-entities") || c.req.header("x-custom-keywords");
-  if (!headerVal) return [];
-
-  try {
-    const trimmed = headerVal.trim();
-    if (trimmed.startsWith("[")) {
-      return JSON.parse(trimmed);
-    }
-    return trimmed.split(",").map((s: string) => s.trim()).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Extract Detection Categories from request body or headers
- */
-function resolveCategories(c: Context, bodyCategories?: string[]): string[] {
-  if (Array.isArray(bodyCategories) && bodyCategories.length > 0) {
-    return bodyCategories;
-  }
-  const headerVal = c.req.header("x-detection-categories") || c.req.header("x-categories");
-  if (!headerVal) return [];
-
-  try {
-    const trimmed = headerVal.trim();
-    if (trimmed.startsWith("[")) {
-      return JSON.parse(trimmed);
-    }
-    return trimmed.split(",").map((s: string) => s.trim()).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Extract customer BYOK encryption key
- */
-function resolveEncryptionKey(c: Context, bodyKey?: string): string | undefined {
-  const headerKey = c.req.header("x-vault-encryption-key");
-  if (headerKey && headerKey.trim().length > 0) {
-    return headerKey.trim();
-  }
-  if (bodyKey && bodyKey.trim().length > 0) {
-    return bodyKey.trim();
-  }
-  return undefined;
-}
 
 // =========================================================================
 // 1. Data De-identification API: POST /tokenize (Anonymize Payload)
@@ -138,14 +91,8 @@ tokenizationApp.post("/tokenize", async (c) => {
       mode: body.mode || "structural",
       categories,
     });
-    const sessionId = `sess_tok_${Math.random().toString(36).substring(2, 12)}`;
-
-    let executionCtx;
-    try {
-      executionCtx = c.executionCtx;
-    } catch {
-      // In unit tests or runtimes without execution context
-    }
+    const sessionId = `sess_tok_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
+    const executionCtx = getExecutionCtx(c);
 
     const { expiresAt, isEncrypted } = await saveTokenSession(
       c.env?.DB,
@@ -159,16 +106,10 @@ tokenizationApp.post("/tokenize", async (c) => {
     const engineLatencyUs = Math.round((performance.now() - startTime) * 1000);
 
     // Compute non-PII SHA-256 fingerprints for SIEM telemetry
-    const entitySummaries: AuditEntitySummary[] = [];
-    for (const [token, originalVal] of Object.entries(tokenResult.tokenMap)) {
-      const fingerprint = await computeSha256Fingerprint(originalVal);
-      const entity = tokenResult.entitiesDetected.find((e) => e.token === token);
-      entitySummaries.push({
-        ruleId: entity?.type || "RULE_GENERIC",
-        token,
-        fingerprint,
-      });
-    }
+    const entitySummaries = await buildAuditEntitySummaries(
+      tokenResult.tokenMap,
+      tokenResult.entitiesDetected
+    );
 
     // Emit compliance SIEM audit event
     recordAuditEvent(
@@ -287,10 +228,7 @@ tokenizationApp.post("/detokenize", async (c) => {
     }
 
     let sessionStatus = "active";
-    let executionCtx;
-    try {
-      executionCtx = c.executionCtx;
-    } catch {}
+    const executionCtx = getExecutionCtx(c);
 
     if (body.purgeAfterRead === true) {
       await purgeTokenSession(c.env?.DB, body.sessionId, executionCtx);

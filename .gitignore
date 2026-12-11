@@ -8,6 +8,8 @@ dist/
 # Environment & Credentials
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 certs/
 *.pem
 *.key

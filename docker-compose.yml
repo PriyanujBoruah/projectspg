@@ -12,6 +12,7 @@ services:
     environment:
       - PORT=8787
       - NODE_ENV=production
+      - ON_PREM_MODE=true
       - OPENAI_BASE_URL=https://api.openai.com/v1
     restart: unless-stopped
     healthcheck:

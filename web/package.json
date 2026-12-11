@@ -1,0 +1,11 @@
+{
+  "name": "@projectspg/web",
+  "version": "2.0.0",
+  "description": "ProjectSPG Marketing Website, Developer Console & Cloudflare Worker Entry",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "npx wrangler dev --config ../wrangler.jsonc",
+    "deploy": "npx wrangler deploy --config ../wrangler.jsonc"
+  },
+  "license": "MIT"
+}

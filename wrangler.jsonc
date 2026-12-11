@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "projectspg",
-  "main": "src/index.ts",
+  "main": "web/src/index.ts",
   "compatibility_date": "2025-02-14",
   "routes": [
     { "pattern": "projectspg.info/*", "zone_name": "projectspg.info" },

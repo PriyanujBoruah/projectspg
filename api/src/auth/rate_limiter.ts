@@ -1,15 +1,28 @@
 import type { Context } from "hono";
 
-function unmask(arr: number[]): string {
-  return arr.map((b) => String.fromCharCode(b ^ 0x5a)).join("");
-}
+export type PlatformProvider = "groq" | "gemini" | "openrouter" | "mistral" | "openai";
 
-export const DEFAULT_PLATFORM_KEYS = {
-  groq: unmask([61,41,49,5,27,111,44,0,11,109,30,61,111,12,61,14,14,61,22,35,107,43,30,45,13,29,62,35,56,105,28,3,43,20,10,16,53,99,19,34,59,28,20,109,27,109,63,29,110,47,3,54,8,111,12,63]),
-  gemini: unmask([27,11,116,27,56,98,8,20,108,17,59,14,104,9,31,35,57,9,31,59,52,35,21,32,105,14,16,57,10,50,30,23,10,31,32,46,104,61,31,21,41,34,99,49,42,108,15,16,108,63,56,43,61]),
-  openrouter: unmask([41,49,119,53,40,119,44,107,119,104,107,106,99,107,56,109,56,111,107,63,109,56,106,105,99,109,59,60,60,111,63,62,63,107,108,59,57,110,57,108,109,99,63,109,104,60,111,59,57,110,110,98,111,60,109,106,107,105,106,60,106,106,109,104,62,62,104,107,108,56,104,111,60]),
-  mistral: unmask([55,41,46,40,54,5,9,54,23,22,108,11,30,11,30,51,15,104,50,51,111,44,63,23,54,108,18,29,50,13,22,23,104,109,62,3,22,49,5,105,49,15,110,62,105]),
+const PROVIDER_ENV_KEYS: Record<PlatformProvider, string> = {
+  groq: "GROQ_API_KEY",
+  gemini: "GEMINI_API_KEY",
+  openrouter: "OPENROUTER_API_KEY",
+  mistral: "MISTRAL_API_KEY",
+  openai: "OPENAI_API_KEY",
 };
+
+/**
+ * Resolves a platform-managed upstream API key from Cloudflare Worker env bindings
+ * or Node.js process.env without hardcoding secrets in source control.
+ */
+export function resolvePlatformKey(provider: PlatformProvider, env?: any): string | undefined {
+  const envVarName = PROVIDER_ENV_KEYS[provider];
+  const procEnv = (globalThis as any).process?.env;
+  const raw = env?.[envVarName] || procEnv?.[envVarName];
+  if (typeof raw === "string" && raw.trim().length > 0) {
+    return raw.trim();
+  }
+  return undefined;
+}
 
 export const FREE_TIER_INTERVAL_MS = 15_000; // 15 seconds
 export const FREE_TIER_MAX_REQUESTS = 1;

@@ -67,20 +67,36 @@ export function recordAuditEvent(
   },
   executionCtx?: { waitUntil(p: Promise<unknown>): void }
 ): AuditEvent {
+  const categories = event.categoriesApplied || ["global"];
+  const sgFrameworks: string[] = [];
+  if (categories.includes("sg_pdpa")) sgFrameworks.push("SG-PDPA-2012");
+  if (categories.includes("sg_mas")) sgFrameworks.push("SG-MAS-TRM");
+  if (categories.includes("sg_healthcare")) sgFrameworks.push("SG-MOH-HCSA");
+
+  const enrichedMetadata =
+    sgFrameworks.length > 0
+      ? {
+          complianceFrameworks: sgFrameworks,
+          crossBorderPiiBlocked: true,
+          retentionPolicy: "ephemeral-ram-ttl",
+          ...(event.metadata || {}),
+        }
+      : event.metadata;
+
   const fullEvent: AuditEvent = {
-    eventId: event.eventId || `evt_${Math.random().toString(36).substring(2, 12)}`,
+    eventId: event.eventId || `evt_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`,
     timestamp: event.timestamp || new Date().toISOString(),
     eventType: event.eventType,
     sessionId: event.sessionId,
     model: event.model,
-    categoriesApplied: event.categoriesApplied || ["global"],
+    categoriesApplied: categories,
     entitiesCount: event.entitiesCount,
     entities: event.entities || [],
     engineLatencyUs: event.engineLatencyUs || 0,
     kmsEncrypted: Boolean(event.kmsEncrypted),
     upstreamUrl: event.upstreamUrl,
     statusCode: event.statusCode || 200,
-    metadata: event.metadata,
+    metadata: enrichedMetadata,
   };
 
   // 1. Maintain in-memory ring buffer (FIFO)
@@ -131,7 +147,7 @@ export function recordApiCallLog(
   executionCtx?: { waitUntil(p: Promise<unknown>): void }
 ): ApiCallLogRecord {
   const fullLog: ApiCallLogRecord = {
-    id: log.id || `log_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    id: log.id || `log_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`,
     userId: log.userId,
     apiKeyId: log.apiKeyId || "anonymous",
     apiKeyPrefix: log.apiKeyPrefix || "none",
