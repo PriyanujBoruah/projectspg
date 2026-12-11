@@ -1763,9 +1763,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <!-- Col 2: Response -->
-        <div id="col-response" class="w-full lg:flex-1 flex flex-col justify-between p-2.5 sm:p-6 border-b lg:border-b-0 lg:border-r border-groq-grayBorder overflow-x-hidden overflow-y-visible lg:overflow-y-auto bg-white min-h-[340px] min-w-0 max-w-full">
-          <div>
-            <div class="flex items-center justify-between mb-4">
+        <div id="col-response" class="w-full lg:flex-1 flex flex-col justify-between p-2.5 sm:p-6 border-b lg:border-b-0 lg:border-r border-groq-grayBorder overflow-x-hidden overflow-y-visible lg:overflow-hidden bg-white min-h-[340px] min-w-0 max-w-full">
+          <div class="flex-1 flex flex-col min-h-0">
+            <div class="flex items-center justify-between mb-4 shrink-0">
               <span class="text-[11px] font-semibold text-groq-textMuted uppercase tracking-wider">RESPONSE</span>
               <div id="response-stats" class="text-[11px] font-mono text-groq-textSubtle">0 tokens • 0.00s</div>
             </div>
@@ -1796,8 +1796,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
 
             <!-- OUTPUT: AI Output (Rehydrated with Highlighted Parts) -->
-            <div id="output-rehydrated-container" class="hidden space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div id="output-rehydrated-container" class="hidden flex-1 flex flex-col min-h-0 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
                 <div class="flex items-center gap-2 flex-wrap min-w-0">
                   <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5 shrink-0">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#f0523d]"></i>
@@ -1813,7 +1813,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   <span>Copy</span>
                 </button>
               </div>
-              <div id="rehydrated-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-groq-dark bg-groq-grayBg p-3 sm:p-4 rounded-xl border border-groq-grayBorder text-xs font-mono leading-relaxed max-h-none lg:max-h-72 lg:overflow-y-auto"></div>
+              <div id="rehydrated-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-groq-dark bg-groq-grayBg p-3 sm:p-4 rounded-xl border border-groq-grayBorder text-xs font-mono leading-relaxed flex-1 min-h-0 overflow-y-auto"></div>
             </div>
           </div>
 
