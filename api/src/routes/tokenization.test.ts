@@ -355,4 +355,22 @@ describe("Data De-identification & Reversible Tokenization Engine Routes", () =>
     expect(errData.error.code).toBe("rate_limit_exceeded");
     expect(errData.error.message).toContain("1 protected request per 15 seconds");
   });
+
+  it("should detect full name after 'Patient Record:' and not falsely mask 'Record' as PERSON_1", async () => {
+    const text = "Patient Record: Johnathan Doe, Date of Birth 1982-04-12, MRN: MRN-984210, Phone: +1 415-555-2671. Advise on follow-up consultation dates.";
+    const tokRes = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        categories: ["all"],
+      }),
+    });
+
+    expect(tokRes.status).toBe(200);
+    const tokData: any = await tokRes.json();
+    expect(tokData.sanitizedText).toContain("Patient Record: PERSON_1");
+    expect(tokData.sanitizedText).not.toContain("Johnathan Doe");
+    expect(tokData.sanitizedText).toContain("PHONE_1");
+  });
 });

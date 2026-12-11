@@ -209,7 +209,8 @@ const NON_PERSON_WORDS = new Set([
   "product", "expense", "report", "file", "table", "group", "domain", "brand", "field",
   "server", "database", "host", "folder", "project", "item", "device", "model", "service",
   "account", "order", "invoice", "payment", "transaction", "amount", "total", "balance",
-  "name", "patient", "attending", "physician", "doctor", "surgeon", "hospital", "clinic", "department"
+  "name", "patient", "attending", "physician", "doctor", "surgeon", "hospital", "clinic", "department",
+  "record", "records", "profile", "summary", "history", "chart", "case", "entry", "note", "notes", "info", "details"
 ]);
 
 /**
