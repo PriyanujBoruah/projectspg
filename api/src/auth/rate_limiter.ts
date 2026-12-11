@@ -1,52 +1,10 @@
 import type { Context } from "hono";
 
-export type PlatformProvider = "groq" | "gemini" | "openrouter" | "mistral" | "openai";
-
-const PROVIDER_ENV_KEYS: Record<PlatformProvider, string> = {
-  groq: "GROQ_API_KEY",
-  gemini: "GEMINI_API_KEY",
-  openrouter: "OPENROUTER_API_KEY",
-  mistral: "MISTRAL_API_KEY",
-  openai: "OPENAI_API_KEY",
-};
-
-/**
- * Resolves a platform-managed upstream API key from Cloudflare Worker env bindings
- * or Node.js process.env without hardcoding secrets in source control.
- */
-export function resolvePlatformKey(provider: PlatformProvider, env?: any): string | undefined {
-  const envVarName = PROVIDER_ENV_KEYS[provider];
-  const procEnv = (globalThis as any).process?.env;
-  const raw = env?.[envVarName] || procEnv?.[envVarName];
-  if (typeof raw === "string" && raw.trim().length > 0) {
-    return raw.trim();
-  }
-  return undefined;
-}
-
 export const FREE_TIER_INTERVAL_MS = 15_000; // 15 seconds
 export const FREE_TIER_MAX_REQUESTS = 1;
 
 export const PRO_TIER_INTERVAL_MS = 5_000; // 5 seconds
 export const PRO_TIER_MAX_REQUESTS = 1;
-
-/**
- * Mistral Console Model Limits (from Mistral dashboard)
- * - ministral-3b-2512: 1,300,000 TPM | 12.50 RPS -> 80ms min interval
- * - ministral-8b-2512:   625,000 TPM |  3.13 RPS -> 320ms min interval
- * - codestral-2508:      625,000 TPM |  2.08 RPS -> 480ms min interval
- * - mistral-large-2512:  250,000 TPM |  1.00 RPS -> 1000ms min interval
- */
-export const MISTRAL_USAGE_LIMITS: Record<string, { rps: number; tpm: number; minIntervalMs: number }> = {
-  "ministral-3b-2512": { rps: 12.50, tpm: 1_300_000, minIntervalMs: 80 },
-  "spg-mini":          { rps: 12.50, tpm: 1_300_000, minIntervalMs: 80 },
-  "ministral-8b-2512": { rps: 3.13,  tpm: 625_000,   minIntervalMs: 320 },
-  "spg-pro":           { rps: 3.13,  tpm: 625_000,   minIntervalMs: 320 },
-  "codestral-2508":    { rps: 2.08,  tpm: 625_000,   minIntervalMs: 480 },
-  "spg-code":          { rps: 2.08,  tpm: 625_000,   minIntervalMs: 480 },
-  "mistral-large-2512": { rps: 1.00,  tpm: 250_000,   minIntervalMs: 1000 },
-  "spg-max":           { rps: 1.00,  tpm: 250_000,   minIntervalMs: 1000 },
-};
 
 export type TierLevel = "free" | "pro";
 
@@ -119,12 +77,7 @@ export async function checkRateLimit(
   options?: { tier?: TierLevel; model?: string; bypassTest?: boolean }
 ): Promise<RateLimitResult> {
   const tier: TierLevel = options?.tier || "free";
-  let intervalMs = tier === "pro" ? PRO_TIER_INTERVAL_MS : FREE_TIER_INTERVAL_MS;
-
-  // Calibrate interval dynamically to exact Mistral model RPS limits
-  if (tier === "free" && options?.model && MISTRAL_USAGE_LIMITS[options.model]) {
-    intervalMs = MISTRAL_USAGE_LIMITS[options.model].minIntervalMs;
-  }
+  const intervalMs = tier === "pro" ? PRO_TIER_INTERVAL_MS : FREE_TIER_INTERVAL_MS;
 
   // Allow test suites to bypass if explicitly requested
   if (options?.bypassTest || (globalThis as any).__DISABLE_RATE_LIMIT__ === true) {
@@ -262,15 +215,15 @@ export async function checkProTierRateLimit(
 /**
  * Generate wire-compatible Rate Limit Error response payload
  */
-export function createRateLimitErrorPayload(retryAfterSec: number, tier: TierLevel = "free", model?: string) {
+export function createRateLimitErrorPayload(retryAfterSec: number, tier: TierLevel = "free", _model?: string) {
   const isPro = tier === "pro";
-  const limitSec = isPro ? 5 : (model && MISTRAL_USAGE_LIMITS[model] ? Math.round((MISTRAL_USAGE_LIMITS[model].minIntervalMs / 1000) * 10) / 10 : 15);
+  const limitSec = isPro ? 5 : 15;
   const tierName = isPro ? "Pro" : "Free";
   const suggestion = isPro
     ? "or switch to BYOK mode for direct upstream zero-throttling routing."
     : "or add your own API key for unlimited access.";
 
-  const limitDescription = limitSec < 1 ? `capacity limit for ${model || "model"}` : `1 protected request per ${limitSec} seconds`;
+  const limitDescription = `1 protected request per ${limitSec} seconds`;
 
   return {
     error: {

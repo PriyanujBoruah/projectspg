@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { tokenize, rehydrate } from "../tokenizer/engine";
 import { StreamTokenBuffer } from "../tokenizer/stream";
-import { resolvePlatformKey } from "../auth/rate_limiter";
 import { getUserProfile } from "../auth/profile";
 import {
   resolveCustomKeywords,
@@ -80,28 +79,39 @@ geminiApp.post("/v1beta/models/:action{.+}", async (c) => {
   const upstreamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${actionParam}${urlObj.search || ""}`;
 
   const googKey = c.req.header("x-goog-api-key");
+  const queryKey = urlObj.searchParams.get("key");
   const byokGoogleKey = apiKeyRecord?.byok_google_key;
-  const isUserKey = Boolean(authHeader || googKey || byokGoogleKey);
+  const hasDirectBearer = Boolean(authHeader && !authHeader.toLowerCase().startsWith("bearer spg_"));
+  const isUserKey = Boolean(hasDirectBearer || googKey || queryKey || byokGoogleKey);
+
+  if (!isUserKey) {
+    return c.json(
+      {
+        error: {
+          message:
+            "Upstream Google Gemini API key required. Supply your own key via x-goog-api-key / Authorization header or configure Google BYOK.",
+          type: "authentication_error",
+          code: "upstream_api_key_missing",
+        },
+      },
+      401
+    );
+  }
 
   const limitBlocked = await enforceGatewayLimits(c, {
     apiKeyRecord,
     clientUserId,
     profile,
-    isByok: isUserKey,
+    isByok: true,
   });
   if (limitBlocked) return limitBlocked;
 
   const forwardHeaders: Record<string, string> = { "Content-Type": "application/json" };
-  if (authHeader) forwardHeaders["Authorization"] = authHeader;
+  if (hasDirectBearer) forwardHeaders["Authorization"] = authHeader;
   if (googKey) {
     forwardHeaders["x-goog-api-key"] = googKey;
   } else if (byokGoogleKey) {
     forwardHeaders["x-goog-api-key"] = byokGoogleKey;
-  } else if (!authHeader) {
-    const geminiKey = resolvePlatformKey("gemini", c.env);
-    if (geminiKey) {
-      forwardHeaders["x-goog-api-key"] = geminiKey;
-    }
   }
 
   let upstreamRes: Response;

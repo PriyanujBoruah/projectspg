@@ -114,18 +114,27 @@ openaiApp.post("/chat/completions", async (c) => {
 
   const auditEntities = await buildAuditEntitySummaries(combinedTokenMap, entitiesDetected);
 
-  // Step 2: Resolve Upstream Destination & Forward Sanitized Prompt
-  let upstreamBaseUrl = resolveUpstreamBaseUrl(c, requestedModel);
-  const hasUserOpenAiKey = authHeader.startsWith("Bearer sk-");
-  const hasServerOpenAiKey = Boolean(
-    (c.env as any)?.OPENAI_API_KEY || (globalThis as any).process?.env?.OPENAI_API_KEY
-  );
-  if (upstreamBaseUrl === "https://api.openai.com/v1" && !hasUserOpenAiKey && !hasServerOpenAiKey) {
-    upstreamBaseUrl = "https://api.mistral.ai/v1";
-  }
-
+  // Step 2: Resolve Upstream Destination & Verify User/BYOK Key
+  const upstreamBaseUrl = resolveUpstreamBaseUrl(c, requestedModel);
   const upstreamUrl = `${upstreamBaseUrl}/chat/completions`;
   const upstreamAuth = resolveUpstreamAuth(c, requestedModel, upstreamBaseUrl);
+  const isLocalUpstream =
+    upstreamBaseUrl.includes("localhost") ||
+    upstreamBaseUrl.includes("127.0.0.1") ||
+    upstreamBaseUrl.includes("host.docker.internal");
+
+  if (!upstreamAuth && !isLocalUpstream) {
+    return c.json(
+      createOpenAIError(
+        "Upstream provider API key required. Supply your own key via Authorization / x-goog-api-key header, or configure BYOK on your ProjectSPG API key.",
+        "authentication_error",
+        null,
+        "upstream_api_key_missing",
+        401
+      ),
+      401
+    );
+  }
 
   const upstreamPayload: any = { ...body, messages: sanitizedMessages };
   delete upstreamPayload.categories;
@@ -359,6 +368,23 @@ openaiApp.post("/embeddings", async (c) => {
   const upstreamBaseUrl = resolveUpstreamBaseUrl(c, body.model);
   const upstreamUrl = `${upstreamBaseUrl}/embeddings`;
   const upstreamAuth = resolveUpstreamAuth(c, body.model, upstreamBaseUrl);
+  const isLocalUpstream =
+    upstreamBaseUrl.includes("localhost") ||
+    upstreamBaseUrl.includes("127.0.0.1") ||
+    upstreamBaseUrl.includes("host.docker.internal");
+
+  if (!upstreamAuth && !isLocalUpstream) {
+    return c.json(
+      createOpenAIError(
+        "Upstream provider API key required for /v1/embeddings. Supply your own provider key via Authorization header or BYOK.",
+        "authentication_error",
+        null,
+        "upstream_api_key_missing",
+        401
+      ),
+      401
+    );
+  }
 
   const apiKeyRecord = (c as any).get("apiKeyRecord");
   const clientUserId = await resolveClientUserId(c, apiKeyRecord);

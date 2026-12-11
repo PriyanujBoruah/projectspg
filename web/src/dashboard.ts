@@ -1671,8 +1671,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <div class="flex items-center gap-2 sm:gap-4 shrink-0">
           <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">Playground</h2>
           <div class="bg-[#f3f4f6] p-0.5 rounded-lg flex items-center text-xs select-none">
-            <button id="btn-tier-free" onclick="switchPlaygroundTier('free')" class="px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer">Free</button>
-            <button id="btn-tier-byok" onclick="switchPlaygroundTier('byok')" class="px-2.5 sm:px-3 py-1 rounded-md text-groq-textMuted hover:text-groq-dark text-xs transition cursor-pointer flex items-center gap-1">
+            <button id="btn-tier-free" onclick="switchPlaygroundTier('free')" class="px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer" title="Test Privacy Layer without an LLM API key">Simulated AI</button>
+            <button id="btn-tier-byok" onclick="switchPlaygroundTier('byok')" class="px-2.5 sm:px-3 py-1 rounded-md text-groq-textMuted hover:text-groq-dark text-xs transition cursor-pointer flex items-center gap-1" title="Use your own OpenAI, Groq, Gemini, or Mistral API key">
               <span>BYOK</span>
               <span id="btn-tier-byok-lock" class="hidden text-amber-600 font-bold text-[10px]"><i data-lucide="lock" class="w-3 h-3"></i></span>
             </button>
@@ -1689,11 +1689,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
           <div class="relative max-w-[115px] xs:max-w-[130px] sm:max-w-none shrink min-w-0">
             <select id="playground-model" onchange="onModelChange()" class="appearance-none bg-white border border-groq-grayBorder text-groq-dark text-xs font-sans font-medium rounded-lg pl-2 sm:pl-3 pr-5 sm:pr-8 py-1.5 focus:border-gray-400 focus:outline-none cursor-pointer w-full truncate">
-              <optgroup label="Mistral AI (Free Public Access)">
-                <option value="ministral-8b-2512" data-provider="mistral" selected>ministral-8b-2512</option>
-                <option value="ministral-3b-2512" data-provider="mistral">ministral-3b-2512</option>
-                <option value="codestral-2508" data-provider="mistral">codestral-2508</option>
-                <option value="mistral-large-2512" data-provider="mistral">mistral-large-2512</option>
+              <optgroup label="AI Privacy Layer (Simulated)">
+                <option value="privacy-simulator-v2" data-provider="simulator" selected>privacy-simulator-v2</option>
               </optgroup>
             </select>
             <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-1.5 sm:right-2 top-2 pointer-events-none"></i>
@@ -5463,15 +5460,15 @@ console.log(data.choices[0].message.content);</div>
       const targetVal = preferredSelected || select.value;
       select.innerHTML = '';
 
-      const isFreeMode = (typeof playgroundTierMode !== 'undefined' && playgroundTierMode === 'free');
-      const groups = isFreeMode
+      const isSimMode = (typeof playgroundTierMode !== 'undefined' && playgroundTierMode === 'free');
+      const groups = isSimMode
         ? [
-            { label: 'Mistral AI (Free Public Access)', provider: 'mistral', items: catalog?.mistral?.length ? catalog.mistral : FREE_TIER_MODELS.mistral }
+            { label: 'AI Privacy Layer (Simulated)', provider: 'simulator', items: [{ id: 'privacy-simulator-v2', name: 'privacy-simulator-v2' }] }
           ]
         : [
-            { label: 'Groq Cloud (Ultra-Fast & Free)', provider: 'groq', items: catalog?.groq?.length ? catalog.groq : EXPANDED_FALLBACK_MODELS.groq },
-            { label: 'Google AI Studio (Free)', provider: 'google', items: catalog?.google?.length ? catalog.google : EXPANDED_FALLBACK_MODELS.google },
-            { label: 'Mistral AI (Free & Pro)', provider: 'mistral', items: catalog?.mistral?.length ? catalog.mistral : EXPANDED_FALLBACK_MODELS.mistral }
+            { label: 'Groq Cloud (BYOK)', provider: 'groq', items: catalog?.groq?.length ? catalog.groq : EXPANDED_FALLBACK_MODELS.groq },
+            { label: 'Google AI Studio (BYOK)', provider: 'google', items: catalog?.google?.length ? catalog.google : EXPANDED_FALLBACK_MODELS.google },
+            { label: 'Mistral AI (BYOK)', provider: 'mistral', items: catalog?.mistral?.length ? catalog.mistral : EXPANDED_FALLBACK_MODELS.mistral }
           ];
 
       let found = false;
@@ -5611,7 +5608,7 @@ console.log(data.choices[0].message.content);</div>
         if (byokKeysBtn) {
           byokKeysBtn.classList.add('hidden');
         }
-        renderPlaygroundModelDropdown(FREE_TIER_MODELS, 'ministral-8b-2512');
+        renderPlaygroundModelDropdown(FREE_TIER_MODELS, 'privacy-simulator-v2');
       } else {
         if (byokBtn) {
           byokBtn.className = 'px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer flex items-center gap-1';
@@ -5698,6 +5695,125 @@ console.log(data.choices[0].message.content);</div>
       if (window.lucide) lucide.createIcons();
 
       const t0 = performance.now();
+
+      // Simulated AI (Privacy-Only) Mode: zero external LLM API keys required
+      if (playgroundTierMode !== 'byok') {
+        try {
+          const simHeaders = {
+            'Content-Type': 'application/json',
+            'x-tokenization-mode': mode,
+            'x-detection-categories': 'all'
+          };
+          if (kmsKey) simHeaders['x-vault-encryption-key'] = kmsKey;
+
+          const tokRes = await fetch('/v1/tokenize', {
+            method: 'POST',
+            headers: simHeaders,
+            body: JSON.stringify({
+              text: userPrompt,
+              mode: mode,
+              categories: ['all'],
+              ttlSeconds: 300,
+              encryptionKey: kmsKey || undefined
+            })
+          });
+          const tokData = await tokRes.json();
+          document.getElementById('welcome-message').classList.add('hidden');
+
+          if (!tokRes.ok || tokData.error) {
+            const errMsg = tokData?.error?.message || ('HTTP ' + tokRes.status);
+            const rehydBox = document.getElementById('output-rehydrated-container');
+            if (rehydBox) rehydBox.classList.remove('hidden');
+            document.getElementById('rehydrated-text').innerHTML =
+              '<div class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-900 text-xs">' + escapeHtml(errMsg) + '</div>';
+            return;
+          }
+
+          const entities = Array.isArray(tokData.entitiesDetected) ? tokData.entitiesDetected : [];
+          const uniqueTokens = Array.from(new Set(entities.map(e => e.token).filter(Boolean)));
+          const tokenMap = {};
+
+          if (uniqueTokens.length > 0 && tokData.sessionId) {
+            const mapRes = await fetch('/v1/detokenize', {
+              method: 'POST',
+              headers: simHeaders,
+              body: JSON.stringify({
+                sessionId: tokData.sessionId,
+                tokenizedText: uniqueTokens.join('\\n'),
+                purgeAfterRead: false,
+                encryptionKey: kmsKey || undefined
+              })
+            });
+            if (mapRes.ok) {
+              const mapData = await mapRes.json();
+              const resolvedLines = (mapData.rehydratedText || '').split('\\n');
+              uniqueTokens.forEach((tok, idx) => {
+                if (resolvedLines[idx] !== undefined) tokenMap[tok] = resolvedLines[idx];
+              });
+            }
+          }
+
+          const bt = String.fromCharCode(96);
+          const tokenSummary = uniqueTokens.length > 0
+            ? uniqueTokens.map(t => '- Verified entity token ' + bt + t + bt + ' -> **' + t + '**').join('\\n')
+            : '- No sensitive PII detected in this prompt.';
+
+          const simulatedAiReply =
+            '### Simulated AI Privacy Layer Response\\n\\n' +
+            'Processed your **zero-PII sanitized prompt** safely without exposing raw data to any external model:\\n\\n' +
+            '> ' + (tokData.sanitizedText || '').replace(/\\n/g, '\\n> ') + '\\n\\n' +
+            '**Masked Token Verification:**\\n' + tokenSummary + '\\n\\n' +
+            '_Switch to **BYOK** mode in the top-left toggle to run this same protected flow against your own OpenAI, Groq, Gemini, or Mistral API key._';
+
+          const detokRes = await fetch('/v1/detokenize', {
+            method: 'POST',
+            headers: simHeaders,
+            body: JSON.stringify({
+              sessionId: tokData.sessionId,
+              tokenizedText: simulatedAiReply,
+              purgeAfterRead: true,
+              encryptionKey: kmsKey || undefined
+            })
+          });
+          const detokData = detokRes.ok ? await detokRes.json() : { rehydratedText: simulatedAiReply };
+          const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+
+          currentProtectedPrompt = tokData.sanitizedText || userPrompt;
+          currentRehydratedText = detokData.rehydratedText || simulatedAiReply;
+
+          const badge = document.getElementById('protected-entities-badge');
+          const count = tokData.entitiesCount || 0;
+          if (badge) badge.textContent = count + (count === 1 ? ' Entity Masked' : ' Entities Masked');
+
+          const protText = document.getElementById('protected-prompt-text');
+          if (protText) protText.innerHTML = renderProtectedPrompt(currentProtectedPrompt, tokenMap);
+          renderTokenLinkChain(tokenMap);
+
+          const rehydBox = document.getElementById('output-rehydrated-container');
+          if (rehydBox) rehydBox.classList.remove('hidden');
+          const rehydText = document.getElementById('rehydrated-text');
+          if (rehydText) rehydText.innerHTML = renderHighlightedRehydration(currentRehydratedText, tokenMap);
+
+          document.getElementById('response-stats').textContent = 'Simulated AI • ' + elapsedSec + 's';
+        } catch (simErr) {
+          document.getElementById('welcome-message').classList.add('hidden');
+          const rehydBox = document.getElementById('output-rehydrated-container');
+          if (rehydBox) rehydBox.classList.remove('hidden');
+          document.getElementById('rehydrated-text').innerHTML =
+            '<div class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-900 text-xs">Simulator Error: ' + escapeHtml(simErr?.message || String(simErr)) + '</div>';
+        } finally {
+          if (btn) {
+            btn.innerHTML = '<span>Submit</span><span class="hidden sm:inline text-[11px] font-mono text-groq-textSubtle">Ctrl + ↵</span>';
+            btn.disabled = false;
+          }
+          if (quickBtn) {
+            quickBtn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i><span>Submit</span>';
+            quickBtn.disabled = false;
+          }
+          if (window.lucide) lucide.createIcons();
+        }
+        return;
+      }
 
       try {
         const headers = {

@@ -1,5 +1,4 @@
 import { Context } from "hono";
-import { resolvePlatformKey } from "../auth/rate_limiter";
 
 export const LIMITED_ALLOWED_MISTRAL_MODELS = new Set([
   "ministral-3b-2512",
@@ -117,8 +116,8 @@ export function resolveUpstreamBaseUrl(c: Context, model?: string): string {
 }
 
 /**
- * Resolve Authorization / API Key for upstream LLM provider.
- * Falls back to platform free-tier key if user hasn't provided their own key.
+ * Resolve Authorization / API Key for upstream LLM provider (strictly BYOK / user-supplied).
+ * Returns null if the caller has not supplied an upstream provider key.
  */
 export function resolveUpstreamAuth(
   c: Context,
@@ -174,37 +173,5 @@ export function resolveUpstreamAuth(
     }
   }
 
-  // 3. Platform free-tier fallback keys (resolved from Worker env or process.env)
-  if (url.includes("generativelanguage.googleapis.com") || isGoogleModel(modelLower)) {
-    const key = resolvePlatformKey("gemini", c.env);
-    if (key) return { headerName: "Authorization", headerValue: `Bearer ${key}`, isUserKey: false };
-  }
-
-  if (url.includes("mistral.ai") || isMistralModel(modelLower)) {
-    const key = resolvePlatformKey("mistral", c.env);
-    if (key) return { headerName: "Authorization", headerValue: `Bearer ${key}`, isUserKey: false };
-  }
-
-  if (url.includes("groq.com") || isGroqModel(modelLower)) {
-    const key = resolvePlatformKey("groq", c.env);
-    if (key) return { headerName: "Authorization", headerValue: `Bearer ${key}`, isUserKey: false };
-  }
-
-  if (url.includes("openrouter.ai") || modelLower.includes("/") || modelLower.includes("oss")) {
-    const key = resolvePlatformKey("openrouter", c.env);
-    if (key) return { headerName: "Authorization", headerValue: `Bearer ${key}`, isUserKey: false };
-  }
-
-  if (url.includes("api.openai.com")) {
-    const envOpenAiKey = resolvePlatformKey("openai", c.env);
-    if (envOpenAiKey) {
-      return { headerName: "Authorization", headerValue: `Bearer ${envOpenAiKey}`, isUserKey: false };
-    }
-  }
-
-  const defaultKey = resolvePlatformKey("groq", c.env);
-  if (defaultKey) {
-    return { headerName: "Authorization", headerValue: `Bearer ${defaultKey}`, isUserKey: false };
-  }
   return null;
 }

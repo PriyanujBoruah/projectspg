@@ -109,7 +109,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         model: "gpt-4o",
         messages: [
@@ -164,7 +164,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         model: "gpt-4o",
         stream: true,
@@ -213,7 +213,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         model: "gpt-4o",
         messages: [{ role: "user", content: "Query user john@doe.org" }],
@@ -242,6 +242,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer sk-test-byok-key",
         "x-custom-keywords": "ProjectApollo, ProjectHelios",
       },
       body: JSON.stringify({
@@ -270,6 +271,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer gsk-test-byok-key",
         "x-upstream-base-url": "https://api.groq.com/openai/v1",
       },
       body: JSON.stringify({
@@ -308,7 +310,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         messages: [{ role: "user", content: "Hello" }],
       }),
@@ -335,7 +337,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/v1/embeddings", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         model: "text-embedding-3-small",
         input: "Customer email is confidential@corp.com",
@@ -366,7 +368,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const res = await app.request("/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         messages: [{ role: "user", content: "Ping" }],
       }),
@@ -471,7 +473,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const completionRes = await app.request("/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer sk-test-byok-key" },
       body: JSON.stringify({
         model: "gpt-4o",
         messages: [{ role: "user", content: "Reach out to audit.user@corp.com" }],
@@ -509,6 +511,7 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": "Bearer sk-test-byok-key",
         "x-vault-encryption-key": "customer-kms-secret-key-42",
       },
       body: JSON.stringify({
@@ -524,155 +527,63 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
     expect(data.choices[0].message.content).toBe("Acknowledged secure@vault.io");
   });
 
-  it("should automatically forward with Groq platform key from env when user has no key", async () => {
-    let capturedUrl: string = "";
-    let capturedAuth: string = "";
+  it("should reject requests without a user or BYOK upstream key with 401 upstream_api_key_missing", async () => {
+    const res = await app.request("/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [{ role: "user", content: "Explain quantum computing" }],
+      }),
+    });
 
-    globalThis.fetch = vi.fn().mockImplementation(async (url: string, init: any) => {
-      capturedUrl = url;
-      capturedAuth = init.headers["Authorization"];
+    expect(res.status).toBe(401);
+    const data: any = await res.json();
+    expect(data.error.code).toBe("upstream_api_key_missing");
+  });
+
+  it("should reject Gemini native requests without a user or BYOK Google key with 401", async () => {
+    const res = await app.request("/v1/v1beta/models/gemini-2.5-flash:generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Summarize this report" }] }],
+      }),
+    });
+
+    expect(res.status).toBe(401);
+    const data: any = await res.json();
+    expect(data.error.code).toBe("upstream_api_key_missing");
+  });
+
+  it("should allow rapid BYOK requests without platform burst throttling", async () => {
+    (globalThis as any).__DISABLE_RATE_LIMIT__ = false;
+
+    globalThis.fetch = vi.fn().mockImplementation(async () => {
       return new Response(
-        JSON.stringify({ choices: [{ message: { content: "Groq response" } }] }),
+        JSON.stringify({ choices: [{ message: { content: "OK" } }] }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
     });
 
-    const res = await app.request(
-      "/v1/chat/completions",
-      {
+    for (let i = 0; i < 3; i++) {
+      const res = await app.request("/v1/chat/completions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer gsk_user_byok_key",
+          "cf-connecting-ip": "198.51.100.42",
+        },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
-          messages: [{ role: "user", content: "Explain quantum computing" }],
+          messages: [{ role: "user", content: `BYOK call ${i}` }],
         }),
-      },
-      { GROQ_API_KEY: "gsk_test_platform_groq_key" }
-    );
-
-    expect(res.status).toBe(200);
-    expect(capturedUrl).toBe("https://api.groq.com/openai/v1/chat/completions");
-    expect(capturedAuth).toBe("Bearer gsk_test_platform_groq_key");
+      });
+      expect(res.status).toBe(200);
+    }
   });
 
-  it("should automatically forward with Google Gemini platform key from env when user has no key", async () => {
-    let capturedUrl: string = "";
-    let capturedAuth: string = "";
-
-    globalThis.fetch = vi.fn().mockImplementation(async (url: string, init: any) => {
-      capturedUrl = url;
-      capturedAuth = init.headers["Authorization"];
-      return new Response(
-        JSON.stringify({ choices: [{ message: { content: "Gemini response" } }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-    });
-
-    const res = await app.request(
-      "/v1/chat/completions",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "gemini-2.5-flash",
-          messages: [{ role: "user", content: "Summarize this report" }],
-        }),
-      },
-      { GEMINI_API_KEY: "AQ.test_platform_gemini_key" }
-    );
-
-    expect(res.status).toBe(200);
-    expect(capturedUrl).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
-    expect(capturedAuth).toBe("Bearer AQ.test_platform_gemini_key");
-  });
-
-  it("should enforce 1 request per 15 seconds rate limit on free tier when enabled", async () => {
-    (globalThis as any).__DISABLE_RATE_LIMIT__ = false;
-
-    globalThis.fetch = vi.fn().mockImplementation(async () => {
-      return new Response(
-        JSON.stringify({ choices: [{ message: { content: "OK" } }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-    });
-
-    // 1st request -> 200 OK
-    const res1 = await app.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.42" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: "Test call 1" }],
-      }),
-    });
-    expect(res1.status).toBe(200);
-
-    // 2nd request immediately -> 429 Too Many Requests
-    const res2 = await app.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.42" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: "Test call 2" }],
-      }),
-    });
-    expect(res2.status).toBe(429);
-    expect(res2.headers.get("Retry-After")).toBeDefined();
-    expect(res2.headers.get("x-ratelimit-period")).toBe("15s");
-
-    const errData: any = await res2.json();
-    expect(errData.error.code).toBe("rate_limit_exceeded");
-    expect(errData.error.message).toContain("1 protected request per 15 seconds");
-  });
-
-  it("should enforce 1 request per 5 seconds rate limit on Pro tier when enabled", async () => {
-    (globalThis as any).__DISABLE_RATE_LIMIT__ = false;
-
-    const testApp = new Hono();
-    testApp.use("*", async (c, next) => {
-      (c as any).set("apiKeyRecord", { id: "test_pro_key_rl", user_id: "test_pro_user_rl", tier: "pro" });
-      await next();
-    });
-    testApp.route("/v1", openaiApp);
-
-    globalThis.fetch = vi.fn().mockImplementation(async () => {
-      return new Response(
-        JSON.stringify({ choices: [{ message: { content: "OK" } }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-    });
-
-    // 1st request -> 200 OK
-    const res1 = await testApp.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: "Pro call 1" }],
-      }),
-    });
-    expect(res1.status).toBe(200);
-
-    // 2nd request immediately -> 429 Too Many Requests
-    const res2 = await testApp.request("/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: "Pro call 2" }],
-      }),
-    });
-    expect(res2.status).toBe(429);
-    expect(res2.headers.get("Retry-After")).toBeDefined();
-    expect(res2.headers.get("x-ratelimit-period")).toBe("5s");
-
-    const errData: any = await res2.json();
-    expect(errData.error.code).toBe("rate_limit_exceeded");
-    expect(errData.error.tier).toBe("pro");
-    expect(errData.error.message).toContain("1 protected request per 5 seconds");
-  });
-
-  it("should correctly route specific playground models to Groq, Google AI Studio, and Mistral AI", async () => {
+  it("should correctly route specific playground models to Groq, Google AI Studio, and Mistral AI with BYOK keys", async () => {
     let capturedUrl = "";
     let capturedBody: any = null;
     globalThis.fetch = vi.fn().mockImplementation(async (url: string, init: any) => {
@@ -684,21 +595,21 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       });
     });
 
-    // 1. Groq Cloud: openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b
+    // 1. Groq Cloud
     for (const model of ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]) {
       await app.request("/v1/chat/completions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer gsk_test_key" },
         body: JSON.stringify({ model, messages: [{ role: "user", content: "hi" }] }),
       });
       expect(capturedUrl).toBe("https://api.groq.com/openai/v1/chat/completions");
     }
 
-    // 2. Google AI Studio: gemma-4-26b-it (normalized to a4b), gemma-4-31b-it
+    // 2. Google AI Studio
     for (const model of ["gemma-4-26b-it", "gemma-4-31b-it", "gemma-4-26b-a4b-it"]) {
       await app.request("/v1/chat/completions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer AIzaSyTestKey" },
         body: JSON.stringify({ model, messages: [{ role: "user", content: "hi" }] }),
       });
       expect(capturedUrl).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
@@ -707,18 +618,18 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       }
     }
 
-    // 3. Mistral AI: codestral-2508, ministral-8b-2512, ministral-14b-2512, mistral-large-2512
+    // 3. Mistral AI
     for (const model of ["codestral-2508", "ministral-8b-2512", "ministral-14b-2512", "mistral-large-2512"]) {
       await app.request("/v1/chat/completions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer mistral_test_key" },
         body: JSON.stringify({ model, messages: [{ role: "user", content: "hi" }] }),
       });
       expect(capturedUrl).toBe("https://api.mistral.ai/v1/chat/completions");
     }
   });
 
-  it("should allow accounts full access to all models without restriction", async () => {
+  it("should allow BYOK accounts full access to all models without restriction", async () => {
     await saveUserProfile({}, {
       userId: "test_unrestricted_user",
       name: "Standard User",
@@ -728,7 +639,13 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
 
     const testApp = new Hono();
     testApp.use("*", async (c, next) => {
-      (c as any).set("apiKeyRecord", { user_id: "test_unrestricted_user", tier: "free" });
+      (c as any).set("apiKeyRecord", {
+        user_id: "test_unrestricted_user",
+        tier: "byok",
+        byok_google_key: "AIzaSyByokTest",
+        byok_mistral_key: "mistral_byok_test",
+        byok_groq_key: "gsk_byok_test",
+      });
       await next();
     });
     testApp.route("/v1", openaiApp);
@@ -742,7 +659,6 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       )
     );
 
-    // All models succeed without gating
     for (const model of ["codestral-2508", "ministral-8b-2512", "ministral-14b-2512", "mistral-large-2512", "openai/gpt-oss-120b", "gemma-4-31b-it"]) {
       const res = await testApp.request("/v1/chat/completions", {
         method: "POST",
@@ -752,7 +668,6 @@ describe("OpenAI Drop-In Wire-Compatible Proxy (/v1/chat/completions)", () => {
       expect(res.status).toBe(200);
     }
 
-    // Native Gemini route also succeeds
     const geminiRes = await testApp.request("/v1/v1beta/models/gemini-1.5-flash:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
