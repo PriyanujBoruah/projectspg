@@ -1813,7 +1813,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   <span>Copy</span>
                 </button>
               </div>
-              <div id="rehydrated-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-groq-dark bg-groq-grayBg p-3 sm:p-4 rounded-xl border border-groq-grayBorder text-xs font-mono leading-relaxed flex-1 min-h-0 overflow-y-auto"></div>
+              <div id="rehydrated-text" class="break-words [overflow-wrap:anywhere] max-w-full text-groq-dark bg-groq-grayBg p-3.5 sm:p-4 rounded-xl border border-groq-grayBorder text-[13px] font-sans leading-relaxed flex-1 min-h-0 overflow-y-auto space-y-1.5"></div>
             </div>
           </div>
 
@@ -5139,14 +5139,91 @@ console.log(data.choices[0].message.content);</div>
       return result;
     }
 
-    function renderHighlightedRehydration(text, tokenMap) {
-      if (!text) return '';
-      if (!tokenMap || Object.keys(tokenMap).length === 0) {
-        return escapeHtml(text);
+    function renderSafeMarkdown(rawEscapedText) {
+      let md = rawEscapedText;
+      const codeBlocks = [];
+
+      // 1. Protect fenced code blocks first
+      const fencedRe = new RegExp('\\\\x60\\\\x60\\\\x60([a-zA-Z0-9_-]*)\\\\r?\\\\n([\\\\s\\\\S]*?)\\\\x60\\\\x60\\\\x60', 'g');
+      md = md.replace(fencedRe, (_, _lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(
+          '<pre class="bg-white border border-groq-grayBorder rounded-lg p-3 my-2 overflow-x-auto font-mono text-[11px] leading-relaxed text-groq-dark"><code>' +
+          code.replace(/\\n$/, '') +
+          '</code></pre>'
+        );
+        return '%%SPG_CODEBLOCK_' + idx + '%%';
+      });
+
+      // 2. Inline code
+      const inlineCodeRe = new RegExp('\\\\x60([^\\\\x60\\\\n]+)\\\\x60', 'g');
+      md = md.replace(inlineCodeRe, '<code class="bg-white border border-groq-grayBorder rounded px-1.5 py-0.5 font-mono text-[11px] text-groq-dark">$1</code>');
+
+      // 3. Process line-by-line for headings, lists, blockquotes, hr
+      const lines = md.split(/\\r?\\n/);
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+
+      function closeLists() {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
       }
 
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^%%SPG_CODEBLOCK_\\d+%%$/.test(trimmed)) {
+          closeLists();
+          out.push(trimmed);
+        } else if (/^([-*_])\\1{2,}$/.test(trimmed)) {
+          closeLists();
+          out.push('<hr class="my-3 border-groq-grayBorder" />');
+        } else if (/^###\\s+(.+)$/.test(trimmed)) {
+          closeLists();
+          out.push('<h4 class="text-xs font-bold text-groq-dark mt-3 mb-1">' + trimmed.replace(/^###\\s+/, '') + '</h4>');
+        } else if (/^##\\s+(.+)$/.test(trimmed)) {
+          closeLists();
+          out.push('<h3 class="text-sm font-bold text-groq-dark mt-3 mb-1">' + trimmed.replace(/^##\\s+/, '') + '</h3>');
+        } else if (/^#\\s+(.+)$/.test(trimmed)) {
+          closeLists();
+          out.push('<h2 class="text-base font-bold text-groq-dark mt-3 mb-1.5">' + trimmed.replace(/^#\\s+/, '') + '</h2>');
+        } else if (/^&gt;\\s?(.*)$/.test(trimmed)) {
+          closeLists();
+          out.push('<blockquote class="border-l-2 border-[#f0523d]/60 pl-3 py-0.5 my-1.5 text-groq-textMuted italic">' + trimmed.replace(/^&gt;\\s?/, '') + '</blockquote>');
+        } else if (/^[-*+]\\s+(.+)$/.test(trimmed)) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul class="list-disc pl-5 my-1.5 space-y-1">'); inUl = true; }
+          out.push('<li>' + trimmed.replace(/^[-*+]\\s+/, '') + '</li>');
+        } else if (/^\\d+\\.\\s+(.+)$/.test(trimmed)) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol class="list-decimal pl-5 my-1.5 space-y-1">'); inOl = true; }
+          out.push('<li>' + trimmed.replace(/^\\d+\\.\\s+/, '') + '</li>');
+        } else if (trimmed === '') {
+          closeLists();
+          out.push('<div class="h-2"></div>');
+        } else {
+          closeLists();
+          out.push('<p class="leading-relaxed">' + line + '</p>');
+        }
+      }
+      closeLists();
+
+      let html = out.join('');
+      // 4. Bold and italic
+      html = html.replace(/\\*\\*([^*]+)\\*\\*/g, '<strong class="font-semibold text-groq-dark">$1</strong>');
+      html = html.replace(/__([^_]+)__/g, '<strong class="font-semibold text-groq-dark">$1</strong>');
+      html = html.replace(/(^|[^\\*])\\*([^*\\n]+)\\*(?!\\*)/g, '$1<em>$2</em>');
+
+      // 5. Restore code blocks
+      html = html.replace(/%%SPG_CODEBLOCK_(\\d+)%%/g, (_, idx) => codeBlocks[Number(idx)] || '');
+      return html;
+    }
+
+    function renderHighlightedRehydration(text, tokenMap) {
+      if (!text) return '';
+
       const matches = [];
-      const entries = Object.entries(tokenMap).sort((a, b) => b[1].length - a[1].length);
+      const entries = tokenMap ? Object.entries(tokenMap).sort((a, b) => b[1].length - a[1].length) : [];
 
       for (const [token, origVal] of entries) {
         if (!origVal || origVal.length === 0) continue;
@@ -5186,12 +5263,13 @@ console.log(data.choices[0].message.content);</div>
         }
       }
 
-      let result = '';
+      const badges = [];
+      let tokenizedText = '';
       let cursor = 0;
       for (const m of nonOverlapping) {
-        result += escapeHtml(text.slice(cursor, m.start));
+        tokenizedText += escapeHtml(text.slice(cursor, m.start));
         const tokenDisplay = m.token.startsWith('<') ? m.token : ('<' + m.token + '>');
-        result += '<span class="rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold bg-[#fff4f2] text-[#f0523d] border border-[#ffcdca] hover:bg-[#ffece8] cursor-help transition-all shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
+        const badgeHtml = '<span class="rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-[#fff4f2] text-[#f0523d] border border-[#ffcdca] hover:bg-[#ffece8] cursor-help transition-all shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
           '<span class="underline decoration-dotted decoration-[#f0523d]/70 underline-offset-2">' + escapeHtml(m.displayVal) + '</span>' +
           '<span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 flex flex-col items-center">' +
             '<span class="bg-gray-900 text-white text-[11px] font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap flex items-center gap-1.5 border border-gray-700">' +
@@ -5201,10 +5279,15 @@ console.log(data.choices[0].message.content);</div>
             '<span class="w-1.5 h-1.5 -mt-0.5 rotate-45 bg-gray-900 border-r border-b border-gray-700"></span>' +
           '</span>' +
         '</span>';
+        const badgeIdx = badges.length;
+        badges.push(badgeHtml);
+        tokenizedText += '%%SPG_HL_' + badgeIdx + '%%';
         cursor = m.end;
       }
-      result += escapeHtml(text.slice(cursor));
-      return result;
+      tokenizedText += escapeHtml(text.slice(cursor));
+
+      const mdHtml = renderSafeMarkdown(tokenizedText);
+      return mdHtml.replace(/%%SPG_HL_(\d+)%%/g, (_, idx) => badges[Number(idx)] || '');
     }
 
     function copyProtectedPrompt() {
