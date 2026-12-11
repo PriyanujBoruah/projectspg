@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { createApiApp, applyApiCors } from "../../api/src/app";
 import { DASHBOARD_HTML } from "./dashboard";
-import { COMMAND_CENTER_HTML } from "./command_center";
 import { HOME_HTML } from "./home";
 import { BENCHMARK_BLOG_HTML } from "./blog_benchmark";
 import { COUNTRIES_BLOG_HTML } from "./blog_countries";
@@ -26,9 +25,9 @@ app.get("/dashboard", (c) => c.html(DASHBOARD_HTML));
 app.get("/console", (c) => c.html(DASHBOARD_HTML));
 app.get("/playground", (c) => c.html(DASHBOARD_HTML));
 
-// Serve Dedicated API Command Center & Sandbox
-app.get("/command-center", (c) => c.html(COMMAND_CENTER_HTML));
-app.get("/command-center/", (c) => c.html(COMMAND_CENTER_HTML));
+// Serve Dedicated API Command Center & Sandbox (opens Command Center tab in unified Console)
+app.get("/command-center", (c) => c.html(DASHBOARD_HTML));
+app.get("/command-center/", (c) => c.html(DASHBOARD_HTML));
 
 // Serve Technical Benchmark & Empirical Reliability Blog
 app.get("/blog", (c) => c.redirect("/blog/benchmark"));

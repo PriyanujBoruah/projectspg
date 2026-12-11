@@ -340,6 +340,24 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     .theme-pill-active {
       animation: theme-pill-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
+    .cc-seg-btn.active {
+      background-color: #fff5f3;
+      color: #f0523d;
+      border-color: #f0523d;
+      font-weight: 600;
+    }
+    .cc-pack-chip.active {
+      background-color: #fff5f3;
+      color: #f0523d;
+      border-color: rgba(240, 82, 61, 0.45);
+      font-weight: 600;
+    }
+    .cc-tab-btn.active {
+      color: #111827;
+      border-bottom-color: #f0523d;
+    }
+    .cc-tab-pane { display: none; }
+    .cc-tab-pane.active { display: block; }
   </style>
 </head>
 
@@ -384,7 +402,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
           <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
           <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
-          <a href="/command-center" id="nav-command-center" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Command Center</a>
+          <button onclick="switchView('command-center')" id="nav-command-center" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Command Center</button>
           <button onclick="switchView('admin-invites')" id="nav-admin-invites" class="nav-item hidden text-purple-600 font-semibold hover:text-purple-800 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-purple-50">
             <i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i>
             <span>Admin Invites</span>
@@ -448,7 +466,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
       <button onclick="switchView('docs')" id="nav-mobile-docs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Docs</button>
-      <a href="/command-center" id="nav-mobile-command-center" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Command Center</a>
+      <button onclick="switchView('command-center')" id="nav-mobile-command-center" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Command Center</button>
       <button onclick="switchView('admin-invites')" id="nav-mobile-admin-invites" class="nav-mobile-item hidden flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-purple-700 bg-purple-50 border border-purple-200 shadow-2xs">Admin Invites</button>
     </div>
 
@@ -3475,6 +3493,214 @@ console.log(data.choices[0].message.content);</div>
 
     </div>
 
+    <!-- ======================================================================= -->
+    <!-- VIEW 6: API COMMAND CENTER & SANDBOX                                    -->
+    <!-- ======================================================================= -->
+    <div id="view-command-center" class="view-panel hidden flex-1 grid grid-cols-1 lg:grid-cols-[330px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
+      <!-- Left Sidebar: Mode & Policy Controls -->
+      <aside class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-4 overflow-y-auto">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">1. API Mode &amp; Endpoint</div>
+          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-3 shadow-2xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-endpoint-mode">Target Workflow</label>
+              <select id="cc-endpoint-mode" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                <option value="tokenize_roundtrip">Tokenize + Detokenize (/v1/tokenize -&gt; /v1/detokenize)</option>
+                <option value="chat">OpenAI Chat Proxy (/v1/chat/completions)</option>
+                <option value="embeddings">Embeddings Gateway (/v1/embeddings)</option>
+                <option value="gemini">Gemini Native Proxy (/v1beta/models/:action)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1">Masking Mode (x-tokenization-mode)</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" class="cc-seg-btn active px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
+                <button type="button" class="cc-seg-btn px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE (Synthetic)</button>
+              </div>
+            </div>
+            <div id="cc-chat-options" class="hidden space-y-2.5 pt-1 border-t border-gray-100">
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">Model</label>
+                <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                  <option value="spg-pro">spg-pro (ministral-8b-2512)</option>
+                  <option value="spg-mini">spg-mini (ministral-3b-2512)</option>
+                  <option value="spg-code">spg-code (codestral-2508)</option>
+                  <option value="spg-max">spg-max (mistral-large-2512)</option>
+                  <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Groq)</option>
+                  <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
+                  <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                </select>
+              </div>
+              <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
+                <span>Stream SSE chunks</span>
+                <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">2. Jurisdiction &amp; Compliance Packs</div>
+          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 shadow-2xs">
+            <div id="cc-pack-grid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">3. Custom Entities &amp; Vault KMS</div>
+          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
+              <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-vault-key">BYOK Vault Encryption Key (optional)</label>
+              <input id="cc-vault-key" type="password" placeholder="x-vault-encryption-key (AES-256-GCM)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-ttl-seconds">Session TTL (sec)</label>
+                <input id="cc-ttl-seconds" type="number" value="300" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+              <label class="flex items-center justify-between text-xs text-groq-dark pb-1.5 cursor-pointer">
+                <span>Purge on read</span>
+                <input id="cc-purge-toggle" type="checkbox" checked class="accent-[#f0523d] rounded" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">4. Target Gateway &amp; Auth</div>
+          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
+              <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-spg-api-key">x-spg-api-key (optional)</label>
+              <input id="cc-spg-api-key" type="password" placeholder="spg_live_... (blank = Public Free Tier)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-upstream-url">x-upstream-base-url (optional)</label>
+              <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Sandbox Workspace -->
+      <section class="p-4 sm:p-6 space-y-4 overflow-y-auto bg-white">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
+          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
+          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
+          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
+          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">HTTP Status</div>
+            <div id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+          </div>
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Entities Intercepted</div>
+            <div id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark mt-1">0</div>
+          </div>
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Gateway Latency</div>
+            <div id="cc-m-latency" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+          </div>
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">KMS Vault Status</div>
+            <div id="cc-m-kms" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+          </div>
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Session ID</div>
+            <div id="cc-m-session" class="text-xs font-bold font-mono text-groq-dark mt-1 truncate">—</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
+                <span>Raw Input Payload</span>
+              </div>
+              <span id="cc-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col gap-3">
+              <textarea id="cc-raw-input" class="flex-1 min-h-[170px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-y focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs..."></textarea>
+              <div class="flex items-center gap-2">
+                <button id="cc-run-btn" type="button" class="px-4 py-2 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60">Execute Pipeline</button>
+                <button id="cc-clear-btn" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">2</span>
+                <span>Edge-Sanitized Output</span>
+              </div>
+              <span id="cc-stage2-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Idle</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col gap-3">
+              <div id="cc-sanitized-output" class="flex-1 min-h-[150px] max-h-[280px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Run the pipeline to inspect edge tokenization...</div>
+              <div id="cc-entity-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </section>
+
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">3</span>
+                <span>Rehydrated Response</span>
+              </div>
+              <span id="cc-roundtrip-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Waiting</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col gap-3">
+              <div id="cc-rehydrated-output" class="flex-1 min-h-[150px] max-h-[280px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Rehydrated output or LLM response will appear here...</div>
+              <div class="flex items-center gap-2">
+                <button id="cc-manual-detok-btn" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize on Session</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
+          <div class="px-4 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON Response</button>
+              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit">Live SIEM Audit (/v1/audit/events)</button>
+              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="curl">cURL Snippet</button>
+              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python</button>
+            </div>
+            <div class="flex items-center gap-2 py-1.5">
+              <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
+              <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
+            </div>
+          </div>
+          <div id="cc-pane-json" class="cc-tab-pane active p-3.5">
+            <pre id="cc-json-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">{}</pre>
+          </div>
+          <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
+            <pre id="cc-audit-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
+          </div>
+          <div id="cc-pane-curl" class="cc-tab-pane p-3.5">
+            <pre id="cc-curl-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+          </div>
+          <div id="cc-pane-python" class="cc-tab-pane p-3.5">
+            <pre id="cc-python-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+          </div>
+        </section>
+      </section>
+    </div>
+
   </main>
 
   <!-- MODALS -->
@@ -4146,7 +4372,9 @@ console.log(data.choices[0].message.content);</div>
       if (hash === 'landing') {
         window.location.href = '/';
         return;
-      } else if (['playground', 'keys', 'dashboard', 'docs', 'admin-invites'].includes(hash)) {
+      } else if (window.location.pathname.startsWith('/command-center')) {
+        activeView = 'command-center';
+      } else if (['playground', 'keys', 'dashboard', 'docs', 'command-center', 'admin-invites'].includes(hash)) {
         activeView = hash;
       } else {
         activeView = 'playground';
@@ -8431,6 +8659,551 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         setTimeout(() => toast.remove(), 350);
       }, 3000);
     }
+
+    (function initCommandCenter() {
+      const PACKS = [
+        "all", "global", "north_america", "european_union", "europe_non_eu",
+        "south_east_asia", "asia_non_sea", "south_america", "oceania", "africa",
+        "corporate", "sg_pdpa", "sg_mas", "sg_healthcare"
+      ];
+
+      const PRESETS = {
+        pii: {
+          mode: "structural",
+          packs: ["global", "north_america"],
+          keywords: "ProjectApollo",
+          text: "Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding."
+        },
+        singapore: {
+          mode: "structural",
+          packs: ["south_east_asia", "sg_pdpa", "sg_mas"],
+          keywords: "MarinaVault",
+          text: "Customer Tan Wei Ming (NRIC S8912345A, +65 9123 4567, wei.ming@dbs-demo.sg) requested a MarinaVault wealth transfer."
+        },
+        healthcare: {
+          mode: "structural",
+          packs: ["global", "north_america", "sg_healthcare"],
+          keywords: "Ward-7B",
+          text: "Patient Elena Rostova (elena.r@clinic.org) admitted to Ward-7B. Contact +1-415-555-0142 for discharge summary."
+        },
+        sql: {
+          mode: "fpe",
+          packs: ["all"],
+          keywords: "InternalDB",
+          text: "SELECT * FROM users WHERE email = 'alice.wong@corp.io' AND ssn = '987-65-4321' AND card = '4532-0151-9988-5678'; -- InternalDB"
+        }
+      };
+
+      const STATUS_BASE = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ";
+      const STATUS_IDLE = STATUS_BASE + "bg-groq-grayBg border-groq-grayBorder text-groq-textMuted";
+      const STATUS_OK = STATUS_BASE + "bg-emerald-50 border-emerald-200 text-emerald-700";
+      const STATUS_ERR = STATUS_BASE + "bg-red-50 border-red-200 text-red-700";
+
+      const state = {
+        maskingMode: "structural",
+        selectedPacks: new Set(["all"]),
+        lastSessionId: "",
+        lastSanitizedText: "",
+        activeTab: "json"
+      };
+
+      const els = {
+        endpointMode: document.getElementById("cc-endpoint-mode"),
+        chatOptions: document.getElementById("cc-chat-options"),
+        modelSelect: document.getElementById("cc-model-select"),
+        streamToggle: document.getElementById("cc-stream-toggle"),
+        packGrid: document.getElementById("cc-pack-grid"),
+        customKeywords: document.getElementById("cc-custom-keywords"),
+        vaultKey: document.getElementById("cc-vault-key"),
+        ttlSeconds: document.getElementById("cc-ttl-seconds"),
+        purgeToggle: document.getElementById("cc-purge-toggle"),
+        gatewayUrl: document.getElementById("cc-gateway-url"),
+        spgApiKey: document.getElementById("cc-spg-api-key"),
+        upstreamUrl: document.getElementById("cc-upstream-url"),
+        rawInput: document.getElementById("cc-raw-input"),
+        inputBytes: document.getElementById("cc-input-bytes"),
+        runBtn: document.getElementById("cc-run-btn"),
+        clearBtn: document.getElementById("cc-clear-btn"),
+        manualDetokBtn: document.getElementById("cc-manual-detok-btn"),
+        sanitizedOutput: document.getElementById("cc-sanitized-output"),
+        rehydratedOutput: document.getElementById("cc-rehydrated-output"),
+        entityChips: document.getElementById("cc-entity-chips"),
+        stage2Badge: document.getElementById("cc-stage2-badge"),
+        roundtripBadge: document.getElementById("cc-roundtrip-badge"),
+        mStatus: document.getElementById("cc-m-status"),
+        mEntities: document.getElementById("cc-m-entities"),
+        mLatency: document.getElementById("cc-m-latency"),
+        mKms: document.getElementById("cc-m-kms"),
+        mSession: document.getElementById("cc-m-session"),
+        jsonPre: document.getElementById("cc-json-pre"),
+        auditPre: document.getElementById("cc-audit-pre"),
+        curlPre: document.getElementById("cc-curl-pre"),
+        pythonPre: document.getElementById("cc-python-pre"),
+        refreshAuditBtn: document.getElementById("cc-refresh-audit-btn"),
+        copyCodeBtn: document.getElementById("cc-copy-code-btn")
+      };
+
+      if (!els.endpointMode) return;
+      els.gatewayUrl.value = window.location.origin;
+      els.rawInput.value = PRESETS.pii.text;
+      els.customKeywords.value = PRESETS.pii.keywords;
+
+      function ccEscape(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderPacks() {
+        els.packGrid.textContent = "";
+        PACKS.forEach((pack) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cc-pack-chip text-[11px] px-2 py-1 rounded-md bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark transition cursor-pointer" + (state.selectedPacks.has(pack) ? " active" : "");
+          btn.textContent = pack;
+          btn.addEventListener("click", () => {
+            if (pack === "all") {
+              state.selectedPacks = new Set(["all"]);
+            } else {
+              state.selectedPacks.delete("all");
+              if (state.selectedPacks.has(pack)) state.selectedPacks.delete(pack);
+              else state.selectedPacks.add(pack);
+              if (state.selectedPacks.size === 0) state.selectedPacks.add("all");
+            }
+            renderPacks();
+            updateSnippets();
+          });
+          els.packGrid.appendChild(btn);
+        });
+      }
+
+      function getBaseUrl() {
+        return (els.gatewayUrl.value || window.location.origin).trim().replace(/\\/+$/, "");
+      }
+
+      function buildCommonHeaders() {
+        const headers = { "Content-Type": "application/json" };
+        const apiKey = els.spgApiKey.value.trim();
+        const keywords = els.customKeywords.value.trim();
+        const vaultKey = els.vaultKey.value.trim();
+        const upstream = els.upstreamUrl.value.trim();
+        if (apiKey) headers["x-spg-api-key"] = apiKey;
+        if (keywords) headers["x-custom-entities"] = keywords;
+        if (vaultKey) headers["x-vault-encryption-key"] = vaultKey;
+        if (upstream) headers["x-upstream-base-url"] = upstream;
+        headers["x-tokenization-mode"] = state.maskingMode;
+        headers["x-detection-categories"] = Array.from(state.selectedPacks).join(",");
+        return headers;
+      }
+
+      function updateCharCount() {
+        els.inputBytes.textContent = els.rawInput.value.length + " chars";
+      }
+
+      function updateSnippets() {
+        const base = getBaseUrl();
+        const epMode = els.endpointMode.value;
+        const cats = Array.from(state.selectedPacks);
+        const text = els.rawInput.value || "";
+        const kw = els.customKeywords.value.split(",").map((s) => s.trim()).filter(Boolean);
+
+        let path = "/v1/tokenize";
+        let payload = { text, mode: state.maskingMode, categories: cats, customKeywords: kw };
+        if (epMode === "chat") {
+          path = "/v1/chat/completions";
+          payload = {
+            model: els.modelSelect.value,
+            messages: [{ role: "user", content: text }],
+            stream: els.streamToggle.checked,
+            mode: state.maskingMode,
+            categories: cats
+          };
+        } else if (epMode === "embeddings") {
+          path = "/v1/embeddings";
+          payload = { model: "text-embedding-3-small", input: text, mode: state.maskingMode, categories: cats };
+        } else if (epMode === "gemini") {
+          path = "/v1beta/models/gemini-2.5-flash:generateContent";
+          payload = { contents: [{ parts: [{ text }] }] };
+        }
+
+        const apiKeyLine = els.spgApiKey.value.trim() ? '  -H "x-spg-api-key: <YOUR_SPG_KEY>" \\\\\\n' : "";
+        const kmsLine = els.vaultKey.value.trim() ? '  -H "x-vault-encryption-key: <YOUR_SECRET>" \\\\\\n' : "";
+        els.curlPre.textContent =
+          'curl -X POST "' + base + path + '" \\\\\\n' +
+          '  -H "Content-Type: application/json" \\\\\\n' +
+          apiKeyLine +
+          kmsLine +
+          '  -H "x-tokenization-mode: ' + state.maskingMode + '" \\\\\\n' +
+          '  -H "x-detection-categories: ' + cats.join(",") + '" \\\\\\n' +
+          "  -d '" + JSON.stringify(payload, null, 2).replace(/'/g, "'\\\\''") + "'";
+
+        const pyModel = ccEscape(epMode === "chat" ? els.modelSelect.value : "ministral-8b-2512");
+        const pyStream = epMode === "chat" && els.streamToggle.checked;
+        const pyStreamBool = pyStream ? "True" : "False";
+        const pyPrompt = ccEscape(JSON.stringify(text));
+        const pyBaseUrl = ccEscape(base + "/v1");
+
+        const extraHeaderEntries = [
+          '        <span class="syn-string">"x-tokenization-mode"</span>: <span class="syn-string">"' + ccEscape(state.maskingMode) + '"</span>',
+          '        <span class="syn-string">"x-detection-categories"</span>: <span class="syn-string">"' + ccEscape(cats.join(",")) + '"</span>'
+        ];
+        if (kw.length > 0) {
+          extraHeaderEntries.push('        <span class="syn-string">"x-custom-entities"</span>: <span class="syn-string">"' + ccEscape(kw.join(",")) + '"</span>');
+        }
+        if (els.vaultKey.value.trim()) {
+          extraHeaderEntries.push('        <span class="syn-string">"x-vault-encryption-key"</span>: <span class="syn-string">"&lt;YOUR_SECRET&gt;"</span>');
+        }
+
+        const pyFooter = pyStream
+          ? '<span class="syn-keyword">for</span> chunk <span class="syn-keyword">in</span> completion:\\n    <span class="syn-keyword">print</span>(chunk.choices[<span class="syn-number">0</span>].delta.content <span class="syn-keyword">or</span> <span class="syn-string">""</span>, end=<span class="syn-string">""</span>)'
+          : '<span class="syn-keyword">print</span>(completion.choices[<span class="syn-number">0</span>].message.content)';
+
+        els.pythonPre.innerHTML =
+          '<span class="syn-keyword">from</span> openai <span class="syn-keyword">import</span> OpenAI\\n\\n' +
+          '<span class="syn-comment"># Universal drop-in privacy gateway (Google Gemma, Mistral, Groq)</span>\\n' +
+          'client = OpenAI(\\n' +
+          '    base_url=<span class="syn-string">"' + pyBaseUrl + '"</span>,\\n' +
+          '    api_key=<span class="syn-string">"spg_live_your_key"</span>  <span class="syn-comment"># Your ProjectSPG API Key</span>\\n' +
+          ')\\n\\n' +
+          'completion = client.chat.completions.create(\\n' +
+          '    model=<span class="syn-string">"' + pyModel + '"</span>,\\n' +
+          '    messages=[\\n' +
+          '        {\\n' +
+          '            <span class="syn-string">"role"</span>: <span class="syn-string">"user"</span>,\\n' +
+          '            <span class="syn-string">"content"</span>: <span class="syn-string">' + pyPrompt + '</span>\\n' +
+          '        }\\n' +
+          '    ],\\n' +
+          '    temperature=<span class="syn-number">1</span>,\\n' +
+          '    max_tokens=<span class="syn-number">2048</span>,\\n' +
+          '    top_p=<span class="syn-number">1</span>,\\n' +
+          '    stream=<span class="syn-bool">' + pyStreamBool + '</span>,\\n' +
+          '    extra_headers={\\n' +
+          extraHeaderEntries.join(',\\n') + '\\n' +
+          '    }\\n' +
+          ')\\n\\n' +
+          pyFooter;
+      }
+
+      async function refreshAudit() {
+        const headers = {};
+        if (els.spgApiKey.value.trim()) headers["x-spg-api-key"] = els.spgApiKey.value.trim();
+        const qs = state.lastSessionId ? "?limit=10&session_id=" + encodeURIComponent(state.lastSessionId) : "?limit=10";
+        try {
+          const res = await fetch(getBaseUrl() + "/v1/audit/events" + qs, { headers });
+          const data = await res.json();
+          els.auditPre.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          els.auditPre.textContent = "Failed to fetch /v1/audit/events: " + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      function renderEntities(entities) {
+        els.entityChips.textContent = "";
+        if (!Array.isArray(entities) || entities.length === 0) return;
+        entities.forEach((ent) => {
+          const chip = document.createElement("span");
+          chip.className = "text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d]";
+          chip.textContent = (ent.type || "ENTITY") + " -> " + (ent.token || "");
+          els.entityChips.appendChild(chip);
+        });
+      }
+
+      async function runDetokenize(sessionId, tokenizedText) {
+        const headers = buildCommonHeaders();
+        const body = {
+          sessionId,
+          tokenizedText,
+          purgeAfterRead: els.purgeToggle.checked
+        };
+        if (els.vaultKey.value.trim()) {
+          body.encryptionKey = els.vaultKey.value.trim();
+        }
+        const res = await fetch(getBaseUrl() + "/v1/detokenize", {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        return { res, data };
+      }
+
+      async function executePipeline() {
+        const text = els.rawInput.value;
+        if (!text.trim()) return;
+
+        els.runBtn.disabled = true;
+        els.runBtn.textContent = "Running...";
+        els.stage2Badge.className = STATUS_IDLE;
+        els.stage2Badge.textContent = "Processing";
+        els.roundtripBadge.className = STATUS_IDLE;
+        els.roundtripBadge.textContent = "Waiting";
+        els.entityChips.textContent = "";
+        els.manualDetokBtn.disabled = true;
+
+        const base = getBaseUrl();
+        const epMode = els.endpointMode.value;
+        const headers = buildCommonHeaders();
+        const cats = Array.from(state.selectedPacks);
+        const kw = els.customKeywords.value.split(",").map((s) => s.trim()).filter(Boolean);
+        const t0 = performance.now();
+
+        try {
+          if (epMode === "tokenize_roundtrip") {
+            const ttl = Math.max(10, Math.min(86400, Number(els.ttlSeconds.value) || 300));
+            const tokBody = { text, mode: state.maskingMode, categories: cats, customKeywords: kw, ttlSeconds: ttl };
+            if (els.vaultKey.value.trim()) tokBody.encryptionKey = els.vaultKey.value.trim();
+
+            const tokRes = await fetch(base + "/v1/tokenize", {
+              method: "POST",
+              headers,
+              body: JSON.stringify(tokBody)
+            });
+            const tokData = await tokRes.json();
+            const ms = Math.round(performance.now() - t0);
+
+            els.mStatus.textContent = String(tokRes.status);
+            els.mLatency.textContent = ms + " ms";
+
+            if (!tokRes.ok) {
+              els.stage2Badge.className = STATUS_ERR;
+              els.stage2Badge.textContent = "Error " + tokRes.status;
+              els.sanitizedOutput.textContent = JSON.stringify(tokData, null, 2);
+              els.jsonPre.textContent = JSON.stringify(tokData, null, 2);
+              return;
+            }
+
+            state.lastSessionId = tokData.sessionId || "";
+            state.lastSanitizedText = tokData.sanitizedText || "";
+            els.mEntities.textContent = String(tokData.entitiesCount ?? 0);
+            els.mKms.textContent = tokData.isEncrypted ? "encrypted" : "active";
+            els.mSession.textContent = state.lastSessionId || "—";
+            els.stage2Badge.className = STATUS_OK;
+            els.stage2Badge.textContent = "Sanitized";
+            els.sanitizedOutput.textContent = tokData.sanitizedText || "";
+            renderEntities(tokData.entitiesDetected);
+
+            const { res: detokRes, data: detokData } = await runDetokenize(state.lastSessionId, state.lastSanitizedText);
+            els.manualDetokBtn.disabled = els.purgeToggle.checked;
+
+            if (detokRes.ok) {
+              const exact = detokData.rehydratedText === text;
+              els.rehydratedOutput.textContent = detokData.rehydratedText || "";
+              els.roundtripBadge.className = exact ? STATUS_OK : STATUS_ERR;
+              els.roundtripBadge.textContent = exact ? "100% Exact Match" : "Mismatch";
+            } else {
+              els.rehydratedOutput.textContent = JSON.stringify(detokData, null, 2);
+              els.roundtripBadge.className = STATUS_ERR;
+              els.roundtripBadge.textContent = "Error " + detokRes.status;
+            }
+            els.jsonPre.textContent = JSON.stringify({ tokenize: tokData, detokenize: detokData }, null, 2);
+          } else if (epMode === "chat") {
+            const stream = els.streamToggle.checked;
+            const res = await fetch(base + "/v1/chat/completions", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                model: els.modelSelect.value,
+                messages: [{ role: "user", content: text }],
+                stream,
+                mode: state.maskingMode,
+                categories: cats,
+                ttlSeconds: Number(els.ttlSeconds.value) || 600
+              })
+            });
+            const ms = Math.round(performance.now() - t0);
+            els.mStatus.textContent = String(res.status);
+            els.mLatency.textContent = ms + " ms";
+            els.mEntities.textContent = res.headers.get("x-privacy-entities-intercepted") || "0";
+            els.mKms.textContent = res.headers.get("X-Kms-Status") || "active";
+            state.lastSessionId = res.headers.get("x-privacy-session-id") || "";
+            els.mSession.textContent = state.lastSessionId || "—";
+
+            const protectedPrompt = res.headers.get("x-privacy-protected-prompt");
+            els.sanitizedOutput.textContent = protectedPrompt ? decodeURIComponent(protectedPrompt) : "(No protected prompt header)";
+
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => ({ error: "HTTP " + res.status }));
+              els.stage2Badge.className = STATUS_ERR;
+              els.stage2Badge.textContent = "Error " + res.status;
+              els.rehydratedOutput.textContent = JSON.stringify(errJson, null, 2);
+              els.jsonPre.textContent = JSON.stringify(errJson, null, 2);
+              return;
+            }
+
+            els.stage2Badge.className = STATUS_OK;
+            els.stage2Badge.textContent = "Proxied";
+
+            if (stream && res.body) {
+              els.rehydratedOutput.textContent = "";
+              els.roundtripBadge.className = STATUS_OK;
+              els.roundtripBadge.textContent = "Streaming SSE";
+              const reader = res.body.getReader();
+              const decoder = new TextDecoder();
+              let fullText = "";
+              let buf = "";
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += decoder.decode(value, { stream: true });
+                const lines = buf.split(/\\r?\\n/);
+                buf = lines.pop() || "";
+                for (const line of lines) {
+                  if (line.startsWith("data: ") && line.trim() !== "data: [DONE]") {
+                    try {
+                      const chunk = JSON.parse(line.slice(6));
+                      const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+                      if (delta) {
+                        fullText += delta;
+                        els.rehydratedOutput.textContent = fullText;
+                      }
+                    } catch {}
+                  }
+                }
+              }
+              els.jsonPre.textContent = JSON.stringify({ streamedContent: fullText, sessionId: state.lastSessionId }, null, 2);
+            } else {
+              const data = await res.json();
+              const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+              els.rehydratedOutput.textContent = content || JSON.stringify(data, null, 2);
+              els.roundtripBadge.className = STATUS_OK;
+              els.roundtripBadge.textContent = "Rehydrated";
+              if (data.privacy && data.privacy.protected_prompt) {
+                els.sanitizedOutput.textContent = data.privacy.protected_prompt;
+              }
+              els.jsonPre.textContent = JSON.stringify(data, null, 2);
+            }
+          } else if (epMode === "embeddings") {
+            const res = await fetch(base + "/v1/embeddings", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ model: "text-embedding-3-small", input: text, mode: state.maskingMode, categories: cats })
+            });
+            const data = await res.json();
+            els.mStatus.textContent = String(res.status);
+            els.mLatency.textContent = Math.round(performance.now() - t0) + " ms";
+            els.mEntities.textContent = res.headers.get("x-privacy-entities-intercepted") || "0";
+            els.mKms.textContent = "—";
+            els.mSession.textContent = "stateless";
+            els.stage2Badge.className = res.ok ? STATUS_OK : STATUS_ERR;
+            els.stage2Badge.textContent = res.ok ? "Sanitized" : "Error";
+            els.sanitizedOutput.textContent = "Input sanitized before upstream embedding call.";
+            els.rehydratedOutput.textContent = JSON.stringify(data, null, 2);
+            els.roundtripBadge.className = res.ok ? STATUS_OK : STATUS_ERR;
+            els.roundtripBadge.textContent = res.ok ? "Embedded" : "Error";
+            els.jsonPre.textContent = JSON.stringify(data, null, 2);
+          } else if (epMode === "gemini") {
+            const res = await fetch(base + "/v1beta/models/gemini-2.5-flash:generateContent", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ contents: [{ parts: [{ text }] }] })
+            });
+            const data = await res.json();
+            els.mStatus.textContent = String(res.status);
+            els.mLatency.textContent = Math.round(performance.now() - t0) + " ms";
+            els.mEntities.textContent = res.headers.get("x-privacy-entities-intercepted") || "0";
+            state.lastSessionId = res.headers.get("x-privacy-session-id") || "";
+            els.mSession.textContent = state.lastSessionId || "—";
+            els.stage2Badge.className = res.ok ? STATUS_OK : STATUS_ERR;
+            els.stage2Badge.textContent = res.ok ? "Proxied" : "Error";
+            els.sanitizedOutput.textContent = "Sanitized Gemini contents[] payload forwarded.";
+            const outText =
+              data.candidates &&
+              data.candidates[0] &&
+              data.candidates[0].content &&
+              data.candidates[0].content.parts &&
+              data.candidates[0].content.parts[0] &&
+              data.candidates[0].content.parts[0].text;
+            els.rehydratedOutput.textContent = outText || JSON.stringify(data, null, 2);
+            els.roundtripBadge.className = res.ok ? STATUS_OK : STATUS_ERR;
+            els.roundtripBadge.textContent = res.ok ? "Rehydrated" : "Error";
+            els.jsonPre.textContent = JSON.stringify(data, null, 2);
+          }
+
+          await refreshAudit();
+        } catch (err) {
+          els.stage2Badge.className = STATUS_ERR;
+          els.stage2Badge.textContent = "Network Error";
+          els.rehydratedOutput.textContent = err && err.message ? err.message : String(err);
+        } finally {
+          els.runBtn.disabled = false;
+          els.runBtn.textContent = "Execute Pipeline";
+        }
+      }
+
+      document.querySelectorAll(".cc-seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cc-seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.maskingMode = btn.getAttribute("data-mode") || "structural";
+          updateSnippets();
+        });
+      });
+
+      document.querySelectorAll(".cc-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.getAttribute("data-preset")];
+          if (!p) return;
+          els.rawInput.value = p.text;
+          els.customKeywords.value = p.keywords;
+          state.selectedPacks = new Set(p.packs);
+          state.maskingMode = p.mode;
+          document.querySelectorAll(".cc-seg-btn").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-mode") === p.mode);
+          });
+          renderPacks();
+          updateCharCount();
+          updateSnippets();
+        });
+      });
+
+      document.querySelectorAll(".cc-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-tab");
+          state.activeTab = tab;
+          document.querySelectorAll(".cc-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".cc-tab-pane").forEach((p) => p.classList.toggle("active", p.id === "cc-pane-" + tab));
+        });
+      });
+
+      els.endpointMode.addEventListener("change", () => {
+        els.chatOptions.classList.toggle("hidden", els.endpointMode.value !== "chat");
+        updateSnippets();
+      });
+
+      [els.rawInput, els.customKeywords, els.modelSelect, els.streamToggle, els.gatewayUrl, els.spgApiKey, els.vaultKey].forEach((el) => {
+        el.addEventListener("input", () => {
+          updateCharCount();
+          updateSnippets();
+        });
+      });
+
+      els.runBtn.addEventListener("click", executePipeline);
+      els.clearBtn.addEventListener("click", () => {
+        els.rawInput.value = "";
+        updateCharCount();
+        updateSnippets();
+      });
+      els.manualDetokBtn.addEventListener("click", async () => {
+        if (!state.lastSessionId || !state.lastSanitizedText) return;
+        const { res, data } = await runDetokenize(state.lastSessionId, state.lastSanitizedText);
+        els.rehydratedOutput.textContent = res.ok ? (data.rehydratedText || "") : JSON.stringify(data, null, 2);
+      });
+      els.refreshAuditBtn.addEventListener("click", refreshAudit);
+      els.copyCodeBtn.addEventListener("click", async () => {
+        const pre = document.querySelector("#cc-pane-" + state.activeTab + " pre");
+        if (pre && navigator.clipboard) {
+          await navigator.clipboard.writeText(pre.textContent || "");
+          els.copyCodeBtn.textContent = "Copied!";
+          setTimeout(() => { els.copyCodeBtn.textContent = "Copy Active Tab"; }, 1200);
+        }
+      });
+
+      renderPacks();
+      updateCharCount();
+      updateSnippets();
+    })();
   </script>
 </body>
 </html>`;
