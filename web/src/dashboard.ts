@@ -1703,8 +1703,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           </button>
 
-          <button onclick="toggleCodePanel()" id="btn-toggle-code" class="px-2 sm:px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1 cursor-pointer shrink-0" title="Toggle Code">
-            <i data-lucide="code" class="w-3.5 h-3.5 text-groq-textMuted"></i>
+          <button onclick="toggleCodePanel()" id="btn-toggle-code" class="px-2 sm:px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1 cursor-pointer shrink-0" title="Toggle Protected Prompt">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
             <span id="code-btn-text">Hide</span>
           </button>
 
@@ -1795,27 +1795,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </p>
             </div>
 
-            <!-- OUTPUT 1: What is sent to the AI (The Protected Prompt) -->
-            <div id="output-protected-container" class="hidden space-y-1.5 mb-4">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
-                    Protected Prompt (Sent to AI)
-                  </span>
-                  <span id="protected-entities-badge" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 shrink-0">
-                    Zero Raw PII
-                  </span>
-                </div>
-                <button onclick="copyProtectedPrompt()" class="text-[11px] text-groq-textMuted hover:text-groq-dark flex items-center gap-1 transition cursor-pointer shrink-0 ml-auto sm:ml-0" title="Copy Protected Prompt">
-                  <i data-lucide="copy" class="w-3 h-3"></i>
-                  <span>Copy</span>
-                </button>
-              </div>
-              <div id="protected-prompt-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-slate-800 bg-[#f8fafc] p-3 sm:p-4 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed max-h-none lg:max-h-52 lg:overflow-y-auto shadow-2xs"></div>
-            </div>
-
-            <!-- OUTPUT 2: AI Output (Rehydrated with Highlighted Parts) -->
+            <!-- OUTPUT: AI Output (Rehydrated with Highlighted Parts) -->
             <div id="output-rehydrated-container" class="hidden space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex items-center gap-2 flex-wrap min-w-0">
@@ -1854,24 +1834,25 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- Col 3: Code -->
+        <!-- Col 3: Protected Prompt (Sent to AI) -->
         <div id="col-code" class="w-full lg:w-[33%] lg:min-w-[320px] lg:max-w-[440px] p-2.5 sm:p-6 flex flex-col lg:h-full bg-white lg:shrink-0 min-w-0 max-w-full overflow-x-hidden lg:overflow-hidden">
-          <div class="flex items-center justify-between mb-4 shrink-0">
-            <div class="relative">
-              <select id="code-lang-select" onchange="updateCodeViewer()" class="appearance-none bg-transparent text-xs font-medium text-groq-textSubtle hover:text-groq-dark pr-4 focus:outline-none cursor-pointer">
-                <option value="python">Python</option>
-                <option value="curl">cURL</option>
-                <option value="langchain">LangChain</option>
-              </select>
-              <i data-lucide="chevrons-up-down" class="w-3 h-3 text-groq-textSubtle absolute right-0 top-0.5 pointer-events-none"></i>
+          <div class="flex items-center justify-between gap-2 mb-4 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
+                Protected Prompt (Sent to AI)
+              </span>
+              <span id="protected-entities-badge" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 shrink-0">
+                Zero Raw PII
+              </span>
             </div>
 
-            <button onclick="copySnippet()" class="text-xs text-groq-textSubtle hover:text-groq-dark flex items-center gap-1 font-medium transition cursor-pointer">
+            <button onclick="copyProtectedPrompt()" class="text-xs text-groq-textSubtle hover:text-groq-dark flex items-center gap-1 font-medium transition cursor-pointer shrink-0" title="Copy Protected Prompt">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
             </button>
           </div>
 
-          <div id="code-snippet-box" class="font-mono text-[11px] leading-[1.65] text-groq-dark select-all overflow-x-auto lg:overflow-y-auto whitespace-pre touch-scroll w-full min-w-0 max-w-full lg:flex-1 lg:min-h-0 pb-4"></div>
+          <div id="protected-prompt-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-slate-800 bg-[#f8fafc] p-3 sm:p-4 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed overflow-x-auto lg:overflow-y-auto touch-scroll w-full min-w-0 lg:flex-1 lg:min-h-0 shadow-2xs">Submit a prompt to inspect the zero-PII payload sent to the AI model...</div>
         </div>
 
         <!-- Parameters Drawer Backdrop for mobile -->
@@ -5222,8 +5203,10 @@ console.log(data.choices[0].message.content);</div>
 
     function clearResponse() {
       document.getElementById('welcome-message').classList.remove('hidden');
-      const protBox = document.getElementById('output-protected-container');
-      if (protBox) protBox.classList.add('hidden');
+      const protText = document.getElementById('protected-prompt-text');
+      if (protText) protText.textContent = 'Submit a prompt to inspect the zero-PII payload sent to the AI model...';
+      const badge = document.getElementById('protected-entities-badge');
+      if (badge) badge.textContent = 'Zero Raw PII';
       const rehydBox = document.getElementById('output-rehydrated-container');
       if (rehydBox) rehydBox.classList.add('hidden');
       currentProtectedPrompt = '';
@@ -5672,8 +5655,8 @@ console.log(data.choices[0].message.content);</div>
           }
         } else if (!res.ok || data.error) {
           document.getElementById('welcome-message').classList.add('hidden');
-          const protBox = document.getElementById('output-protected-container');
-          if (protBox) protBox.classList.add('hidden');
+          const protText = document.getElementById('protected-prompt-text');
+          if (protText) protText.textContent = 'Request did not complete.';
           const rehydBox = document.getElementById('output-rehydrated-container');
           if (rehydBox) rehydBox.classList.remove('hidden');
           const errObj = data.error || data;
@@ -5878,8 +5861,9 @@ console.log(data.choices[0].message.content);</div>
     }
 
     function updateCodeViewer() {
-      const model = document.getElementById('playground-model').value;
       const box = document.getElementById('code-snippet-box');
+      if (!box) return;
+      const model = document.getElementById('playground-model').value;
       const lang = document.getElementById('code-lang-select').value;
       const userPrompt = document.getElementById('user-prompt').value.trim();
 
