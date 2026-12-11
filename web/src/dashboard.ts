@@ -5240,16 +5240,16 @@ console.log(data.choices[0].message.content);</div>
       chainEl.innerHTML = entries
         .map(([token, original]) => {
           return (
-            '<div class="flex items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs">' +
-              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-semibold shrink-0">' +
-                '<span class="text-[10px]">🔒</span>' + escapeHtml(token) +
+            '<div class="grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs">' +
+              '<span class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-semibold w-full truncate">' +
+                '<span class="text-[10px] shrink-0">🔒</span><span class="truncate">' + escapeHtml(token) + '</span>' +
               '</span>' +
               '<span class="flex items-center text-groq-textSubtle shrink-0" aria-hidden="true">' +
                 '<span class="w-2.5 h-px bg-slate-300"></span>' +
                 '<span class="px-1 text-[11px] text-[#f0523d]">🔗</span>' +
                 '<span class="w-2.5 h-px bg-slate-300"></span>' +
               '</span>' +
-              '<span class="text-groq-dark bg-white border border-groq-grayBorder rounded-md px-2 py-0.5 break-all min-w-0 flex-1">' +
+              '<span class="text-groq-dark bg-white border border-groq-grayBorder rounded-md px-2.5 py-0.5 break-all min-w-0 w-full">' +
                 escapeHtml(String(original)) +
               '</span>' +
             '</div>'
