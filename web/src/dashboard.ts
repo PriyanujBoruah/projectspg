@@ -5152,35 +5152,77 @@ console.log(data.choices[0].message.content);</div>
           code.replace(/\\n$/, '') +
           '</code></pre>'
         );
-        return '%%SPG_CODEBLOCK_' + idx + '%%';
+        return '%%SPGCODE' + idx + '%%';
       });
 
       // 2. Inline code
       const inlineCodeRe = new RegExp('\\\\x60([^\\\\x60\\\\n]+)\\\\x60', 'g');
       md = md.replace(inlineCodeRe, '<code class="bg-white border border-groq-grayBorder rounded px-1.5 py-0.5 font-mono text-[11px] text-groq-dark">$1</code>');
 
-      // 3. Process line-by-line for headings, lists, blockquotes, hr
+      // 3. Process line-by-line for headings, lists, tables, blockquotes, hr
       const lines = md.split(/\\r?\\n/);
       const out = [];
       let inUl = false;
       let inOl = false;
+      let tableRows = [];
 
       function closeLists() {
         if (inUl) { out.push('</ul>'); inUl = false; }
         if (inOl) { out.push('</ol>'); inOl = false; }
       }
 
+      function flushTable() {
+        if (tableRows.length === 0) return;
+        const parseCells = (row) =>
+          row.trim().replace(/^\\|/, '').replace(/\\|$/, '').split('|').map((c) => c.trim());
+        const isSep = (row) => /^\\|?[\\s:-]+(\\|[\\s:-]+)+\\|?$/.test(row.trim());
+
+        let html = '<div class="my-2.5 overflow-x-auto rounded-xl border border-groq-grayBorder bg-white"><table class="w-full text-left border-collapse text-xs">';
+        const hasSep = tableRows.length > 1 && isSep(tableRows[1]);
+        if (hasSep) {
+          const headers = parseCells(tableRows[0]);
+          html += '<thead class="bg-groq-grayBg border-b border-groq-grayBorder"><tr>' +
+            headers.map((h) => '<th class="px-3 py-2 font-semibold text-groq-dark">' + h + '</th>').join('') +
+            '</tr></thead><tbody class="divide-y divide-groq-grayBorder">';
+          for (let i = 2; i < tableRows.length; i++) {
+            const cells = parseCells(tableRows[i]);
+            html += '<tr>' + cells.map((c) => '<td class="px-3 py-2 text-groq-dark">' + c + '</td>').join('') + '</tr>';
+          }
+          html += '</tbody>';
+        } else {
+          html += '<tbody class="divide-y divide-groq-grayBorder">';
+          for (const row of tableRows) {
+            const cells = parseCells(row);
+            html += '<tr>' + cells.map((c) => '<td class="px-3 py-2 text-groq-dark">' + c + '</td>').join('') + '</tr>';
+          }
+          html += '</tbody>';
+        }
+        html += '</table></div>';
+        out.push(html);
+        tableRows = [];
+      }
+
       for (const line of lines) {
         const trimmed = line.trim();
-        if (/^%%SPG_CODEBLOCK_\\d+%%$/.test(trimmed)) {
+        if (/^\\|.+\\|$/.test(trimmed)) {
+          closeLists();
+          tableRows.push(trimmed);
+          continue;
+        }
+        flushTable();
+
+        if (/^%%SPGCODE[0-9]+%%$/.test(trimmed)) {
           closeLists();
           out.push(trimmed);
         } else if (/^([-*_])\\1{2,}$/.test(trimmed)) {
           closeLists();
           out.push('<hr class="my-3 border-groq-grayBorder" />');
+        } else if (/^#{4,6}\\s+(.+)$/.test(trimmed)) {
+          closeLists();
+          out.push('<h4 class="text-xs font-bold text-groq-dark mt-2.5 mb-1">' + trimmed.replace(/^#{4,6}\\s+/, '') + '</h4>');
         } else if (/^###\\s+(.+)$/.test(trimmed)) {
           closeLists();
-          out.push('<h4 class="text-xs font-bold text-groq-dark mt-3 mb-1">' + trimmed.replace(/^###\\s+/, '') + '</h4>');
+          out.push('<h4 class="text-[13px] font-bold text-groq-dark mt-3 mb-1">' + trimmed.replace(/^###\\s+/, '') + '</h4>');
         } else if (/^##\\s+(.+)$/.test(trimmed)) {
           closeLists();
           out.push('<h3 class="text-sm font-bold text-groq-dark mt-3 mb-1">' + trimmed.replace(/^##\\s+/, '') + '</h3>');
@@ -5194,10 +5236,10 @@ console.log(data.choices[0].message.content);</div>
           if (inOl) { out.push('</ol>'); inOl = false; }
           if (!inUl) { out.push('<ul class="list-disc pl-5 my-1.5 space-y-1">'); inUl = true; }
           out.push('<li>' + trimmed.replace(/^[-*+]\\s+/, '') + '</li>');
-        } else if (/^\\d+\\.\\s+(.+)$/.test(trimmed)) {
+        } else if (/^[0-9]+\\.\\s+(.+)$/.test(trimmed)) {
           if (inUl) { out.push('</ul>'); inUl = false; }
           if (!inOl) { out.push('<ol class="list-decimal pl-5 my-1.5 space-y-1">'); inOl = true; }
-          out.push('<li>' + trimmed.replace(/^\\d+\\.\\s+/, '') + '</li>');
+          out.push('<li>' + trimmed.replace(/^[0-9]+\\.\\s+/, '') + '</li>');
         } else if (trimmed === '') {
           closeLists();
           out.push('<div class="h-2"></div>');
@@ -5206,6 +5248,7 @@ console.log(data.choices[0].message.content);</div>
           out.push('<p class="leading-relaxed">' + line + '</p>');
         }
       }
+      flushTable();
       closeLists();
 
       let html = out.join('');
@@ -5215,7 +5258,7 @@ console.log(data.choices[0].message.content);</div>
       html = html.replace(/(^|[^\\*])\\*([^*\\n]+)\\*(?!\\*)/g, '$1<em>$2</em>');
 
       // 5. Restore code blocks
-      html = html.replace(/%%SPG_CODEBLOCK_(\\d+)%%/g, (_, idx) => codeBlocks[Number(idx)] || '');
+      html = html.replace(/%%SPGCODE([0-9]+)%%/g, (_, idx) => codeBlocks[Number(idx)] || '');
       return html;
     }
 
@@ -5281,13 +5324,13 @@ console.log(data.choices[0].message.content);</div>
         '</span>';
         const badgeIdx = badges.length;
         badges.push(badgeHtml);
-        tokenizedText += '%%SPG_HL_' + badgeIdx + '%%';
+        tokenizedText += '%%SPGHL' + badgeIdx + '%%';
         cursor = m.end;
       }
       tokenizedText += escapeHtml(text.slice(cursor));
 
       const mdHtml = renderSafeMarkdown(tokenizedText);
-      return mdHtml.replace(/%%SPG_HL_(\d+)%%/g, (_, idx) => badges[Number(idx)] || '');
+      return mdHtml.replace(/%%SPGHL([0-9]+)%%/g, (_, idx) => badges[Number(idx)] || '');
     }
 
     function copyProtectedPrompt() {
