@@ -402,7 +402,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
           <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
           <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
-          <button onclick="switchView('command-center')" id="nav-command-center" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Command Center</button>
           <button onclick="switchView('admin-invites')" id="nav-admin-invites" class="nav-item hidden text-purple-600 font-semibold hover:text-purple-800 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-purple-50">
             <i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i>
             <span>Admin Invites</span>
@@ -466,7 +465,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
       <button onclick="switchView('docs')" id="nav-mobile-docs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Docs</button>
-      <button onclick="switchView('command-center')" id="nav-mobile-command-center" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Command Center</button>
       <button onclick="switchView('admin-invites')" id="nav-mobile-admin-invites" class="nav-mobile-item hidden flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-purple-700 bg-purple-50 border border-purple-200 shadow-2xs">Admin Invites</button>
     </div>
 
@@ -1699,333 +1697,245 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button onclick="copyModelName()" class="p-1.5 rounded-lg bg-white border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark cursor-pointer shrink-0" title="Copy model name">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
           </button>
-
-          <button onclick="toggleCodePanel()" id="btn-toggle-code" class="px-2 sm:px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1 cursor-pointer shrink-0" title="Toggle Protected Prompt">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
-            <span id="code-btn-text">Hide</span>
-          </button>
-
-          <button onclick="toggleParametersPanel()" id="btn-toggle-params" class="p-1.5 rounded-lg bg-white border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark transition cursor-pointer shrink-0" title="Parameters">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          </button>
         </div>
       </div>
 
-      <!-- Playground 3-Column Split -->
-      <div class="flex-1 flex flex-col lg:flex-row overflow-x-hidden overflow-y-visible lg:overflow-hidden relative w-full min-w-0 max-w-full">
-        <!-- Col 1: Prompts -->
-        <div class="w-full lg:w-[33%] lg:min-w-[320px] lg:max-w-[420px] border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-2.5 sm:p-6 flex flex-col justify-between overflow-x-hidden overflow-y-visible lg:overflow-y-auto bg-white lg:shrink-0 min-w-0 max-w-full">
-          <div class="space-y-3.5 sm:space-y-4">
-            <div class="flex items-center gap-2.5 sm:gap-3">
-              <span class="text-[11px] font-semibold text-groq-textMuted uppercase tracking-wider shrink-0">SYSTEM</span>
-              <input type="text" id="system-prompt" class="flex-1 min-w-0 bg-transparent border-0 text-xs text-groq-dark placeholder-groq-textSubtle focus:outline-none" placeholder="Enter system message (Optional)" value="Enter system message (Optional)">
-            </div>
-
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-2xl p-2.5 sm:p-4 transition focus-within:border-gray-300">
-              <div class="text-[11px] font-semibold text-groq-textSubtle uppercase tracking-wider mb-2">USER</div>
-              <textarea id="user-prompt" rows="5" class="w-full bg-transparent text-xs text-groq-dark placeholder-groq-textSubtle focus:outline-none resize-none leading-relaxed" placeholder="Enter user message...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
-              
-              <div class="mt-3 pt-2.5 border-t border-gray-200/70 flex flex-wrap gap-1 text-[10px]">
-                <button onclick="loadSample('banking')" class="px-2 py-1 rounded-md bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap">🏦 Banking Wire</button>
-                <button onclick="loadSample('patient')" class="px-2 py-1 rounded-md bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap">🏥 Patient Record</button>
-                <button onclick="loadSample('germantax')" class="px-2 py-1 rounded-md bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap">🇩🇪 German Tax ID</button>
-              </div>
-            </div>
-
-            <div class="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-1.5 text-xs px-2.5 sm:px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 shrink-0"></i>
-                <span class="text-[11px] font-medium truncate sm:whitespace-normal">ProjectSPG Privacy Gateway Active</span>
-              </div>
-              <span class="text-[10px] font-mono font-semibold text-sky-700 bg-white border border-sky-300 px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap" title="All 10 Canonical Regional & Corporate Packs Enabled">All 10 Packs Active</span>
-            </div>
-          </div>
-
-          <div class="pt-4 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button onclick="clearInputs()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-groq-grayBg border border-groq-grayBorder hover:bg-gray-100 text-xs font-medium text-groq-dark flex items-center gap-1.5 transition cursor-pointer">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-groq-textMuted"></i>
-                <span>New</span>
-              </button>
-              <button onclick="clearInputs()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-groq-grayBg border border-groq-grayBorder hover:bg-gray-100 text-xs font-medium text-groq-textMuted hover:text-groq-dark transition cursor-pointer">
-                Clear
-              </button>
-            </div>
-            <!-- Quick Submit for mobile viewports -->
-            <button onclick="submitPrompt()" id="btn-quick-submit" class="lg:hidden px-3.5 py-1.5 rounded-full border-2 border-[#f0523d] bg-[#f0523d] text-white font-semibold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-xs cursor-pointer shrink-0">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i>
-              <span>Submit</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Col 2: Response -->
-        <div id="col-response" class="w-full lg:flex-1 flex flex-col justify-between p-2.5 sm:p-6 border-b lg:border-b-0 lg:border-r border-groq-grayBorder overflow-x-hidden overflow-y-visible lg:overflow-hidden bg-white min-h-[340px] min-w-0 max-w-full">
-          <div class="flex-1 flex flex-col min-h-0">
-            <div class="flex items-center justify-between mb-4 shrink-0">
-              <span class="text-[11px] font-semibold text-groq-textMuted uppercase tracking-wider">RESPONSE</span>
-              <div id="response-stats" class="text-[11px] font-mono text-groq-textSubtle">0 tokens • 0.00s</div>
-            </div>
-
-            <div id="welcome-message" class="space-y-4 text-xs text-groq-textMuted font-sans max-w-lg">
-              <h3 class="text-sm font-semibold text-groq-dark">Welcome to the Playground</h3>
-              <ul class="space-y-2 list-none text-xs text-groq-dark">
-                <li class="flex items-start gap-2">
-                  <span class="text-groq-textSubtle">•</span>
-                  <span>You can start by typing a prompt in the "User Message" field</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <span class="text-groq-textSubtle">•</span>
-                  <span>Click "Submit" (Or press Cmd + Enter) to get a response.</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <span class="text-groq-textSubtle">•</span>
-                  <span>When you're ready, click the " <i data-lucide="arrow-left" class="inline w-3 h-3"></i> Add to Conversation" button to add the result to the messages.</span>
-                </li>
-                <li class="flex items-start gap-2">
-                  <span class="text-groq-textSubtle">•</span>
-                  <span>Use the "View Code" button to copy the code snippet to your project.</span>
-                </li>
-              </ul>
-              <p class="text-xs text-groq-textMuted pt-4">
-                Don't forget to check out <a href="javascript:void(0)" onclick="switchView('docs')" class="text-groq-dark underline hover:text-[#f0523d] inline-flex items-center gap-0.5">the documentation <i data-lucide="external-link" class="w-3 h-3"></i></a>.
-              </p>
-            </div>
-
-            <!-- OUTPUT: AI Output (Rehydrated with Highlighted Parts) -->
-            <div id="output-rehydrated-container" class="hidden flex-1 flex flex-col min-h-0 space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
-                <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#f0523d]"></i>
-                    AI Output (Rehydrated)
-                  </span>
-                  <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 flex items-center gap-1 shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#f0523d]"></span>
-                    Hover highlighted parts to inspect
-                  </span>
-                </div>
-                <button onclick="copyRehydratedText()" class="text-[11px] text-groq-textMuted hover:text-groq-dark flex items-center gap-1 transition cursor-pointer shrink-0 ml-auto sm:ml-0" title="Copy AI Output">
-                  <i data-lucide="copy" class="w-3 h-3"></i>
-                  <span>Copy</span>
-                </button>
-              </div>
-              <div id="rehydrated-text" class="break-words [overflow-wrap:anywhere] max-w-full text-groq-dark bg-groq-grayBg p-3.5 sm:p-4 rounded-xl border border-groq-grayBorder text-[13px] font-sans leading-relaxed flex-1 min-h-0 overflow-y-auto space-y-1.5"></div>
-            </div>
-          </div>
-
-          <div class="pt-4 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <button onclick="addConversationTurn()" class="text-xs text-groq-textMuted hover:text-groq-dark flex items-center gap-1.5 font-medium transition cursor-pointer">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Add
-              </button>
-              <button onclick="clearResponse()" class="text-xs text-groq-textMuted hover:text-groq-dark flex items-center gap-1.5 font-medium transition cursor-pointer">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
-              </button>
-            </div>
-
-            <button onclick="submitPrompt()" id="btn-submit" class="px-4 sm:px-5 py-2 rounded-full border-2 border-[#f0523d] bg-white hover:bg-[#fff5f3] text-groq-dark font-semibold text-xs flex items-center gap-1.5 sm:gap-2 transition active:scale-95 shadow-xs cursor-pointer shrink-0">
-              <span>Submit</span>
-              <span class="hidden sm:inline text-[11px] font-mono text-groq-textSubtle">Ctrl + ↵</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Col 3: Protected Prompt (Sent to AI) -->
-        <div id="col-code" class="w-full lg:w-[33%] lg:min-w-[320px] lg:max-w-[440px] p-2.5 sm:p-6 flex flex-col lg:h-full bg-white lg:shrink-0 min-w-0 max-w-full overflow-x-hidden lg:overflow-hidden">
-          <div class="flex items-center justify-between gap-2 mb-4 shrink-0">
-            <div class="flex items-center gap-2 flex-wrap min-w-0">
-              <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
-                Protected Prompt (Sent to AI)
-              </span>
-              <span id="protected-entities-badge" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 shrink-0">
-                Zero Raw PII
-              </span>
-            </div>
-
-            <button onclick="copyProtectedPrompt()" class="text-xs text-groq-textSubtle hover:text-groq-dark flex items-center gap-1 font-medium transition cursor-pointer shrink-0" title="Copy Protected Prompt">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
-            </button>
-          </div>
-
-          <div id="protected-prompt-text" class="whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full text-slate-800 bg-[#f8fafc] p-3 sm:p-4 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed overflow-x-auto lg:overflow-y-auto touch-scroll w-full min-w-0 lg:flex-1 lg:min-h-[120px] shadow-2xs">Submit a prompt to inspect the zero-PII payload sent to the AI model...</div>
-
-          <!-- Token Link Chain (Masked Token <-> Original Term) -->
-          <div id="token-link-chain-container" class="mt-4 pt-4 border-t border-groq-grayBorder flex flex-col min-h-0 lg:max-h-[46%] shrink-0">
-            <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
-              <span class="text-[11px] font-semibold text-groq-dark uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#f0523d]"></i>
-                Token Link Chain
-              </span>
-              <span id="token-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder">
-                0 Links
-              </span>
-            </div>
-            <div id="token-link-chain" class="space-y-2 overflow-y-auto pr-0.5 touch-scroll">
-              <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
-                Submit a prompt to view the token-to-term link chain...
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Parameters Drawer Backdrop for mobile -->
-        <div id="parameters-backdrop" onclick="toggleParametersPanel()" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"></div>
-
-        <!-- Col 4: Parameters Panel (Exact 1:1 Match to media_1790517999090.png & media_1790518000351.png) -->
-        <div id="col-parameters" class="hidden fixed lg:relative inset-y-0 right-0 z-50 lg:z-20 w-[88vw] sm:w-[320px] lg:w-[280px] lg:min-w-[280px] lg:max-w-[320px] border-l border-groq-grayBorder bg-white flex flex-col h-full overflow-hidden shrink-0 shadow-2xl lg:shadow-xs">
-          <!-- Panel Header -->
-          <div class="h-[50px] px-5 border-b border-gray-100 flex items-center justify-between shrink-0">
-            <span class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">PARAMETERS</span>
-            <button onclick="toggleParametersPanel()" class="text-groq-textMuted hover:text-groq-dark transition p-1 rounded-md hover:bg-gray-100 cursor-pointer" title="Close Parameters">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="2"/>
-                <path d="M15 3v18"/>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Panel Scrollable Body -->
-          <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
-            
-            <!-- Temperature -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-groq-dark">Temperature</label>
-                <input type="number" id="param-temp-input" min="0" max="2" step="0.01" value="1" oninput="syncParamSlider('temp', this.value)" class="w-16 h-8 text-center text-xs font-mono font-medium border border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none bg-white">
-              </div>
-              <input type="range" id="param-temp-slider" min="0" max="2" step="0.01" value="1" oninput="syncParamInput('temp', this.value)" class="param-slider">
-            </div>
-
-            <!-- Max Completion Tokens -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-groq-dark">Max Completion Tokens</label>
-                <input type="number" id="param-tokens-input" min="1" max="8192" step="1" value="2048" oninput="syncParamSlider('tokens', this.value)" class="w-20 h-8 text-center text-xs font-mono font-medium border border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none bg-white">
-              </div>
-              <input type="range" id="param-tokens-slider" min="1" max="8192" step="1" value="2048" oninput="syncParamInput('tokens', this.value)" class="param-slider">
-            </div>
-
-            <!-- Reasoning -->
-            <div class="flex items-center justify-between pt-1">
-              <label class="text-xs font-semibold text-groq-dark">Reasoning</label>
-              <div class="relative">
-                <select id="param-reasoning" onchange="onParamChange()" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-transparent text-groq-dark text-xs font-medium rounded-xl pl-3 pr-8 py-1.5 focus:outline-none cursor-pointer">
-                  <option value="none">none</option>
-                  <option value="low">low</option>
-                  <option value="medium" selected>medium</option>
-                  <option value="high">high</option>
-                </select>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2.5 top-2 pointer-events-none"></i>
-              </div>
-            </div>
-
-            <!-- Stream -->
-            <div class="flex items-center justify-between pt-1">
-              <label class="text-xs font-semibold text-groq-dark">Stream</label>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="param-stream" checked onchange="onParamChange()" class="sr-only peer">
-                <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-              </label>
-            </div>
-
-            <!-- JSON Mode -->
-            <div class="flex items-center justify-between pt-1">
-              <label class="text-xs font-semibold text-groq-dark">JSON Mode</label>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="param-json" onchange="onParamChange()" class="sr-only peer">
-                <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-              </label>
-            </div>
-
-            <!-- Tokenization Mode -->
-            <div class="flex items-center justify-between pt-1">
+      <!-- Unified 2-Pane Security Workbench -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-[310px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
+        <!-- Left Sidebar: Mode & Policy Controls -->
+        <aside class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-4 overflow-y-auto">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">1. API Mode &amp; Endpoint</div>
+            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-3 shadow-2xs">
               <div>
-                <label class="text-xs font-semibold text-groq-dark block">Tokenization Mode</label>
-                <span class="text-[10px] text-gray-400">PII Redaction Strategy</span>
-              </div>
-              <div class="relative">
-                <select id="param-mode" onchange="onParamChange()" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-transparent text-groq-dark text-xs font-medium rounded-xl pl-3 pr-8 py-1.5 focus:outline-none cursor-pointer">
-                  <option value="structural" selected>Structural (Mask)</option>
-                  <option value="fpe">Format-Preserving (FPE)</option>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-endpoint-mode">Target Workflow</label>
+                <select id="cc-endpoint-mode" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                  <option value="simulated_ai">Simulated AI Privacy Loop (/v1/tokenize -&gt; AI -&gt; /v1/detokenize)</option>
+                  <option value="tokenize_roundtrip">Tokenize + Detokenize (/v1/tokenize -&gt; /v1/detokenize)</option>
+                  <option value="chat">OpenAI Chat Proxy (/v1/chat/completions)</option>
+                  <option value="embeddings">Embeddings Gateway (/v1/embeddings)</option>
+                  <option value="gemini">Gemini Native Proxy (/v1beta/models/:action)</option>
                 </select>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2.5 top-2 pointer-events-none"></i>
               </div>
-            </div>
-
-            <!-- Built-in tools Section -->
-            <div class="pt-4 border-t border-gray-100">
-              <span class="text-[11px] font-semibold text-gray-400 block mb-3.5">Built-in tools</span>
-              <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-groq-dark">Browser Search</label>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="param-browser" onchange="onParamChange()" class="sr-only peer">
-                    <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-                  </label>
-                </div>
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-groq-dark">Code Interpreter</label>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="param-code-interpreter" onchange="onParamChange()" class="sr-only peer">
-                    <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-                  </label>
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1">Masking Mode (x-tokenization-mode)</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" class="cc-seg-btn active px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
+                  <button type="button" class="cc-seg-btn px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE (Synthetic)</button>
                 </div>
               </div>
-            </div>
-
-            <!-- Advanced Collapsible Section (Exact 1:1 Match to media_1790518000351.png) -->
-            <div class="pt-4 border-t border-gray-100">
-              <button type="button" onclick="toggleAdvancedParams()" class="w-full flex items-center justify-between py-1 text-xs font-semibold text-groq-dark hover:text-[#f0523d] transition cursor-pointer">
-                <span>Advanced</span>
-                <i id="param-advanced-chevron" data-lucide="chevron-down" class="w-4 h-4 text-groq-textSubtle transition-transform duration-200"></i>
-              </button>
-
-              <div id="param-advanced-content" class="space-y-4 pt-3.5">
-                <!-- Moderation: safeguard -->
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-groq-dark">Moderation: safeguard</label>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="param-safeguard" onchange="onParamChange()" class="sr-only peer">
-                    <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-                  </label>
+              <div id="cc-chat-options" class="hidden space-y-2.5 pt-1 border-t border-gray-100">
+                <div>
+                  <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">BYOK Model</label>
+                  <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                    <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                    <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
+                    <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
+                    <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
+                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
+                    <option value="ministral-8b-2512">ministral-8b-2512 (Mistral)</option>
+                  </select>
                 </div>
-
-                <!-- Top P -->
-                <div class="space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <label class="text-xs font-semibold text-groq-dark">Top P</label>
-                    <input type="number" id="param-top-p-input" min="0" max="1" step="0.01" value="1" oninput="syncParamSlider('top-p', this.value)" class="w-16 h-8 text-center text-xs font-mono font-medium border border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none bg-white">
-                  </div>
-                  <input type="range" id="param-top-p-slider" min="0" max="1" step="0.01" value="1" oninput="syncParamInput('top-p', this.value)" class="param-slider">
-                </div>
-
-                <!-- Seed -->
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-groq-dark">Seed</label>
-                  <input type="number" id="param-seed" placeholder="" oninput="onParamChange()" class="w-24 h-8 text-center text-xs font-mono font-medium border border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none bg-white">
-                </div>
-
-                <!-- Stop Sequence -->
-                <div class="space-y-1.5">
-                  <label class="text-xs font-semibold text-groq-dark">Stop Sequence</label>
-                  <input type="text" id="param-stop" placeholder="" oninput="onParamChange()" class="w-full h-9 px-3 text-xs font-mono border border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none bg-white font-sans">
-                </div>
-
-                <!-- Template -->
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-groq-dark">Template</label>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="param-template" onchange="onParamChange()" class="sr-only peer">
-                    <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-200 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-groq-dark peer-checked:after:translate-x-5"></div>
-                  </label>
-                </div>
+                <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
+                  <span>Stream SSE chunks</span>
+                  <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
+                </label>
               </div>
             </div>
-
           </div>
-        </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">2. Jurisdiction &amp; Compliance Packs</div>
+            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 shadow-2xs">
+              <div id="cc-pack-grid" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">3. Custom Entities &amp; Vault KMS</div>
+            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
+                <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-vault-key">BYOK Vault Encryption Key (optional)</label>
+                <input id="cc-vault-key" type="password" placeholder="x-vault-encryption-key (AES-256-GCM)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-end">
+                <div>
+                  <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-ttl-seconds">Session TTL (sec)</label>
+                  <input id="cc-ttl-seconds" type="number" value="300" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                </div>
+                <label class="flex items-center justify-between text-xs text-groq-dark pb-1.5 cursor-pointer">
+                  <span>Purge on read</span>
+                  <input id="cc-purge-toggle" type="checkbox" checked class="accent-[#f0523d] rounded" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">4. Target Gateway &amp; Auth</div>
+            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
+                <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-spg-api-key">x-spg-api-key (optional)</label>
+                <input id="cc-spg-api-key" type="password" placeholder="spg_live_... (blank = Public Sandbox)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-upstream-url">x-upstream-base-url (optional)</label>
+                <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Sandbox Workspace -->
+        <section class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
+          <!-- Presets Strip -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
+            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
+            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="patient">Patient Record</button>
+            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
+            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
+            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
+          </div>
+
+          <!-- Telemetry Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">HTTP Status</div>
+              <div id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+            </div>
+            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Entities Intercepted</div>
+              <div id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark mt-1">0</div>
+            </div>
+            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Gateway Latency</div>
+              <div id="cc-m-latency" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+            </div>
+            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">KMS Vault Status</div>
+              <div id="cc-m-kms" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+            </div>
+            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Session ID</div>
+              <div id="cc-m-session" class="text-xs font-bold font-mono text-groq-dark mt-1 truncate">—</div>
+            </div>
+          </div>
+
+          <!-- 1 -> 2 -> 3 Trust Boundary Pipeline -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <!-- Stage 1: Raw Input Payload -->
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+              <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                  <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
+                  <span>Raw Input Payload</span>
+                </div>
+                <span id="cc-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3">
+                <textarea id="user-prompt" class="flex-1 min-h-[190px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-y focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
+                <div class="flex items-center justify-between gap-2">
+                  <button id="btn-submit" type="button" class="px-4 py-2 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
+                    <span>Execute Pipeline</span>
+                    <span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>
+                  </button>
+                  <button id="cc-clear-btn" onclick="clearInputs(); clearResponse();" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Stage 2: Protected Prompt (Sent to AI) -->
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+              <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
+                  <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
+                  <span class="truncate">Protected Prompt (Sent to AI)</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="protected-entities-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Zero Raw PII</span>
+                  <button onclick="copyProtectedPrompt()" type="button" class="text-[11px] text-groq-textMuted hover:text-groq-dark p-1 rounded hover:bg-gray-100 transition cursor-pointer" title="Copy Protected Prompt">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+                <div id="protected-prompt-text" class="flex-1 min-h-[190px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
+                <div id="cc-entity-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </section>
+
+            <!-- Stage 3: Rehydrated Output -->
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+              <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
+                  <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+                  <span class="truncate">Rehydrated Response</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="cc-roundtrip-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Waiting</span>
+                  <button onclick="copyRehydratedText()" type="button" class="text-[11px] text-groq-textMuted hover:text-groq-dark p-1 rounded hover:bg-gray-100 transition cursor-pointer" title="Copy Rehydrated Output">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+                <div id="rehydrated-text" class="flex-1 min-h-[190px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
+                <div class="flex items-center justify-between gap-2">
+                  <button id="cc-manual-detok-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize on Session</button>
+                  <span class="text-[10px] font-mono text-groq-textMuted">Hover highlights to inspect</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Bottom Inspector: Token Link Chain + Live SIEM Audit + Raw JSON + cURL + Python -->
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
+            <div class="px-4 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap flex items-center gap-1.5" data-tab="links">
+                  <span>Token Link Chain</span>
+                  <span id="token-link-count" class="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-full bg-white text-groq-textMuted border border-groq-grayBorder">0 Links</span>
+                </button>
+                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit">Live SIEM Audit (/v1/audit/events)</button>
+                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON Response</button>
+                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="curl">cURL Snippet</button>
+                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python</button>
+              </div>
+              <div class="flex items-center gap-2 py-1.5">
+                <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
+                <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
+              </div>
+            </div>
+            <div id="cc-pane-links" class="cc-tab-pane active p-3.5">
+              <div id="token-link-chain" class="space-y-2 max-h-[260px] overflow-y-auto pr-0.5 touch-scroll">
+                <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
+                  Run the pipeline to inspect the token-to-term link chain...
+                </div>
+              </div>
+            </div>
+            <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
+              <pre id="cc-audit-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
+            </div>
+            <div id="cc-pane-json" class="cc-tab-pane p-3.5">
+              <pre id="cc-json-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">{}</pre>
+            </div>
+            <div id="cc-pane-curl" class="cc-tab-pane p-3.5">
+              <pre id="cc-curl-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+            </div>
+            <div id="cc-pane-python" class="cc-tab-pane p-3.5">
+              <pre id="cc-python-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+            </div>
+          </section>
+        </section>
       </div>
     </div>
 
@@ -3489,214 +3399,6 @@ console.log(data.choices[0].message.content);</div>
 
     </div>
 
-    <!-- ======================================================================= -->
-    <!-- VIEW 6: API COMMAND CENTER & SANDBOX                                    -->
-    <!-- ======================================================================= -->
-    <div id="view-command-center" class="view-panel hidden flex-1 grid grid-cols-1 lg:grid-cols-[330px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
-      <!-- Left Sidebar: Mode & Policy Controls -->
-      <aside class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-4 overflow-y-auto">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">1. API Mode &amp; Endpoint</div>
-          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-3 shadow-2xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-endpoint-mode">Target Workflow</label>
-              <select id="cc-endpoint-mode" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
-                <option value="tokenize_roundtrip">Tokenize + Detokenize (/v1/tokenize -&gt; /v1/detokenize)</option>
-                <option value="chat">OpenAI Chat Proxy (/v1/chat/completions)</option>
-                <option value="embeddings">Embeddings Gateway (/v1/embeddings)</option>
-                <option value="gemini">Gemini Native Proxy (/v1beta/models/:action)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1">Masking Mode (x-tokenization-mode)</label>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" class="cc-seg-btn active px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
-                <button type="button" class="cc-seg-btn px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE (Synthetic)</button>
-              </div>
-            </div>
-            <div id="cc-chat-options" class="hidden space-y-2.5 pt-1 border-t border-gray-100">
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">Model</label>
-                <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
-                  <option value="spg-pro">spg-pro (ministral-8b-2512)</option>
-                  <option value="spg-mini">spg-mini (ministral-3b-2512)</option>
-                  <option value="spg-code">spg-code (codestral-2508)</option>
-                  <option value="spg-max">spg-max (mistral-large-2512)</option>
-                  <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Groq)</option>
-                  <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
-                  <option value="gpt-4o">gpt-4o (OpenAI)</option>
-                </select>
-              </div>
-              <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
-                <span>Stream SSE chunks</span>
-                <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">2. Jurisdiction &amp; Compliance Packs</div>
-          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 shadow-2xs">
-            <div id="cc-pack-grid" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">3. Custom Entities &amp; Vault KMS</div>
-          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
-              <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-vault-key">BYOK Vault Encryption Key (optional)</label>
-              <input id="cc-vault-key" type="password" placeholder="x-vault-encryption-key (AES-256-GCM)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-            </div>
-            <div class="grid grid-cols-2 gap-2 items-end">
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-ttl-seconds">Session TTL (sec)</label>
-                <input id="cc-ttl-seconds" type="number" value="300" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-              <label class="flex items-center justify-between text-xs text-groq-dark pb-1.5 cursor-pointer">
-                <span>Purge on read</span>
-                <input id="cc-purge-toggle" type="checkbox" checked class="accent-[#f0523d] rounded" />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">4. Target Gateway &amp; Auth</div>
-          <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
-              <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-spg-api-key">x-spg-api-key (optional)</label>
-              <input id="cc-spg-api-key" type="password" placeholder="spg_live_... (blank = Public Free Tier)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-upstream-url">x-upstream-base-url (optional)</label>
-              <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main Sandbox Workspace -->
-      <section class="p-4 sm:p-6 space-y-4 overflow-y-auto bg-white">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
-          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
-          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
-          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
-          <button type="button" class="cc-preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">HTTP Status</div>
-            <div id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
-          </div>
-          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Entities Intercepted</div>
-            <div id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark mt-1">0</div>
-          </div>
-          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Gateway Latency</div>
-            <div id="cc-m-latency" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
-          </div>
-          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">KMS Vault Status</div>
-            <div id="cc-m-kms" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
-          </div>
-          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Session ID</div>
-            <div id="cc-m-session" class="text-xs font-bold font-mono text-groq-dark mt-1 truncate">—</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
-                <span>Raw Input Payload</span>
-              </div>
-              <span id="cc-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col gap-3">
-              <textarea id="cc-raw-input" class="flex-1 min-h-[170px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-y focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs..."></textarea>
-              <div class="flex items-center gap-2">
-                <button id="cc-run-btn" type="button" class="px-4 py-2 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60">Execute Pipeline</button>
-                <button id="cc-clear-btn" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">2</span>
-                <span>Edge-Sanitized Output</span>
-              </div>
-              <span id="cc-stage2-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Idle</span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col gap-3">
-              <div id="cc-sanitized-output" class="flex-1 min-h-[150px] max-h-[280px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Run the pipeline to inspect edge tokenization...</div>
-              <div id="cc-entity-chips" class="flex flex-wrap gap-1.5"></div>
-            </div>
-          </section>
-
-          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[290px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">3</span>
-                <span>Rehydrated Response</span>
-              </div>
-              <span id="cc-roundtrip-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Waiting</span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col gap-3">
-              <div id="cc-rehydrated-output" class="flex-1 min-h-[150px] max-h-[280px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Rehydrated output or LLM response will appear here...</div>
-              <div class="flex items-center gap-2">
-                <button id="cc-manual-detok-btn" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize on Session</button>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
-          <div class="px-4 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON Response</button>
-              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit">Live SIEM Audit (/v1/audit/events)</button>
-              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="curl">cURL Snippet</button>
-              <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python</button>
-            </div>
-            <div class="flex items-center gap-2 py-1.5">
-              <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
-              <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
-            </div>
-          </div>
-          <div id="cc-pane-json" class="cc-tab-pane active p-3.5">
-            <pre id="cc-json-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">{}</pre>
-          </div>
-          <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
-            <pre id="cc-audit-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
-          </div>
-          <div id="cc-pane-curl" class="cc-tab-pane p-3.5">
-            <pre id="cc-curl-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
-          </div>
-          <div id="cc-pane-python" class="cc-tab-pane p-3.5">
-            <pre id="cc-python-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
-          </div>
-        </section>
-      </section>
-    </div>
-
   </main>
 
   <!-- MODALS -->
@@ -4369,9 +4071,11 @@ console.log(data.choices[0].message.content);</div>
         window.location.href = '/';
         return;
       } else if (window.location.pathname.startsWith('/command-center')) {
-        activeView = 'command-center';
-      } else if (['playground', 'keys', 'dashboard', 'docs', 'command-center', 'admin-invites'].includes(hash)) {
+        activeView = 'playground';
+      } else if (['playground', 'keys', 'dashboard', 'docs', 'admin-invites'].includes(hash)) {
         activeView = hash;
+      } else if (hash === 'command-center') {
+        activeView = 'playground';
       } else {
         activeView = 'playground';
       }
@@ -5382,17 +5086,25 @@ console.log(data.choices[0].message.content);</div>
     }
 
     function clearResponse() {
-      document.getElementById('welcome-message').classList.remove('hidden');
+      const welcome = document.getElementById('welcome-message');
+      if (welcome) welcome.classList.remove('hidden');
       const protText = document.getElementById('protected-prompt-text');
-      if (protText) protText.textContent = 'Submit a prompt to inspect the zero-PII payload sent to the AI model...';
+      if (protText) protText.textContent = 'Run the pipeline to inspect edge tokenization...';
       const badge = document.getElementById('protected-entities-badge');
       if (badge) badge.textContent = 'Zero Raw PII';
-      renderTokenLinkChain({});
+      if (typeof renderTokenLinkChain === 'function') renderTokenLinkChain({});
       const rehydBox = document.getElementById('output-rehydrated-container');
       if (rehydBox) rehydBox.classList.add('hidden');
+      const rehydText = document.getElementById('rehydrated-text');
+      if (rehydText) rehydText.textContent = 'Rehydrated output or AI response will appear here...';
+      const rtBadge = document.getElementById('cc-roundtrip-badge');
+      if (rtBadge) rtBadge.textContent = 'Waiting';
+      const chips = document.getElementById('cc-entity-chips');
+      if (chips) chips.textContent = '';
       currentProtectedPrompt = '';
       currentRehydratedText = '';
-      document.getElementById('response-stats').textContent = '0 tokens • 0.00s';
+      const statsEl = document.getElementById('response-stats');
+      if (statsEl) statsEl.textContent = '0 tokens • 0.00s';
     }
 
     function addConversationTurn() {
@@ -5609,6 +5321,11 @@ console.log(data.choices[0].message.content);</div>
           byokKeysBtn.classList.add('hidden');
         }
         renderPlaygroundModelDropdown(FREE_TIER_MODELS, 'privacy-simulator-v2');
+        const epSel = document.getElementById('cc-endpoint-mode');
+        if (epSel && ['chat', 'embeddings', 'gemini'].includes(epSel.value)) {
+          epSel.value = 'simulated_ai';
+          epSel.dispatchEvent(new Event('change'));
+        }
       } else {
         if (byokBtn) {
           byokBtn.className = 'px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer flex items-center gap-1';
@@ -5626,6 +5343,11 @@ console.log(data.choices[0].message.content);</div>
           openByokKeysModal();
         } else {
           fetchAndPopulateByokModels();
+        }
+        const epSel = document.getElementById('cc-endpoint-mode');
+        if (epSel && (epSel.value === 'simulated_ai' || epSel.value === 'tokenize_roundtrip')) {
+          epSel.value = 'chat';
+          epSel.dispatchEvent(new Event('change'));
         }
       }
     }
@@ -8960,6 +8682,12 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           keywords: "ProjectApollo",
           text: "Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding."
         },
+        patient: {
+          mode: "structural",
+          packs: ["all"],
+          keywords: "",
+          text: "Patient Record: Johnathan Doe, Date of Birth 1982-04-12, MRN: MRN-984210, Phone: +1 415-555-2671. Advise on follow-up consultation dates."
+        },
         singapore: {
           mode: "structural",
           packs: ["south_east_asia", "sg_pdpa", "sg_mas"],
@@ -8990,7 +8718,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         selectedPacks: new Set(["all"]),
         lastSessionId: "",
         lastSanitizedText: "",
-        activeTab: "json"
+        lastTokenMap: {},
+        activeTab: "links"
       };
 
       const els = {
@@ -9006,15 +8735,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         gatewayUrl: document.getElementById("cc-gateway-url"),
         spgApiKey: document.getElementById("cc-spg-api-key"),
         upstreamUrl: document.getElementById("cc-upstream-url"),
-        rawInput: document.getElementById("cc-raw-input"),
+        rawInput: document.getElementById("user-prompt"),
         inputBytes: document.getElementById("cc-input-bytes"),
-        runBtn: document.getElementById("cc-run-btn"),
+        runBtn: document.getElementById("btn-submit"),
         clearBtn: document.getElementById("cc-clear-btn"),
         manualDetokBtn: document.getElementById("cc-manual-detok-btn"),
-        sanitizedOutput: document.getElementById("cc-sanitized-output"),
-        rehydratedOutput: document.getElementById("cc-rehydrated-output"),
+        sanitizedOutput: document.getElementById("protected-prompt-text"),
+        rehydratedOutput: document.getElementById("rehydrated-text"),
         entityChips: document.getElementById("cc-entity-chips"),
-        stage2Badge: document.getElementById("cc-stage2-badge"),
+        stage2Badge: document.getElementById("protected-entities-badge"),
         roundtripBadge: document.getElementById("cc-roundtrip-badge"),
         mStatus: document.getElementById("cc-m-status"),
         mEntities: document.getElementById("cc-m-entities"),
@@ -9029,10 +8758,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         copyCodeBtn: document.getElementById("cc-copy-code-btn")
       };
 
-      if (!els.endpointMode) return;
+      if (!els.endpointMode || !els.rawInput) return;
       els.gatewayUrl.value = window.location.origin;
-      els.rawInput.value = PRESETS.pii.text;
-      els.customKeywords.value = PRESETS.pii.keywords;
 
       function ccEscape(str) {
         return String(str)
@@ -9215,12 +8942,26 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         return { res, data };
       }
 
+      function buildTokenMapFromEntities(tokData) {
+        if (tokData && tokData.tokenMap && typeof tokData.tokenMap === "object" && Object.keys(tokData.tokenMap).length > 0) {
+          return tokData.tokenMap;
+        }
+        const map = {};
+        const list = Array.isArray(tokData && tokData.entitiesDetected) ? tokData.entitiesDetected : [];
+        list.forEach((ent) => {
+          if (ent && ent.token && (ent.originalValue !== undefined || ent.value !== undefined || ent.text !== undefined)) {
+            map[ent.token] = ent.originalValue !== undefined ? ent.originalValue : (ent.value !== undefined ? ent.value : ent.text);
+          }
+        });
+        return map;
+      }
+
       async function executePipeline() {
         const text = els.rawInput.value;
         if (!text.trim()) return;
 
         els.runBtn.disabled = true;
-        els.runBtn.textContent = "Running...";
+        els.runBtn.innerHTML = '<span>Running...</span>';
         els.stage2Badge.className = STATUS_IDLE;
         els.stage2Badge.textContent = "Processing";
         els.roundtripBadge.className = STATUS_IDLE;
@@ -9236,7 +8977,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         const t0 = performance.now();
 
         try {
-          if (epMode === "tokenize_roundtrip") {
+          if (epMode === "simulated_ai" || epMode === "tokenize_roundtrip") {
             const ttl = Math.max(10, Math.min(86400, Number(els.ttlSeconds.value) || 300));
             const tokBody = { text, mode: state.maskingMode, categories: cats, customKeywords: kw, ttlSeconds: ttl };
             if (els.vaultKey.value.trim()) tokBody.encryptionKey = els.vaultKey.value.trim();
@@ -9262,22 +9003,60 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
             state.lastSessionId = tokData.sessionId || "";
             state.lastSanitizedText = tokData.sanitizedText || "";
-            els.mEntities.textContent = String(tokData.entitiesCount ?? 0);
+            const tokenMap = buildTokenMapFromEntities(tokData);
+            state.lastTokenMap = tokenMap;
+            currentProtectedPrompt = state.lastSanitizedText;
+
+            const entCount = tokData.entitiesCount !== undefined ? tokData.entitiesCount : Object.keys(tokenMap).length;
+            els.mEntities.textContent = String(entCount);
             els.mKms.textContent = tokData.isEncrypted ? "encrypted" : "active";
             els.mSession.textContent = state.lastSessionId || "—";
             els.stage2Badge.className = STATUS_OK;
-            els.stage2Badge.textContent = "Sanitized";
-            els.sanitizedOutput.textContent = tokData.sanitizedText || "";
+            els.stage2Badge.textContent = entCount + (entCount === 1 ? " Entity Masked" : " Entities Masked");
+
+            if (typeof renderProtectedPrompt === "function") {
+              els.sanitizedOutput.innerHTML = renderProtectedPrompt(state.lastSanitizedText, tokenMap);
+            } else {
+              els.sanitizedOutput.textContent = state.lastSanitizedText;
+            }
+            if (typeof renderTokenLinkChain === "function") {
+              renderTokenLinkChain(tokenMap);
+            }
             renderEntities(tokData.entitiesDetected);
 
-            const { res: detokRes, data: detokData } = await runDetokenize(state.lastSessionId, state.lastSanitizedText);
+            let textToDetok = state.lastSanitizedText;
+            if (epMode === "simulated_ai") {
+              const tokensList = Object.keys(tokenMap);
+              const tokenRefs = tokensList.length > 0 ? tokensList.map((t) => "- **" + t + "**").join("\\n") : "- *(No sensitive tokens detected)*";
+              textToDetok =
+                "### **Simulated AI Privacy Response**\\n" +
+                "The upstream model received **only** your sanitized prompt (" + entCount + " entities masked at the edge):\\n\\n" +
+                "> " + state.lastSanitizedText + "\\n\\n" +
+                "#### **Referenced Privacy Tokens**\\n" +
+                tokenRefs + "\\n\\n" +
+                "All tokens above are rehydrated locally at the ProjectSPG edge before reaching your application.";
+              state.lastSanitizedText = textToDetok;
+            }
+
+            const { res: detokRes, data: detokData } = await runDetokenize(state.lastSessionId, textToDetok);
             els.manualDetokBtn.disabled = els.purgeToggle.checked;
 
             if (detokRes.ok) {
-              const exact = detokData.rehydratedText === text;
-              els.rehydratedOutput.textContent = detokData.rehydratedText || "";
-              els.roundtripBadge.className = exact ? STATUS_OK : STATUS_ERR;
-              els.roundtripBadge.textContent = exact ? "100% Exact Match" : "Mismatch";
+              const rehydrated = detokData.rehydratedText || "";
+              currentRehydratedText = rehydrated;
+              if (typeof renderHighlightedRehydration === "function") {
+                els.rehydratedOutput.innerHTML = renderHighlightedRehydration(rehydrated, tokenMap);
+              } else {
+                els.rehydratedOutput.textContent = rehydrated;
+              }
+              if (epMode === "simulated_ai") {
+                els.roundtripBadge.className = STATUS_OK;
+                els.roundtripBadge.textContent = "Simulated AI + Rehydrated";
+              } else {
+                const exact = rehydrated === text;
+                els.roundtripBadge.className = exact ? STATUS_OK : STATUS_ERR;
+                els.roundtripBadge.textContent = exact ? "100% Exact Match" : "Mismatch";
+              }
             } else {
               els.rehydratedOutput.textContent = JSON.stringify(detokData, null, 2);
               els.roundtripBadge.className = STATUS_ERR;
@@ -9286,11 +9065,32 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             els.jsonPre.textContent = JSON.stringify({ tokenize: tokData, detokenize: detokData }, null, 2);
           } else if (epMode === "chat") {
             const stream = els.streamToggle.checked;
+            const selModel = els.modelSelect.value;
+            if (!headers["x-upstream-base-url"]) {
+              if (selModel.includes("gemini") || selModel.startsWith("gemma")) {
+                headers["x-upstream-base-url"] = "https://generativelanguage.googleapis.com/v1beta/openai";
+                if (typeof getStoredByokKey === "function" && getStoredByokKey("google")) {
+                  headers["Authorization"] = "Bearer " + getStoredByokKey("google");
+                }
+              } else if (selModel.includes("llama") || selModel.includes("oss")) {
+                headers["x-upstream-base-url"] = "https://api.groq.com/openai/v1";
+                if (typeof getStoredByokKey === "function" && getStoredByokKey("groq")) {
+                  headers["Authorization"] = "Bearer " + getStoredByokKey("groq");
+                }
+              } else if (selModel.includes("ministral") || selModel.includes("mistral")) {
+                headers["x-upstream-base-url"] = "https://api.mistral.ai/v1";
+                if (typeof getStoredByokKey === "function" && getStoredByokKey("mistral")) {
+                  headers["Authorization"] = "Bearer " + getStoredByokKey("mistral");
+                }
+              } else if (typeof getStoredByokKey === "function" && getStoredByokKey("openai")) {
+                headers["Authorization"] = "Bearer " + getStoredByokKey("openai");
+              }
+            }
             const res = await fetch(base + "/v1/chat/completions", {
               method: "POST",
               headers,
               body: JSON.stringify({
-                model: els.modelSelect.value,
+                model: selModel,
                 messages: [{ role: "user", content: text }],
                 stream,
                 mode: state.maskingMode,
@@ -9352,12 +9152,27 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             } else {
               const data = await res.json();
               const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-              els.rehydratedOutput.textContent = content || JSON.stringify(data, null, 2);
+              const tokenMap = (data.privacy && data.privacy.token_map) ? data.privacy.token_map : {};
+              state.lastTokenMap = tokenMap;
+              if (data.privacy && data.privacy.protected_prompt) {
+                currentProtectedPrompt = data.privacy.protected_prompt;
+                if (typeof renderProtectedPrompt === "function") {
+                  els.sanitizedOutput.innerHTML = renderProtectedPrompt(data.privacy.protected_prompt, tokenMap);
+                } else {
+                  els.sanitizedOutput.textContent = data.privacy.protected_prompt;
+                }
+              }
+              if (typeof renderTokenLinkChain === "function") {
+                renderTokenLinkChain(tokenMap);
+              }
+              currentRehydratedText = content || "";
+              if (content && typeof renderHighlightedRehydration === "function") {
+                els.rehydratedOutput.innerHTML = renderHighlightedRehydration(content, tokenMap);
+              } else {
+                els.rehydratedOutput.textContent = content || JSON.stringify(data, null, 2);
+              }
               els.roundtripBadge.className = STATUS_OK;
               els.roundtripBadge.textContent = "Rehydrated";
-              if (data.privacy && data.privacy.protected_prompt) {
-                els.sanitizedOutput.textContent = data.privacy.protected_prompt;
-              }
               els.jsonPre.textContent = JSON.stringify(data, null, 2);
             }
           } else if (epMode === "embeddings") {
@@ -9414,7 +9229,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           els.rehydratedOutput.textContent = err && err.message ? err.message : String(err);
         } finally {
           els.runBtn.disabled = false;
-          els.runBtn.textContent = "Execute Pipeline";
+          els.runBtn.innerHTML = '<span>Execute Pipeline</span><span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>';
         }
       }
 
@@ -9454,15 +9269,31 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       });
 
       els.endpointMode.addEventListener("change", () => {
-        els.chatOptions.classList.toggle("hidden", els.endpointMode.value !== "chat");
+        const ep = els.endpointMode.value;
+        els.chatOptions.classList.toggle("hidden", ep !== "chat");
+        if (ep === "simulated_ai" || ep === "tokenize_roundtrip") {
+          if (typeof playgroundTierMode !== "undefined" && playgroundTierMode !== "free") {
+            switchPlaygroundTier("free");
+          }
+        } else if (typeof playgroundTierMode !== "undefined" && playgroundTierMode !== "byok") {
+          switchPlaygroundTier("byok");
+        }
         updateSnippets();
       });
 
       [els.rawInput, els.customKeywords, els.modelSelect, els.streamToggle, els.gatewayUrl, els.spgApiKey, els.vaultKey].forEach((el) => {
+        if (!el) return;
         el.addEventListener("input", () => {
           updateCharCount();
           updateSnippets();
         });
+      });
+
+      els.rawInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          executePipeline();
+        }
       });
 
       els.runBtn.addEventListener("click", executePipeline);
@@ -9474,13 +9305,22 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       els.manualDetokBtn.addEventListener("click", async () => {
         if (!state.lastSessionId || !state.lastSanitizedText) return;
         const { res, data } = await runDetokenize(state.lastSessionId, state.lastSanitizedText);
-        els.rehydratedOutput.textContent = res.ok ? (data.rehydratedText || "") : JSON.stringify(data, null, 2);
+        if (res.ok && typeof renderHighlightedRehydration === "function") {
+          els.rehydratedOutput.innerHTML = renderHighlightedRehydration(data.rehydratedText || "", state.lastTokenMap || {});
+        } else {
+          els.rehydratedOutput.textContent = res.ok ? (data.rehydratedText || "") : JSON.stringify(data, null, 2);
+        }
       });
       els.refreshAuditBtn.addEventListener("click", refreshAudit);
       els.copyCodeBtn.addEventListener("click", async () => {
-        const pre = document.querySelector("#cc-pane-" + state.activeTab + " pre");
-        if (pre && navigator.clipboard) {
-          await navigator.clipboard.writeText(pre.textContent || "");
+        const target = state.activeTab === "links"
+          ? document.getElementById("token-link-chain")
+          : document.querySelector("#cc-pane-" + state.activeTab + " pre");
+        const copyVal = state.activeTab === "links"
+          ? JSON.stringify(state.lastTokenMap || {}, null, 2)
+          : (target ? target.textContent || "" : "");
+        if (copyVal && navigator.clipboard) {
+          await navigator.clipboard.writeText(copyVal);
           els.copyCodeBtn.textContent = "Copied!";
           setTimeout(() => { els.copyCodeBtn.textContent = "Copy Active Tab"; }, 1200);
         }
