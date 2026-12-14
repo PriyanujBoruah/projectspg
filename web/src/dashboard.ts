@@ -1861,11 +1861,15 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <div class="flex items-center justify-center text-[10px] font-mono text-groq-textMuted">
               <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Client Environment (Raw PII)</span>
             </div>
-            <div class="flex items-center justify-center text-[11px] font-mono text-gray-400">→</div>
+            <div class="flex items-center justify-center overflow-visible">
+              <svg class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
             <div class="flex items-center justify-center text-[10px] font-mono text-sky-700">
               <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>ProjectSPG Edge Shield (Zero Raw PII)</span>
             </div>
-            <div class="flex items-center justify-center text-[11px] font-mono text-gray-400">→</div>
+            <div class="flex items-center justify-center overflow-visible">
+              <svg class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
             <div class="flex items-center justify-center text-[10px] font-mono text-emerald-700">
               <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Isolated Edge Vault (AES-256-GCM / TTL)</span>
             </div>
