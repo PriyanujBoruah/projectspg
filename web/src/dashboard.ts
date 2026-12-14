@@ -1823,24 +1823,36 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <!-- Main Sandbox Workspace -->
         <section class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
           <!-- Presets Strip -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
-            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
-            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="patient">Patient Record</button>
-            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
-            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
-            <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
+              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#fff5f3] border border-[#f0523d] text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
+              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="patient">Patient Record</button>
+              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
+              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
+              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
+            </div>
+            <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
+              <i data-lucide="terminal" class="w-3 h-3 text-[#f0523d]"></i>
+              <span>Copy cURL</span>
+            </button>
           </div>
 
           <!-- Telemetry Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">HTTP Status</div>
-              <div id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span id="cc-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+                <span id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark">—</span>
+              </div>
             </div>
             <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Entities Intercepted</div>
-              <div id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark mt-1">0</div>
+              <div class="flex items-center justify-between gap-1.5 mt-1">
+                <span id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark">0</span>
+                <span id="cc-m-entities-pill" class="hidden text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
+              </div>
             </div>
             <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Gateway Latency</div>
@@ -1850,8 +1862,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">KMS Vault Status</div>
               <div id="cc-m-kms" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
             </div>
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Session ID</div>
+            <div id="cc-m-session-card" class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1 cursor-pointer hover:border-gray-300 transition" title="Click to copy Session ID">
+              <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">
+                <span>Session ID</span>
+                <i data-lucide="copy" class="w-2.5 h-2.5 text-groq-textSubtle"></i>
+              </div>
               <div id="cc-m-session" class="text-xs font-bold font-mono text-groq-dark mt-1 truncate">—</div>
             </div>
           </div>
@@ -4904,7 +4919,8 @@ console.log(data.choices[0].message.content);</div>
       let cursor = 0;
       for (const m of nonOverlapping) {
         result += escapeHtml(text.slice(cursor, m.start));
-        result += '<span class="inline-flex items-center px-1.5 py-0.5 rounded font-mono font-bold text-xs bg-sky-100 text-sky-800 border border-sky-300" title="Original: ' + escapeHtml(m.origVal) + '">' +
+        const cleanTok = m.token.replace(/^<|>$/g, '');
+        result += '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node inline-flex items-center px-1.5 py-0.5 rounded font-mono font-bold text-xs bg-sky-100 text-sky-800 border border-sky-300 cursor-pointer transition-all" title="Original: ' + escapeHtml(m.origVal) + '">' +
           '🔒 ' + escapeHtml(m.token) +
         '</span>';
         cursor = m.end;
@@ -5086,7 +5102,8 @@ console.log(data.choices[0].message.content);</div>
       for (const m of nonOverlapping) {
         tokenizedText += escapeHtml(text.slice(cursor, m.start));
         const tokenDisplay = m.token.startsWith('<') ? m.token : ('<' + m.token + '>');
-        const badgeHtml = '<span class="rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-[#fff4f2] text-[#f0523d] border border-[#ffcdca] hover:bg-[#ffece8] cursor-help transition-all shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
+        const cleanTok = m.token.replace(/^<|>$/g, '');
+        const badgeHtml = '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-[#fff4f2] text-[#f0523d] border border-[#ffcdca] hover:bg-[#ffece8] cursor-help transition-all shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
           '<span class="underline decoration-dotted decoration-[#f0523d]/70 underline-offset-2">' + escapeHtml(m.displayVal) + '</span>' +
           '<span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 flex flex-col items-center">' +
             '<span class="bg-gray-900 text-white text-[11px] font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap flex items-center gap-1.5 border border-gray-700">' +
@@ -5139,8 +5156,9 @@ console.log(data.choices[0].message.content);</div>
 
       chainEl.innerHTML = entries
         .map(([token, original]) => {
+          const cleanTok = String(token).replace(/^<|>$/g, '');
           return (
-            '<div class="grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs">' +
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs cursor-pointer transition-all">' +
               '<span class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-semibold w-full truncate">' +
                 '<span class="text-[10px] shrink-0">🔒</span><span class="truncate">' + escapeHtml(token) + '</span>' +
               '</span>' +
@@ -9099,6 +9117,24 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         return map;
       }
 
+      function updateTelemetry(statusCode, entitiesCount, latencyMs, isEncrypted, sessionId) {
+        if (els.mStatus) els.mStatus.textContent = statusCode ? String(statusCode) : "—";
+        const dot = document.getElementById("cc-m-status-dot");
+        if (dot) {
+          dot.className = "w-2 h-2 rounded-full shrink-0 " +
+            (statusCode >= 200 && statusCode < 300 ? "bg-emerald-500" : (statusCode >= 400 ? "bg-red-500" : "bg-gray-300"));
+        }
+        if (els.mEntities) els.mEntities.textContent = String(entitiesCount ?? 0);
+        const pill = document.getElementById("cc-m-entities-pill");
+        if (pill) pill.classList.toggle("hidden", !(Number(entitiesCount) > 0));
+        if (els.mLatency && latencyMs !== undefined) els.mLatency.textContent = latencyMs + " ms";
+        if (els.mKms) {
+          els.mKms.textContent = isEncrypted ? "AES-256-GCM" : "Edge Ephemeral";
+          els.mKms.className = "text-xs font-bold font-mono mt-1 " + (isEncrypted ? "text-emerald-700" : "text-sky-700");
+        }
+        if (els.mSession) els.mSession.textContent = sessionId || "—";
+      }
+
       async function executePipeline() {
         const text = els.rawInput.value;
         if (!text.trim()) return;
@@ -9150,9 +9186,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             currentProtectedPrompt = state.lastSanitizedText;
 
             const entCount = tokData.entitiesCount !== undefined ? tokData.entitiesCount : Object.keys(tokenMap).length;
-            els.mEntities.textContent = String(entCount);
-            els.mKms.textContent = tokData.isEncrypted ? "encrypted" : "active";
-            els.mSession.textContent = state.lastSessionId || "—";
+            updateTelemetry(tokRes.status, entCount, ms, Boolean(tokData.isEncrypted), state.lastSessionId);
             els.stage2Badge.className = STATUS_OK;
             els.stage2Badge.textContent = entCount + (entCount === 1 ? " Entity Masked" : " Entities Masked");
 
@@ -9397,6 +9431,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           renderPacks();
           updateCharCount();
           updateSnippets();
+          document.querySelectorAll(".cc-preset-btn").forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle("bg-[#fff5f3]", isActive);
+            b.classList.toggle("border-[#f0523d]", isActive);
+            b.classList.toggle("text-[#f0523d]", isActive);
+            b.classList.toggle("bg-groq-grayBg", !isActive);
+            b.classList.toggle("border-groq-grayBorder", !isActive);
+            b.classList.toggle("text-groq-dark", !isActive);
+          });
         });
       });
 
@@ -9501,6 +9544,54 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           await navigator.clipboard.writeText(copyVal);
           els.copyCodeBtn.textContent = "Copied!";
           setTimeout(() => { els.copyCodeBtn.textContent = "Copy Active Tab"; }, 1200);
+        }
+      });
+
+      const quickCurlBtn = document.getElementById("cc-quick-curl-btn");
+      if (quickCurlBtn) {
+        quickCurlBtn.addEventListener("click", async () => {
+          const curlText = els.curlPre ? els.curlPre.textContent || "" : "";
+          if (curlText && navigator.clipboard) {
+            await navigator.clipboard.writeText(curlText);
+            const span = quickCurlBtn.querySelector("span");
+            if (span) {
+              span.textContent = "Copied!";
+              setTimeout(() => { span.textContent = "Copy cURL"; }, 1200);
+            }
+          }
+        });
+      }
+
+      const sessionCard = document.getElementById("cc-m-session-card");
+      if (sessionCard) {
+        sessionCard.addEventListener("click", async () => {
+          const sid = state.lastSessionId;
+          if (!sid || !navigator.clipboard) return;
+          await navigator.clipboard.writeText(sid);
+          if (els.mSession) {
+            els.mSession.textContent = "Copied!";
+            setTimeout(() => { els.mSession.textContent = state.lastSessionId || "—"; }, 1000);
+          }
+        });
+      }
+
+      let activeHighlightToken = "";
+      function setCrossStageHighlight(tok) {
+        if (activeHighlightToken === tok) return;
+        activeHighlightToken = tok;
+        document.querySelectorAll(".spg-token-node").forEach((node) => {
+          const match = tok && node.getAttribute("data-spg-token") === tok;
+          node.classList.toggle("ring-2", Boolean(match));
+          node.classList.toggle("ring-[#f0523d]", Boolean(match));
+          node.classList.toggle("ring-offset-1", Boolean(match));
+        });
+      }
+      document.addEventListener("mouseover", (e) => {
+        const node = e.target && e.target.closest ? e.target.closest(".spg-token-node") : null;
+        if (node) {
+          setCrossStageHighlight(node.getAttribute("data-spg-token") || "");
+        } else if (activeHighlightToken) {
+          setCrossStageHighlight("");
         }
       });
 
