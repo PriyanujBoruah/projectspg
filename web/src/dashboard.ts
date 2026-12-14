@@ -1872,7 +1872,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
                 <div id="protected-prompt-text" class="flex-1 min-h-[190px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
-                <div id="cc-entity-chips" class="flex flex-wrap gap-1.5"></div>
               </div>
             </section>
 
@@ -5104,8 +5103,6 @@ console.log(data.choices[0].message.content);</div>
       if (rehydText) rehydText.textContent = 'Rehydrated output or AI response will appear here...';
       const rtBadge = document.getElementById('cc-roundtrip-badge');
       if (rtBadge) rtBadge.textContent = 'Waiting';
-      const chips = document.getElementById('cc-entity-chips');
-      if (chips) chips.textContent = '';
       currentProtectedPrompt = '';
       currentRehydratedText = '';
       const statsEl = document.getElementById('response-stats');
@@ -8752,7 +8749,6 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         manualDetokBtn: document.getElementById("cc-manual-detok-btn"),
         sanitizedOutput: document.getElementById("protected-prompt-text"),
         rehydratedOutput: document.getElementById("rehydrated-text"),
-        entityChips: document.getElementById("cc-entity-chips"),
         stage2Badge: document.getElementById("protected-entities-badge"),
         roundtripBadge: document.getElementById("cc-roundtrip-badge"),
         mStatus: document.getElementById("cc-m-status"),
@@ -8924,17 +8920,6 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
       }
 
-      function renderEntities(entities) {
-        els.entityChips.textContent = "";
-        if (!Array.isArray(entities) || entities.length === 0) return;
-        entities.forEach((ent) => {
-          const chip = document.createElement("span");
-          chip.className = "text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d]";
-          chip.textContent = (ent.type || "ENTITY") + " -> " + (ent.token || "");
-          els.entityChips.appendChild(chip);
-        });
-      }
-
       async function runDetokenize(sessionId, tokenizedText) {
         const headers = buildCommonHeaders();
         const body = {
@@ -9011,7 +8996,6 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         els.stage2Badge.textContent = "Processing";
         els.roundtripBadge.className = STATUS_IDLE;
         els.roundtripBadge.textContent = "Waiting";
-        els.entityChips.textContent = "";
         els.manualDetokBtn.disabled = true;
 
         const base = getBaseUrl();
@@ -9067,7 +9051,6 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             if (typeof renderTokenLinkChain === "function") {
               renderTokenLinkChain(tokenMap);
             }
-            renderEntities(tokData.entitiesDetected);
 
             let textToDetok = state.lastSanitizedText;
             if (epMode === "simulated_ai") {
