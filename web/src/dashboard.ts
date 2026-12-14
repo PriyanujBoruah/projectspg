@@ -1678,6 +1678,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <div class="flex items-center gap-1 sm:gap-2 flex-wrap max-w-full min-w-0">
+          <button id="btn-toggle-policies" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Toggle Policy Sidebar">
+            <i data-lucide="panel-left" class="w-3.5 h-3.5 text-groq-textMuted"></i>
+            <span id="policies-btn-text">Policies</span>
+          </button>
+
           <!-- BYOK Provider API Keys Button (visible when BYOK mode is ON) -->
           <button id="btn-byok-keys" onclick="openByokKeysModal()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Provider API Keys">
             <i data-lucide="key" class="w-3.5 h-3.5 text-blue-600"></i>
@@ -1703,9 +1708,19 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       </div>
 
       <!-- Unified 2-Pane Security Workbench -->
-      <div class="flex-1 grid grid-cols-1 lg:grid-cols-[310px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
+      <div id="cc-workbench-grid" class="flex-1 grid grid-cols-1 lg:grid-cols-[300px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
         <!-- Left Sidebar: Mode & Policy Controls -->
-        <aside class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-4 overflow-y-auto">
+        <aside id="cc-policy-sidebar" class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-3.5 overflow-y-auto">
+          <div class="flex items-center justify-between pb-1 border-b border-gray-200/70">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-groq-textMuted flex items-center gap-1.5">
+              <i data-lucide="shield" class="w-3 h-3 text-[#f0523d]"></i>
+              Policy Engine
+            </span>
+            <button id="cc-sidebar-collapse-btn" type="button" class="text-groq-textMuted hover:text-groq-dark p-1 rounded hover:bg-white transition cursor-pointer" title="Collapse Policy Sidebar">
+              <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">1. API Mode &amp; Endpoint</div>
             <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-3 shadow-2xs">
@@ -1756,9 +1771,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </div>
 
-          <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">3. Custom Entities &amp; Vault KMS</div>
-            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+          <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
+            <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
+              <span>3. Custom Entities &amp; Vault KMS</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
               <div>
                 <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
                 <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
@@ -1778,11 +1796,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </label>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">4. Target Gateway &amp; Auth</div>
-            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+          <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
+            <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
+              <span>4. Target Gateway &amp; Auth</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
               <div>
                 <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
                 <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
@@ -1796,7 +1817,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
               </div>
             </div>
-          </div>
+          </details>
         </aside>
 
         <!-- Main Sandbox Workspace -->
@@ -1835,10 +1856,26 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </div>
 
+          <!-- Trust Boundary Indicators -->
+          <div class="hidden xl:grid xl:grid-cols-3 gap-4 px-1 -mb-1">
+            <div class="flex items-center justify-between text-[10px] font-mono text-groq-textMuted">
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Client Environment (Raw PII)</span>
+              <span class="text-gray-400">──▶</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-mono text-sky-700">
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>ProjectSPG Edge Shield (Zero Raw PII)</span>
+              <span class="text-gray-400">──▶</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-mono text-emerald-700">
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Isolated Edge Vault (AES-256-GCM / TTL)</span>
+              <span>✓</span>
+            </div>
+          </div>
+
           <!-- 1 -> 2 -> 3 Trust Boundary Pipeline -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
             <!-- Stage 1: Raw Input Payload -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
                   <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
@@ -1846,20 +1883,20 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </div>
                 <span id="cc-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
               </div>
-              <div class="p-3.5 flex-1 flex flex-col gap-3">
-                <textarea id="user-prompt" class="flex-1 min-h-[190px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-y focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
-                <div class="flex items-center justify-between gap-2">
-                  <button id="btn-submit" type="button" class="px-4 py-2 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
+              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+                <textarea id="user-prompt" class="flex-1 min-h-[200px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
+                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0">
+                  <button id="btn-submit" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
                     <span>Execute Pipeline</span>
                     <span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>
                   </button>
-                  <button id="cc-clear-btn" onclick="clearInputs(); clearResponse();" type="button" class="px-3 py-2 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
+                  <button id="cc-clear-btn" onclick="clearInputs(); clearResponse();" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
                 </div>
               </div>
             </section>
 
             <!-- Stage 2: Protected Prompt (Sent to AI) -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                   <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
@@ -1873,12 +1910,16 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </div>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <div id="protected-prompt-text" class="flex-1 min-h-[190px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
+                <div id="protected-prompt-text" class="flex-1 min-h-[200px] max-h-[260px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
+                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted shrink-0">
+                  <span>Outbound AI-Safe Payload</span>
+                  <span class="text-sky-700 font-semibold">Zero Raw PII</span>
+                </div>
               </div>
             </section>
 
             <!-- Stage 3: Detected & Secured Terms (Token Link Chain) -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                   <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
@@ -1887,12 +1928,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <span id="token-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <div id="token-link-chain" class="flex-1 min-h-[190px] max-h-[320px] overflow-y-auto space-y-2 pr-0.5 touch-scroll">
+                <div id="token-link-chain" class="flex-1 min-h-[200px] max-h-[260px] overflow-y-auto space-y-2 pr-0.5 touch-scroll">
                   <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
                     Run the pipeline to inspect which terms are detected and secured...
                   </div>
                 </div>
-                <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted">
+                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted shrink-0">
                   <span>Masked Token &harr; Original Term</span>
                   <span class="text-emerald-700 font-semibold">Edge Vault Isolated</span>
                 </div>
@@ -9461,6 +9502,24 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           setTimeout(() => { els.copyCodeBtn.textContent = "Copy Active Tab"; }, 1200);
         }
       });
+
+      const workbenchGrid = document.getElementById("cc-workbench-grid");
+      const policySidebar = document.getElementById("cc-policy-sidebar");
+      const togglePoliciesBtn = document.getElementById("btn-toggle-policies");
+      const collapseSidebarBtn = document.getElementById("cc-sidebar-collapse-btn");
+      let policiesCollapsed = false;
+      function togglePolicySidebar() {
+        policiesCollapsed = !policiesCollapsed;
+        if (policySidebar) policySidebar.classList.toggle("hidden", policiesCollapsed);
+        if (workbenchGrid) {
+          workbenchGrid.classList.toggle("lg:grid-cols-[300px_1fr]", !policiesCollapsed);
+          workbenchGrid.classList.toggle("lg:grid-cols-1", policiesCollapsed);
+        }
+        const label = document.getElementById("policies-btn-text");
+        if (label) label.textContent = policiesCollapsed ? "Show Policies" : "Policies";
+      }
+      if (togglePoliciesBtn) togglePoliciesBtn.addEventListener("click", togglePolicySidebar);
+      if (collapseSidebarBtn) collapseSidebarBtn.addEventListener("click", togglePolicySidebar);
 
       renderPacks();
       updateCharCount();
