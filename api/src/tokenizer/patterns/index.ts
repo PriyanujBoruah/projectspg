@@ -62,17 +62,28 @@ for (const rule of ENTERPRISE_RULESET) {
   CATEGORY_REGISTRY.get(rule.category)!.push(rule);
 }
 
+const COMPLIANCE_PACKS = new Set<CanonicalCategory>([
+  "gdpr",
+  "hipaa",
+  "pci_dss",
+  "soc2",
+  "sg_pdpa",
+  "sg_mas",
+  "sg_healthcare",
+  "corporate",
+]);
+
 /**
- * Resolves requested Canonical Pack IDs into a deduplicated Rule list.
- * Always includes 'global' baseline rules.
- * Supports 'all' to activate all Canonical Regional Packs simultaneously.
+ * Resolves requested Compliance Pack IDs into active rules.
+ * Selecting any Compliance Pack keeps all global & multi-country detectors active
+ * so enterprises maintain worldwide compatibility while tagging compliance metadata.
  */
 export function resolveActiveRules(categories?: string[]): {
   rules: Rule[];
   resolvedPacks: CanonicalCategory[];
   error?: string;
 } {
-  const requested = !categories || categories.length === 0 ? [] : categories;
+  const requested = !categories || categories.length === 0 ? ["all"] : categories;
 
   const isAll = requested.some((r) => {
     const s = r.toLowerCase().trim();
@@ -103,10 +114,16 @@ export function resolveActiveRules(categories?: string[]): {
       return {
         rules: [],
         resolvedPacks: [],
-        error: `Invalid pack ID '${raw}'. The API accepts Canonical Pack IDs (e.g. all, singapore, sg_pdpa, sg_mas, sg_healthcare, south_east_asia, asia_non_sea, north_america, south_america, european_union, europe_non_eu, africa, oceania, corporate, global).`,
+        error: `Invalid compliance pack ID '${raw}'. Accepted IDs: all, gdpr, hipaa, pci_dss, soc2, sg_pdpa, sg_mas, sg_healthcare, corporate, global.`,
       };
     }
     canonicalSet.add(canonical);
+  }
+
+  // If any compliance pack is selected, enable full worldwide country detection
+  const hasCompliancePack = Array.from(canonicalSet).some((cat) => COMPLIANCE_PACKS.has(cat));
+  if (hasCompliancePack) {
+    return { rules: ENTERPRISE_RULESET, resolvedPacks: Array.from(canonicalSet) };
   }
 
   const activeRules: Rule[] = [];

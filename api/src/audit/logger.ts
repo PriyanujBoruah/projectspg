@@ -68,15 +68,19 @@ export function recordAuditEvent(
   executionCtx?: { waitUntil(p: Promise<unknown>): void }
 ): AuditEvent {
   const categories = event.categoriesApplied || ["global"];
-  const sgFrameworks: string[] = [];
-  if (categories.includes("sg_pdpa")) sgFrameworks.push("SG-PDPA-2012");
-  if (categories.includes("sg_mas")) sgFrameworks.push("SG-MAS-TRM");
-  if (categories.includes("sg_healthcare")) sgFrameworks.push("SG-MOH-HCSA");
+  const frameworks: string[] = [];
+  if (categories.includes("gdpr")) frameworks.push("EU-GDPR");
+  if (categories.includes("hipaa")) frameworks.push("US-HIPAA");
+  if (categories.includes("pci_dss")) frameworks.push("PCI-DSS");
+  if (categories.includes("soc2")) frameworks.push("SOC-2");
+  if (categories.includes("sg_pdpa")) frameworks.push("SG-PDPA-2012");
+  if (categories.includes("sg_mas")) frameworks.push("SG-MAS-TRM");
+  if (categories.includes("sg_healthcare")) frameworks.push("SG-MOH-HCSA");
 
   const enrichedMetadata =
-    sgFrameworks.length > 0
+    frameworks.length > 0
       ? {
-          complianceFrameworks: sgFrameworks,
+          complianceFrameworks: frameworks,
           crossBorderPiiBlocked: true,
           retentionPolicy: "ephemeral-ram-ttl",
           ...(event.metadata || {}),

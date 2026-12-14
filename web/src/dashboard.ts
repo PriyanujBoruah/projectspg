@@ -1745,7 +1745,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
 
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">2. Jurisdiction &amp; Compliance Packs</div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">2. Compliance Packs</div>
+              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+            </div>
             <div class="bg-white border border-groq-grayBorder rounded-xl p-3 shadow-2xs">
               <div id="cc-pack-grid" class="flex flex-wrap gap-1.5"></div>
             </div>
@@ -8670,39 +8673,44 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
     (function initCommandCenter() {
       const PACKS = [
-        "all", "global", "north_america", "european_union", "europe_non_eu",
-        "south_east_asia", "asia_non_sea", "south_america", "oceania", "africa",
-        "corporate", "sg_pdpa", "sg_mas", "sg_healthcare"
+        { id: "all", label: "All Frameworks" },
+        { id: "gdpr", label: "EU GDPR" },
+        { id: "hipaa", label: "US HIPAA" },
+        { id: "pci_dss", label: "PCI-DSS" },
+        { id: "soc2", label: "SOC 2" },
+        { id: "sg_pdpa", label: "SG PDPA" },
+        { id: "sg_mas", label: "SG MAS TRM" },
+        { id: "sg_healthcare", label: "SG HCSA" }
       ];
 
       const PRESETS = {
         pii: {
           mode: "structural",
-          packs: ["global", "north_america"],
+          packs: ["pci_dss", "gdpr"],
           keywords: "ProjectApollo",
           text: "Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding."
         },
         patient: {
           mode: "structural",
-          packs: ["all"],
+          packs: ["hipaa"],
           keywords: "",
           text: "Patient Record: Johnathan Doe, Date of Birth 1982-04-12, MRN: MRN-984210, Phone: +1 415-555-2671. Advise on follow-up consultation dates."
         },
         singapore: {
           mode: "structural",
-          packs: ["south_east_asia", "sg_pdpa", "sg_mas"],
+          packs: ["sg_pdpa", "sg_mas"],
           keywords: "MarinaVault",
           text: "Customer Tan Wei Ming (NRIC S8912345A, +65 9123 4567, wei.ming@dbs-demo.sg) requested a MarinaVault wealth transfer."
         },
         healthcare: {
           mode: "structural",
-          packs: ["global", "north_america", "sg_healthcare"],
+          packs: ["hipaa", "sg_healthcare"],
           keywords: "Ward-7B",
           text: "Patient Elena Rostova (elena.r@clinic.org) admitted to Ward-7B. Contact +1-415-555-0142 for discharge summary."
         },
         sql: {
           mode: "fpe",
-          packs: ["all"],
+          packs: ["soc2", "pci_dss"],
           keywords: "InternalDB",
           text: "SELECT * FROM users WHERE email = 'alice.wong@corp.io' AND ssn = '987-65-4321' AND card = '4532-0151-9988-5678'; -- InternalDB"
         }
@@ -8771,11 +8779,13 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       function renderPacks() {
         els.packGrid.textContent = "";
-        PACKS.forEach((pack) => {
+        PACKS.forEach((packObj) => {
+          const pack = packObj.id;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "cc-pack-chip text-[11px] px-2 py-1 rounded-md bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark transition cursor-pointer" + (state.selectedPacks.has(pack) ? " active" : "");
-          btn.textContent = pack;
+          btn.textContent = packObj.label;
+          btn.title = "Compliance Pack ID: " + pack;
           btn.addEventListener("click", () => {
             if (pack === "all") {
               state.selectedPacks = new Set(["all"]);
