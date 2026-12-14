@@ -1685,18 +1685,20 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span id="byok-keys-badge" class="hidden w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" title="Keys configured"></span>
           </button>
 
-          <div class="relative max-w-[115px] xs:max-w-[130px] sm:max-w-none shrink min-w-0">
-            <select id="playground-model" onchange="onModelChange()" class="appearance-none bg-white border border-groq-grayBorder text-groq-dark text-xs font-sans font-medium rounded-lg pl-2 sm:pl-3 pr-5 sm:pr-8 py-1.5 focus:border-gray-400 focus:outline-none cursor-pointer w-full truncate">
-              <optgroup label="AI Privacy Layer (Simulated)">
-                <option value="privacy-simulator-v2" data-provider="simulator" selected>privacy-simulator-v2</option>
-              </optgroup>
-            </select>
-            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-1.5 sm:right-2 top-2 pointer-events-none"></i>
-          </div>
+          <div id="playground-byok-model-wrap" class="hidden flex items-center gap-1 sm:gap-2">
+            <div class="relative max-w-[115px] xs:max-w-[130px] sm:max-w-none shrink min-w-0">
+              <select id="playground-model" onchange="onModelChange()" class="appearance-none bg-white border border-groq-grayBorder text-groq-dark text-xs font-sans font-medium rounded-lg pl-2 sm:pl-3 pr-5 sm:pr-8 py-1.5 focus:border-gray-400 focus:outline-none cursor-pointer w-full truncate">
+                <optgroup label="AI Privacy Layer (Simulated)">
+                  <option value="privacy-simulator-v2" data-provider="simulator" selected>privacy-simulator-v2</option>
+                </optgroup>
+              </select>
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-1.5 sm:right-2 top-2 pointer-events-none"></i>
+            </div>
 
-          <button onclick="copyModelName()" class="p-1.5 rounded-lg bg-white border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark cursor-pointer shrink-0" title="Copy model name">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-          </button>
+            <button onclick="copyModelName()" class="p-1.5 rounded-lg bg-white border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark cursor-pointer shrink-0" title="Copy model name">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1914,6 +1916,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <div class="flex items-center gap-2 py-1.5">
                 <button id="cc-manual-detok-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize</button>
                 <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
+                <button id="cc-export-proof-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer flex items-center gap-1" title="Download zero-PII compliance proof JSON">
+                  <i data-lucide="download" class="w-3 h-3"></i>
+                  <span>Export Proof</span>
+                </button>
                 <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
               </div>
             </div>
@@ -1926,8 +1932,29 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
               <div id="rehydrated-text" class="min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
             </div>
-            <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
-              <pre id="cc-audit-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
+            <div id="cc-pane-audit" class="cc-tab-pane p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="cc-audit-count" class="font-mono text-groq-textMuted">0 events</span>
+                <button id="cc-audit-view-toggle" type="button" class="px-2.5 py-1 rounded-md bg-groq-grayBg border border-groq-grayBorder hover:bg-gray-100 text-groq-dark text-[11px] font-medium transition cursor-pointer">Raw JSON</button>
+              </div>
+              <div id="cc-audit-table-wrap" class="min-h-[120px] max-h-[320px] overflow-auto bg-white border border-groq-grayBorder rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-groq-grayBg sticky top-0 border-b border-groq-grayBorder text-[10px] uppercase tracking-wider text-groq-textMuted font-semibold">
+                    <tr>
+                      <th class="px-3 py-2">Timestamp</th>
+                      <th class="px-3 py-2">Event</th>
+                      <th class="px-3 py-2">Session ID</th>
+                      <th class="px-3 py-2">Entities</th>
+                      <th class="px-3 py-2">KMS</th>
+                      <th class="px-3 py-2">Compliance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cc-audit-tbody" class="divide-y divide-gray-100 font-mono text-[11px] text-groq-dark">
+                    <tr><td colspan="6" class="px-3 py-4 text-center text-groq-textMuted">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <pre id="cc-audit-pre" class="hidden m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
             </div>
             <div id="cc-pane-json" class="cc-tab-pane p-3.5">
               <pre id="cc-json-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
@@ -5322,6 +5349,8 @@ console.log(data.choices[0].message.content);</div>
         if (byokKeysBtn) {
           byokKeysBtn.classList.add('hidden');
         }
+        const byokModelWrap = document.getElementById('playground-byok-model-wrap');
+        if (byokModelWrap) byokModelWrap.classList.add('hidden');
         renderPlaygroundModelDropdown(FREE_TIER_MODELS, 'privacy-simulator-v2');
         const epSel = document.getElementById('cc-endpoint-mode');
         if (epSel && ['chat', 'embeddings', 'gemini'].includes(epSel.value)) {
@@ -5338,6 +5367,8 @@ console.log(data.choices[0].message.content);</div>
         if (byokKeysBtn) {
           byokKeysBtn.classList.remove('hidden');
         }
+        const byokModelWrap = document.getElementById('playground-byok-model-wrap');
+        if (byokModelWrap) byokModelWrap.classList.remove('hidden');
         updateByokBadge();
         const hasKeys = !!(getStoredByokKey('google') || getStoredByokKey('mistral') || getStoredByokKey('groq') || (document.getElementById('cfg-apikey') && document.getElementById('cfg-apikey').value.trim()));
         if (!hasKeys) {
@@ -8726,6 +8757,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         lastSessionId: "",
         lastSanitizedText: "",
         lastTokenMap: {},
+        lastAuditEvents: [],
+        auditRawMode: false,
         activeTab: "rehydrated"
       };
 
@@ -8758,6 +8791,11 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         mSession: document.getElementById("cc-m-session"),
         jsonPre: document.getElementById("cc-json-pre"),
         auditPre: document.getElementById("cc-audit-pre"),
+        auditCount: document.getElementById("cc-audit-count"),
+        auditTbody: document.getElementById("cc-audit-tbody"),
+        auditTableWrap: document.getElementById("cc-audit-table-wrap"),
+        auditViewToggle: document.getElementById("cc-audit-view-toggle"),
+        exportProofBtn: document.getElementById("cc-export-proof-btn"),
         curlPre: document.getElementById("cc-curl-pre"),
         pythonPre: document.getElementById("cc-python-pre"),
         refreshAuditBtn: document.getElementById("cc-refresh-audit-btn"),
@@ -8907,6 +8945,37 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           pyFooter;
       }
 
+      function renderAuditTable(events) {
+        if (!els.auditTbody) return;
+        const list = Array.isArray(events) ? events : [];
+        if (els.auditCount) {
+          els.auditCount.textContent = list.length + (list.length === 1 ? " event" : " events");
+        }
+        if (list.length === 0) {
+          els.auditTbody.innerHTML = '<tr><td colspan="6" class="px-3 py-4 text-center text-groq-textMuted">No audit events recorded for this session yet.</td></tr>';
+          return;
+        }
+        els.auditTbody.innerHTML = list.map((ev) => {
+          const ts = ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString() : "—";
+          const evType = ev.eventType || "EVENT";
+          const evBadge = evType === "PROMPT_INTERCEPTED"
+            ? "bg-sky-50 text-sky-700 border-sky-200"
+            : (evType === "RESPONSE_REHYDRATED" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200");
+          const frameworks = (ev.metadata && Array.isArray(ev.metadata.complianceFrameworks) && ev.metadata.complianceFrameworks.length > 0)
+            ? ev.metadata.complianceFrameworks.join(", ")
+            : (Array.isArray(ev.categoriesApplied) ? ev.categoriesApplied.join(", ") : "global");
+          const kmsText = ev.kmsEncrypted ? '<span class="text-emerald-700 font-semibold">AES-256-GCM</span>' : '<span class="text-groq-textMuted">Edge</span>';
+          return '<tr class="hover:bg-groq-grayBg/60">' +
+            '<td class="px-3 py-2 whitespace-nowrap text-groq-textMuted">' + ccEscape(ts) + '</td>' +
+            '<td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ' + evBadge + '">' + ccEscape(evType) + '</span></td>' +
+            '<td class="px-3 py-2 whitespace-nowrap text-groq-dark">' + ccEscape(ev.sessionId || "—") + '</td>' +
+            '<td class="px-3 py-2 whitespace-nowrap font-semibold">' + ccEscape(String(ev.entitiesCount ?? 0)) + '</td>' +
+            '<td class="px-3 py-2 whitespace-nowrap">' + kmsText + '</td>' +
+            '<td class="px-3 py-2 text-[10px] text-groq-textMuted">' + ccEscape(frameworks) + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
       async function refreshAudit() {
         const headers = {};
         if (els.spgApiKey.value.trim()) headers["x-spg-api-key"] = els.spgApiKey.value.trim();
@@ -8914,6 +8983,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         try {
           const res = await fetch(getBaseUrl() + "/v1/audit/events" + qs, { headers });
           const data = await res.json();
+          state.lastAuditEvents = Array.isArray(data.data) ? data.data : [];
+          renderAuditTable(state.lastAuditEvents);
           els.auditPre.textContent = JSON.stringify(data, null, 2);
         } catch (err) {
           els.auditPre.textContent = "Failed to fetch /v1/audit/events: " + (err && err.message ? err.message : String(err));
@@ -9340,6 +9411,43 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
       });
       els.refreshAuditBtn.addEventListener("click", refreshAudit);
+      if (els.auditViewToggle) {
+        els.auditViewToggle.addEventListener("click", () => {
+          state.auditRawMode = !state.auditRawMode;
+          if (els.auditTableWrap) els.auditTableWrap.classList.toggle("hidden", state.auditRawMode);
+          if (els.auditPre) els.auditPre.classList.toggle("hidden", !state.auditRawMode);
+          els.auditViewToggle.textContent = state.auditRawMode ? "Table View" : "Raw JSON";
+        });
+      }
+      if (els.exportProofBtn) {
+        els.exportProofBtn.addEventListener("click", () => {
+          const proof = {
+            exportedAt: new Date().toISOString(),
+            platform: "ProjectSPG AI Privacy Layer",
+            sessionId: state.lastSessionId || null,
+            maskingMode: state.maskingMode,
+            compliancePacks: Array.from(state.selectedPacks),
+            telemetry: {
+              httpStatus: els.mStatus ? els.mStatus.textContent : "—",
+              entitiesIntercepted: Number(els.mEntities ? els.mEntities.textContent : 0) || 0,
+              gatewayLatency: els.mLatency ? els.mLatency.textContent : "—",
+              kmsVaultStatus: els.mKms ? els.mKms.textContent : "—"
+            },
+            protectedTokensIssued: Object.keys(state.lastTokenMap || {}),
+            sanitizedPrompt: currentProtectedPrompt || "",
+            auditEvents: state.lastAuditEvents || []
+          };
+          const blob = new Blob([JSON.stringify(proof, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "projectspg-audit-proof-" + (state.lastSessionId || "session") + ".json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
       els.copyCodeBtn.addEventListener("click", async () => {
         const target = state.activeTab === "rehydrated"
           ? document.getElementById("rehydrated-text")
