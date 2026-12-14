@@ -1927,16 +1927,16 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <div id="rehydrated-text" class="min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
             </div>
             <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
-              <pre id="cc-audit-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
+              <pre id="cc-audit-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
             </div>
             <div id="cc-pane-json" class="cc-tab-pane p-3.5">
-              <pre id="cc-json-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">{}</pre>
+              <pre id="cc-json-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
             </div>
             <div id="cc-pane-curl" class="cc-tab-pane p-3.5">
-              <pre id="cc-curl-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+              <pre id="cc-curl-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words"></pre>
             </div>
             <div id="cc-pane-python" class="cc-tab-pane p-3.5">
-              <pre id="cc-python-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words"></pre>
+              <pre id="cc-python-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words"></pre>
             </div>
           </section>
         </section>
