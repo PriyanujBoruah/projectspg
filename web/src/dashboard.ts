@@ -8954,15 +8954,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         return { res, data };
       }
 
-      function buildTokenMapFromEntities(tokData) {
+      function buildTokenMapFromEntities(tokData, originalText) {
         if (tokData && tokData.tokenMap && typeof tokData.tokenMap === "object" && Object.keys(tokData.tokenMap).length > 0) {
           return tokData.tokenMap;
         }
         const map = {};
         const list = Array.isArray(tokData && tokData.entitiesDetected) ? tokData.entitiesDetected : [];
         list.forEach((ent) => {
-          if (ent && ent.token && (ent.originalValue !== undefined || ent.value !== undefined || ent.text !== undefined)) {
+          if (!ent || !ent.token) return;
+          if (ent.originalValue !== undefined || ent.value !== undefined || ent.text !== undefined) {
             map[ent.token] = ent.originalValue !== undefined ? ent.originalValue : (ent.value !== undefined ? ent.value : ent.text);
+          } else if (typeof originalText === "string" && typeof ent.start === "number" && typeof ent.end === "number") {
+            map[ent.token] = originalText.slice(ent.start, ent.end);
           }
         });
         return map;
@@ -9015,7 +9018,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
             state.lastSessionId = tokData.sessionId || "";
             state.lastSanitizedText = tokData.sanitizedText || "";
-            const tokenMap = buildTokenMapFromEntities(tokData);
+            const tokenMap = buildTokenMapFromEntities(tokData, text);
             state.lastTokenMap = tokenMap;
             currentProtectedPrompt = state.lastSanitizedText;
 
