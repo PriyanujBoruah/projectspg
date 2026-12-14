@@ -4920,7 +4920,7 @@ console.log(data.choices[0].message.content);</div>
       for (const m of nonOverlapping) {
         result += escapeHtml(text.slice(cursor, m.start));
         const cleanTok = m.token.replace(/^<|>$/g, '');
-        result += '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node inline-flex items-center px-1.5 py-0.5 rounded font-mono font-bold text-xs bg-sky-100 text-sky-800 border border-sky-300 cursor-pointer transition-all" title="Original: ' + escapeHtml(m.origVal) + '">' +
+        result += '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node inline-flex items-center px-1.5 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer transition-colors" title="Original: ' + escapeHtml(m.origVal) + '">' +
           '🔒 ' + escapeHtml(m.token) +
         '</span>';
         cursor = m.end;
@@ -5103,8 +5103,8 @@ console.log(data.choices[0].message.content);</div>
         tokenizedText += escapeHtml(text.slice(cursor, m.start));
         const tokenDisplay = m.token.startsWith('<') ? m.token : ('<' + m.token + '>');
         const cleanTok = m.token.replace(/^<|>$/g, '');
-        const badgeHtml = '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-[#fff4f2] text-[#f0523d] border border-[#ffcdca] hover:bg-[#ffece8] cursor-help transition-all shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
-          '<span class="underline decoration-dotted decoration-[#f0523d]/70 underline-offset-2">' + escapeHtml(m.displayVal) + '</span>' +
+        const badgeHtml = '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-slate-100 text-slate-800 border border-slate-200 cursor-help transition-colors shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
+          '<span class="underline decoration-dotted decoration-slate-400/70 underline-offset-2">' + escapeHtml(m.displayVal) + '</span>' +
           '<span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 flex flex-col items-center">' +
             '<span class="bg-gray-900 text-white text-[11px] font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap flex items-center gap-1.5 border border-gray-700">' +
               '<span class="text-gray-300 font-normal">Protected:</span>' +
@@ -5158,8 +5158,8 @@ console.log(data.choices[0].message.content);</div>
         .map(([token, original]) => {
           const cleanTok = String(token).replace(/^<|>$/g, '');
           return (
-            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs cursor-pointer transition-all">' +
-              '<span class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-semibold w-full truncate">' +
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs cursor-pointer transition-colors">' +
+              '<span class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-semibold w-full truncate">' +
                 '<span class="text-[10px] shrink-0">🔒</span><span class="truncate">' + escapeHtml(token) + '</span>' +
               '</span>' +
               '<span class="flex items-center text-groq-textSubtle shrink-0" aria-hidden="true">' +
@@ -9580,10 +9580,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (activeHighlightToken === tok) return;
         activeHighlightToken = tok;
         document.querySelectorAll(".spg-token-node").forEach((node) => {
-          const match = tok && node.getAttribute("data-spg-token") === tok;
-          node.classList.toggle("ring-2", Boolean(match));
-          node.classList.toggle("ring-[#f0523d]", Boolean(match));
-          node.classList.toggle("ring-offset-1", Boolean(match));
+          const match = Boolean(tok && node.getAttribute("data-spg-token") === tok);
+          node.classList.toggle("!bg-[#ffe8e3]", match);
         });
       }
       document.addEventListener("mouseover", (e) => {
