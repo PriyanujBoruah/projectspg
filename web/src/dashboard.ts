@@ -8960,14 +8960,44 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
         const map = {};
         const list = Array.isArray(tokData && tokData.entitiesDetected) ? tokData.entitiesDetected : [];
+        const tokens = [];
         list.forEach((ent) => {
           if (!ent || !ent.token) return;
           if (ent.originalValue !== undefined || ent.value !== undefined || ent.text !== undefined) {
             map[ent.token] = ent.originalValue !== undefined ? ent.originalValue : (ent.value !== undefined ? ent.value : ent.text);
           } else if (typeof originalText === "string" && typeof ent.start === "number" && typeof ent.end === "number") {
             map[ent.token] = originalText.slice(ent.start, ent.end);
+          } else {
+            tokens.push(ent.token);
           }
         });
+
+        const sanitized = tokData && typeof tokData.sanitizedText === "string" ? tokData.sanitizedText : "";
+        if (tokens.length > 0 && typeof originalText === "string" && sanitized) {
+          const uniqueTokens = Array.from(new Set(tokens)).sort((a, b) => b.length - a.length);
+          const escaped = uniqueTokens.map((t) => t.replace(/[.*+?^{}()|[\\]\\\\$]/g, "\\\\$&"));
+          const splitRe = new RegExp("(" + escaped.join("|") + ")", "g");
+          const parts = sanitized.split(splitRe);
+          let origIdx = 0;
+          if (parts.length > 0 && parts[0]) {
+            const firstMatch = originalText.indexOf(parts[0], 0);
+            origIdx = firstMatch >= 0 ? firstMatch + parts[0].length : parts[0].length;
+          }
+          for (let i = 1; i < parts.length; i += 2) {
+            const tok = parts[i];
+            const nextLit = parts[i + 1] || "";
+            let endIdx = -1;
+            if (nextLit.length === 0 && i + 1 >= parts.length - 1) {
+              endIdx = originalText.length;
+            } else if (nextLit.length > 0) {
+              endIdx = originalText.indexOf(nextLit, origIdx);
+            }
+            if (endIdx >= origIdx) {
+              if (!map[tok]) map[tok] = originalText.slice(origIdx, endIdx);
+              origIdx = endIdx + nextLit.length;
+            }
+          }
+        }
         return map;
       }
 
