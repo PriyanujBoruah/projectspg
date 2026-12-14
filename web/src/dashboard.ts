@@ -1876,37 +1876,36 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
             </section>
 
-            <!-- Stage 3: Rehydrated Output -->
+            <!-- Stage 3: Detected & Secured Terms (Token Link Chain) -->
             <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[320px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                   <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
-                  <span class="truncate">Rehydrated Response</span>
+                  <span class="truncate">Detected &amp; Secured Terms</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span id="cc-roundtrip-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">Waiting</span>
-                  <button onclick="copyRehydratedText()" type="button" class="text-[11px] text-groq-textMuted hover:text-groq-dark p-1 rounded hover:bg-gray-100 transition cursor-pointer" title="Copy Rehydrated Output">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
+                <span id="token-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <div id="rehydrated-text" class="flex-1 min-h-[190px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
-                <div class="flex items-center justify-between gap-2">
-                  <button id="cc-manual-detok-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize on Session</button>
-                  <span class="text-[10px] font-mono text-groq-textMuted">Hover highlights to inspect</span>
+                <div id="token-link-chain" class="flex-1 min-h-[190px] max-h-[320px] overflow-y-auto space-y-2 pr-0.5 touch-scroll">
+                  <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
+                    Run the pipeline to inspect which terms are detected and secured...
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted">
+                  <span>Masked Token &harr; Original Term</span>
+                  <span class="text-emerald-700 font-semibold">Edge Vault Isolated</span>
                 </div>
               </div>
             </section>
           </div>
 
-          <!-- Bottom Inspector: Token Link Chain + Live SIEM Audit + Raw JSON + cURL + Python -->
+          <!-- Bottom Inspector: Rehydrated Response + Live SIEM Audit + Raw JSON + cURL + Python -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
             <div class="px-4 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between flex-wrap gap-2">
               <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap flex items-center gap-1.5" data-tab="links">
-                  <span>Token Link Chain</span>
-                  <span id="token-link-count" class="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-full bg-white text-groq-textMuted border border-groq-grayBorder">0 Links</span>
+                <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap flex items-center gap-1.5" data-tab="rehydrated">
+                  <span>Rehydrated Response</span>
+                  <span id="cc-roundtrip-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-groq-grayBorder text-groq-textMuted">Waiting</span>
                 </button>
                 <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit">Live SIEM Audit (/v1/audit/events)</button>
                 <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON Response</button>
@@ -1914,16 +1913,19 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python</button>
               </div>
               <div class="flex items-center gap-2 py-1.5">
+                <button id="cc-manual-detok-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize</button>
                 <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
                 <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
               </div>
             </div>
-            <div id="cc-pane-links" class="cc-tab-pane active p-3.5">
-              <div id="token-link-chain" class="space-y-2 max-h-[260px] overflow-y-auto pr-0.5 touch-scroll">
-                <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
-                  Run the pipeline to inspect the token-to-term link chain...
-                </div>
+            <div id="cc-pane-rehydrated" class="cc-tab-pane active p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[10px] font-mono text-groq-textMuted">
+                <span>Hover highlighted parts to inspect original vs masked tokens</span>
+                <button onclick="copyRehydratedText()" type="button" class="text-[11px] text-groq-textMuted hover:text-groq-dark flex items-center gap-1 transition cursor-pointer" title="Copy Rehydrated Output">
+                  <i data-lucide="copy" class="w-3 h-3"></i> Copy Output
+                </button>
               </div>
+              <div id="rehydrated-text" class="min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
             </div>
             <div id="cc-pane-audit" class="cc-tab-pane p-3.5">
               <pre id="cc-audit-pre" class="m-0 bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark overflow-x-auto whitespace-pre-wrap break-words">Click "Refresh SIEM" or execute a request to load recent non-PII audit events.</pre>
@@ -8727,7 +8729,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         lastSessionId: "",
         lastSanitizedText: "",
         lastTokenMap: {},
-        activeTab: "links"
+        activeTab: "rehydrated"
       };
 
       const els = {
@@ -9323,11 +9325,11 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       });
       els.refreshAuditBtn.addEventListener("click", refreshAudit);
       els.copyCodeBtn.addEventListener("click", async () => {
-        const target = state.activeTab === "links"
-          ? document.getElementById("token-link-chain")
+        const target = state.activeTab === "rehydrated"
+          ? document.getElementById("rehydrated-text")
           : document.querySelector("#cc-pane-" + state.activeTab + " pre");
-        const copyVal = state.activeTab === "links"
-          ? JSON.stringify(state.lastTokenMap || {}, null, 2)
+        const copyVal = state.activeTab === "rehydrated"
+          ? (currentRehydratedText || (target ? target.textContent || "" : ""))
           : (target ? target.textContent || "" : "");
         if (copyVal && navigator.clipboard) {
           await navigator.clipboard.writeText(copyVal);
