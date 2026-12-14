@@ -4920,8 +4920,9 @@ console.log(data.choices[0].message.content);</div>
       for (const m of nonOverlapping) {
         result += escapeHtml(text.slice(cursor, m.start));
         const cleanTok = m.token.replace(/^<|>$/g, '');
-        result += '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node inline-flex items-center px-1.5 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer transition-colors" title="Original: ' + escapeHtml(m.origVal) + '">' +
-          '🔒 ' + escapeHtml(m.token) +
+        result += '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node inline px-1 py-[1px] rounded-[4px] font-mono font-semibold text-xs bg-slate-200/75 text-slate-800 cursor-pointer transition-colors" title="Original: ' + escapeHtml(m.origVal) + '">' +
+          '<svg class="inline-block w-2.5 h-2.5 mr-0.5 -mt-[2px] text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+          escapeHtml(m.token) +
         '</span>';
         cursor = m.end;
       }
@@ -5103,7 +5104,7 @@ console.log(data.choices[0].message.content);</div>
         tokenizedText += escapeHtml(text.slice(cursor, m.start));
         const tokenDisplay = m.token.startsWith('<') ? m.token : ('<' + m.token + '>');
         const cleanTok = m.token.replace(/^<|>$/g, '');
-        const badgeHtml = '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node rehydrated-badge group relative inline-flex items-center px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-slate-100 text-slate-800 border border-slate-200 cursor-help transition-colors shadow-2xs" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
+        const badgeHtml = '<span data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node rehydrated-badge group relative inline px-1 py-[1px] rounded-[4px] font-mono font-medium text-[0.92em] bg-slate-200/75 text-slate-800 cursor-help transition-colors" title="Protected text: ' + escapeHtml(tokenDisplay) + '">' +
           '<span class="underline decoration-dotted decoration-slate-400/70 underline-offset-2">' + escapeHtml(m.displayVal) + '</span>' +
           '<span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 flex flex-col items-center">' +
             '<span class="bg-gray-900 text-white text-[11px] font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap flex items-center gap-1.5 border border-gray-700">' +
