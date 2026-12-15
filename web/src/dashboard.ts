@@ -5165,7 +5165,7 @@ console.log(data.choices[0].message.content);</div>
               '<span class="text-groq-dark truncate min-w-0" title="' + escapeHtml(origStr) + '">' +
                 escapeHtml(origStr) +
               '</span>' +
-              '<button type="button" onclick="event.stopPropagation(); navigator.clipboard.writeText(' + JSON.stringify(origStr).replace(/"/g, '&quot;') + '); this.textContent=\'Copied\'; setTimeout(() => this.textContent=\'Copy\', 900);" class="opacity-0 group-hover:opacity-100 text-[10px] font-sans font-medium text-groq-textMuted hover:text-groq-dark px-1.5 py-0.5 rounded bg-white border border-groq-grayBorder transition cursor-pointer shrink-0">' +
+              '<button type="button" data-spg-copy="' + escapeHtml(origStr) + '" class="spg-copy-term-btn opacity-0 group-hover:opacity-100 text-[10px] font-sans font-medium text-groq-textMuted hover:text-groq-dark px-1.5 py-0.5 rounded bg-white border border-groq-grayBorder transition cursor-pointer shrink-0">' +
                 'Copy' +
               '</button>' +
             '</div>'
@@ -9588,6 +9588,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           setCrossStageHighlight(node.getAttribute("data-spg-token") || "");
         } else if (activeHighlightToken) {
           setCrossStageHighlight("");
+        }
+      });
+
+      document.addEventListener("click", async (e) => {
+        const copyBtn = e.target && e.target.closest ? e.target.closest(".spg-copy-term-btn") : null;
+        if (!copyBtn) return;
+        e.stopPropagation();
+        const val = copyBtn.getAttribute("data-spg-copy") || "";
+        if (val && navigator.clipboard) {
+          await navigator.clipboard.writeText(val);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 900);
         }
       });
 
