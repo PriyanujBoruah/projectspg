@@ -1824,13 +1824,18 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <section class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
           <!-- Presets Strip -->
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-1">Presets:</span>
-              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#fff5f3] border border-[#f0523d] text-[#f0523d] transition cursor-pointer" data-preset="pii">Mixed PII + Card</button>
-              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="patient">Patient Record</button>
-              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="singapore">Singapore PDPA / NRIC</button>
-              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="healthcare">Healthcare / HIPAA</button>
-              <button type="button" class="cc-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-groq-grayBg border border-groq-grayBorder text-groq-dark hover:border-[#f0523d] hover:text-[#f0523d] transition cursor-pointer" data-preset="sql">SQL / Code (FPE)</button>
+            <div class="flex items-center gap-2">
+              <label for="cc-preset-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Preset:</label>
+              <div class="relative">
+                <select id="cc-preset-select" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                  <option value="pii" selected>Mixed PII + Card</option>
+                  <option value="patient">Patient Record</option>
+                  <option value="singapore">Singapore PDPA / NRIC</option>
+                  <option value="healthcare">Healthcare / HIPAA</option>
+                  <option value="sql">SQL / Code (FPE)</option>
+                </select>
+                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
+              </div>
             </div>
             <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
               <i data-lucide="terminal" class="w-3 h-3 text-[#f0523d]"></i>
@@ -9418,9 +9423,10 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         });
       });
 
-      document.querySelectorAll(".cc-preset-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = PRESETS[btn.getAttribute("data-preset")];
+      const presetSelect = document.getElementById("cc-preset-select");
+      if (presetSelect) {
+        presetSelect.addEventListener("change", () => {
+          const p = PRESETS[presetSelect.value];
           if (!p) return;
           els.rawInput.value = p.text;
           els.customKeywords.value = p.keywords;
@@ -9432,17 +9438,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           renderPacks();
           updateCharCount();
           updateSnippets();
-          document.querySelectorAll(".cc-preset-btn").forEach((b) => {
-            const isActive = b === btn;
-            b.classList.toggle("bg-[#fff5f3]", isActive);
-            b.classList.toggle("border-[#f0523d]", isActive);
-            b.classList.toggle("text-[#f0523d]", isActive);
-            b.classList.toggle("bg-groq-grayBg", !isActive);
-            b.classList.toggle("border-groq-grayBorder", !isActive);
-            b.classList.toggle("text-groq-dark", !isActive);
-          });
         });
-      });
+      }
 
       const inspectorBody = document.getElementById("cc-inspector-body");
       const inspectorToggleBtn = document.getElementById("cc-inspector-toggle-btn");
