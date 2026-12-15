@@ -1953,36 +1953,37 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </section>
           </div>
 
-          <!-- Bottom Inspector: Rehydrated Response + Live SIEM Audit + Raw JSON + cURL + Python -->
+          <!-- Bottom Inspector: Rehydrated Response + SIEM Audit + Raw JSON + cURL + Python SDK -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
-            <div class="px-4 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between flex-wrap gap-2">
-              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                <button type="button" class="cc-tab-btn active px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap flex items-center gap-1.5" data-tab="rehydrated">
+            <div class="px-3.5 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
+                <button type="button" class="cc-tab-btn active px-2.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap flex items-center gap-1.5" data-tab="rehydrated">
                   <span>Rehydrated Response</span>
                   <span id="cc-roundtrip-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-groq-grayBorder text-groq-textMuted">Waiting</span>
                 </button>
-                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit">Live SIEM Audit (/v1/audit/events)</button>
-                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON Response</button>
-                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="curl">cURL Snippet</button>
-                <button type="button" class="cc-tab-btn px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python</button>
+                <button type="button" class="cc-tab-btn px-2.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="audit" title="Endpoint: /v1/audit/events">SIEM Audit</button>
+                <button type="button" class="cc-tab-btn px-2.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="json">Raw JSON</button>
+                <button type="button" class="cc-tab-btn px-2.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="curl">cURL</button>
+                <button type="button" class="cc-tab-btn px-2.5 py-2.5 text-xs font-semibold border-b-2 border-transparent text-groq-textMuted hover:text-groq-dark transition cursor-pointer whitespace-nowrap" data-tab="python">Python SDK</button>
               </div>
-              <div class="flex items-center gap-2 py-1.5">
-                <button id="cc-manual-detok-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize</button>
-                <button id="cc-refresh-audit-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Refresh SIEM</button>
-                <button id="cc-export-proof-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer flex items-center gap-1" title="Download zero-PII compliance proof JSON">
+              <div class="flex items-center gap-1.5 py-1.5 shrink-0">
+                <button id="cc-manual-detok-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-[11px] font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>Re-run Detokenize</button>
+                <button id="cc-refresh-audit-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-[11px] font-medium transition cursor-pointer">Refresh SIEM</button>
+                <button id="cc-export-proof-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-[11px] font-medium transition cursor-pointer flex items-center gap-1" title="Download zero-PII compliance proof JSON">
                   <i data-lucide="download" class="w-3 h-3"></i>
-                  <span>Export Proof</span>
+                  <span class="hidden sm:inline">Export Proof</span>
                 </button>
-                <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Copy Active Tab</button>
+                <button id="cc-copy-code-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-[11px] font-medium transition cursor-pointer flex items-center gap-1" title="Copy active tab">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>Copy</span>
+                </button>
+                <button id="cc-inspector-toggle-btn" type="button" class="p-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark transition cursor-pointer" title="Collapse / Expand Inspector">
+                  <i id="cc-inspector-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-150"></i>
+                </button>
               </div>
             </div>
-            <div id="cc-pane-rehydrated" class="cc-tab-pane active p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-[10px] font-mono text-groq-textMuted">
-                <span>Hover highlighted parts to inspect original vs masked tokens</span>
-                <button onclick="copyRehydratedText()" type="button" class="text-[11px] text-groq-textMuted hover:text-groq-dark flex items-center gap-1 transition cursor-pointer" title="Copy Rehydrated Output">
-                  <i data-lucide="copy" class="w-3 h-3"></i> Copy Output
-                </button>
-              </div>
+            <div id="cc-inspector-body">
+            <div id="cc-pane-rehydrated" class="cc-tab-pane active p-3.5">
               <div id="rehydrated-text" class="min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 text-[13px] font-sans leading-relaxed text-groq-dark break-words [overflow-wrap:anywhere] space-y-1.5">Rehydrated output or AI response will appear here...</div>
             </div>
             <div id="cc-pane-audit" class="cc-tab-pane p-3.5 space-y-2">
@@ -2017,6 +2018,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
             <div id="cc-pane-python" class="cc-tab-pane p-3.5">
               <pre id="cc-python-pre" class="m-0 min-h-[120px] max-h-[320px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words"></pre>
+            </div>
             </div>
           </section>
         </section>
@@ -9136,6 +9138,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       async function executePipeline() {
         const text = els.rawInput.value;
         if (!text.trim()) return;
+        if (inspectorCollapsed) setInspectorCollapsed(false);
 
         els.runBtn.disabled = true;
         els.runBtn.innerHTML = '<span>Running...</span>';
@@ -9441,12 +9444,28 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         });
       });
 
+      const inspectorBody = document.getElementById("cc-inspector-body");
+      const inspectorToggleBtn = document.getElementById("cc-inspector-toggle-btn");
+      const inspectorChevron = document.getElementById("cc-inspector-chevron");
+      let inspectorCollapsed = false;
+      function setInspectorCollapsed(collapsed) {
+        inspectorCollapsed = collapsed;
+        if (inspectorBody) inspectorBody.classList.toggle("hidden", collapsed);
+        if (inspectorChevron) inspectorChevron.classList.toggle("-rotate-90", collapsed);
+      }
+      if (inspectorToggleBtn) {
+        inspectorToggleBtn.addEventListener("click", () => setInspectorCollapsed(!inspectorCollapsed));
+      }
+
       document.querySelectorAll(".cc-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const tab = btn.getAttribute("data-tab");
           state.activeTab = tab;
+          if (inspectorCollapsed) setInspectorCollapsed(false);
           document.querySelectorAll(".cc-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
           document.querySelectorAll(".cc-tab-pane").forEach((p) => p.classList.toggle("active", p.id === "cc-pane-" + tab));
+          if (els.manualDetokBtn) els.manualDetokBtn.classList.toggle("hidden", tab !== "rehydrated");
+          if (els.refreshAuditBtn) els.refreshAuditBtn.classList.toggle("hidden", tab !== "audit");
         });
       });
 
@@ -9540,8 +9559,11 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           : (target ? target.textContent || "" : "");
         if (copyVal && navigator.clipboard) {
           await navigator.clipboard.writeText(copyVal);
-          els.copyCodeBtn.textContent = "Copied!";
-          setTimeout(() => { els.copyCodeBtn.textContent = "Copy Active Tab"; }, 1200);
+          const span = els.copyCodeBtn.querySelector("span");
+          if (span) {
+            span.textContent = "Copied!";
+            setTimeout(() => { span.textContent = "Copy"; }, 1200);
+          }
         }
       });
 
