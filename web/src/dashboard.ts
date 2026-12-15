@@ -1761,19 +1761,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </div>
 
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">2. Compliance Packs</div>
-              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
-            </div>
-            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 shadow-2xs">
-              <div id="cc-pack-grid" class="flex flex-wrap gap-1.5"></div>
-            </div>
-          </div>
-
           <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
             <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>3. Custom Entities &amp; Vault KMS</span>
+              <span>2. Custom Entities &amp; Vault KMS</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
@@ -1800,7 +1790,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
           <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
             <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>4. Target Gateway &amp; Auth</span>
+              <span>3. Target Gateway &amp; Auth</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
@@ -1822,22 +1812,30 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
         <!-- Main Sandbox Workspace -->
         <section class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
-          <!-- Presets Strip -->
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2">
-              <label for="cc-preset-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Preset:</label>
-              <div class="relative">
-                <select id="cc-preset-select" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                  <option value="pii" selected>Mixed PII + Card</option>
-                  <option value="patient">Patient Record</option>
-                  <option value="singapore">Singapore PDPA / NRIC</option>
-                  <option value="healthcare">Healthcare / HIPAA</option>
-                  <option value="sql">SQL / Code (FPE)</option>
-                </select>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
+          <!-- Presets & Compliance Strip -->
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3 flex-wrap min-w-0">
+              <div class="flex items-center gap-2 shrink-0">
+                <label for="cc-preset-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Preset:</label>
+                <div class="relative">
+                  <select id="cc-preset-select" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                    <option value="pii" selected>Mixed PII + Card</option>
+                    <option value="patient">Patient Record</option>
+                    <option value="singapore">Singapore PDPA / NRIC</option>
+                    <option value="healthcare">Healthcare / HIPAA</option>
+                    <option value="sql">SQL / Code (FPE)</option>
+                  </select>
+                  <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
+                </div>
+              </div>
+              <span class="hidden sm:inline text-gray-300 select-none">|</span>
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-0.5">Compliance:</span>
+                <div id="cc-pack-grid" class="flex flex-wrap gap-1"></div>
+                <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded" title="Worldwide country detection is always active">Global Active</span>
               </div>
             </div>
-            <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
+            <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
               <i data-lucide="terminal" class="w-3 h-3 text-[#f0523d]"></i>
               <span>Copy cURL</span>
             </button>
