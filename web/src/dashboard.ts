@@ -1703,10 +1703,81 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <div class="flex items-center gap-1 sm:gap-2 flex-wrap max-w-full min-w-0">
-          <button id="btn-toggle-policies" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Toggle Policy Sidebar">
-            <i data-lucide="panel-left" class="w-3.5 h-3.5 text-groq-textMuted"></i>
-            <span id="policies-btn-text">Policies</span>
-          </button>
+          <div id="cc-advanced-dropdown" class="relative shrink-0">
+            <button id="cc-advanced-dropdown-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer" title="Custom Entities, Vault KMS & Gateway Auth">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-groq-textMuted"></i>
+              <span>Policies</span>
+              <i data-lucide="chevrons-up-down" class="w-3 h-3 text-groq-textSubtle"></i>
+            </button>
+            <div id="cc-advanced-dropdown-menu" class="hidden absolute right-0 top-full mt-1.5 z-50 w-[310px] sm:w-[340px] max-h-[75vh] overflow-y-auto bg-white border border-groq-grayBorder rounded-2xl shadow-xl p-3 space-y-2.5">
+              <div id="cc-chat-options" class="hidden bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">BYOK Chat Settings</div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">BYOK Model</label>
+                  <select id="cc-model-select" class="w-full bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                    <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                    <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
+                    <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
+                    <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
+                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
+                    <option value="ministral-8b-2512">ministral-8b-2512 (Mistral)</option>
+                  </select>
+                </div>
+                <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
+                  <span>Stream SSE chunks</span>
+                  <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
+                </label>
+              </div>
+
+              <details class="group bg-groq-grayBg border border-groq-grayBorder rounded-xl" open>
+                <summary class="list-none px-3 py-2 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
+                  <span>1. Custom Entities &amp; Vault KMS</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2.5 border-t border-gray-200/70 bg-white rounded-b-xl">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
+                    <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-vault-key">BYOK Vault Encryption Key (optional)</label>
+                    <input id="cc-vault-key" type="password" placeholder="x-vault-encryption-key (AES-256-GCM)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 items-end">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-ttl-seconds">Session TTL (sec)</label>
+                      <input id="cc-ttl-seconds" type="number" value="300" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                    </div>
+                    <label class="flex items-center justify-between text-xs text-groq-dark pb-1.5 cursor-pointer">
+                      <span>Purge on read</span>
+                      <input id="cc-purge-toggle" type="checkbox" checked class="accent-[#f0523d] rounded" />
+                    </label>
+                  </div>
+                </div>
+              </details>
+
+              <details class="group bg-groq-grayBg border border-groq-grayBorder rounded-xl">
+                <summary class="list-none px-3 py-2 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
+                  <span>2. Target Gateway &amp; Auth</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 space-y-2.5 border-t border-gray-200/70 bg-white rounded-b-xl">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
+                    <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-spg-api-key">x-spg-api-key (optional)</label>
+                    <input id="cc-spg-api-key" type="password" placeholder="spg_live_... (blank = Public Sandbox)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-upstream-url">x-upstream-base-url (optional)</label>
+                    <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
 
           <!-- BYOK Provider API Keys Button (visible when BYOK mode is ON) -->
           <button id="btn-byok-keys" onclick="openByokKeysModal()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Provider API Keys">
@@ -1732,90 +1803,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Unified 2-Pane Security Workbench -->
-      <div id="cc-workbench-grid" class="flex-1 grid grid-cols-1 lg:grid-cols-[300px_1fr] min-h-0 overflow-visible lg:overflow-hidden bg-white">
-        <!-- Left Sidebar: Mode & Policy Controls -->
-        <aside id="cc-policy-sidebar" class="bg-groq-grayBg border-b lg:border-b-0 lg:border-r border-groq-grayBorder p-4 space-y-3.5 overflow-y-auto">
-          <div class="flex items-center justify-between pb-1 border-b border-gray-200/70">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-groq-textMuted flex items-center gap-1.5">
-              <i data-lucide="shield" class="w-3 h-3 text-[#f0523d]"></i>
-              Policy Engine
-            </span>
-            <button id="cc-sidebar-collapse-btn" type="button" class="text-groq-textMuted hover:text-groq-dark p-1 rounded hover:bg-white transition cursor-pointer" title="Collapse Policy Sidebar">
-              <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-
-          <div id="cc-chat-options" class="hidden bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">BYOK Chat Settings</div>
-            <div>
-              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">BYOK Model</label>
-              <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
-                <option value="gpt-4o">gpt-4o (OpenAI)</option>
-                <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
-                <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
-                <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
-                <option value="ministral-8b-2512">ministral-8b-2512 (Mistral)</option>
-              </select>
-            </div>
-            <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
-              <span>Stream SSE chunks</span>
-              <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
-            </label>
-          </div>
-
-          <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
-            <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>1. Custom Entities &amp; Vault KMS</span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-custom-keywords">Custom Keywords (comma-separated)</label>
-                <input id="cc-custom-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-vault-key">BYOK Vault Encryption Key (optional)</label>
-                <input id="cc-vault-key" type="password" placeholder="x-vault-encryption-key (AES-256-GCM)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-              <div class="grid grid-cols-2 gap-2 items-end">
-                <div>
-                  <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-ttl-seconds">Session TTL (sec)</label>
-                  <input id="cc-ttl-seconds" type="number" value="300" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-                </div>
-                <label class="flex items-center justify-between text-xs text-groq-dark pb-1.5 cursor-pointer">
-                  <span>Purge on read</span>
-                  <input id="cc-purge-toggle" type="checkbox" checked class="accent-[#f0523d] rounded" />
-                </label>
-              </div>
-            </div>
-          </details>
-
-          <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
-            <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>2. Target Gateway &amp; Auth</span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
-            </summary>
-            <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-gateway-url">Gateway Base URL</label>
-                <input id="cc-gateway-url" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-spg-api-key">x-spg-api-key (optional)</label>
-                <input id="cc-spg-api-key" type="password" placeholder="spg_live_... (blank = Public Sandbox)" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-upstream-url">x-upstream-base-url (optional)</label>
-                <input id="cc-upstream-url" type="text" placeholder="Auto-routed by model if blank" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
-            </div>
-          </details>
-        </aside>
-
+      <!-- Full-Width Security Workbench -->
+      <div id="cc-workbench-grid" class="flex-1 flex flex-col min-h-0 overflow-visible lg:overflow-hidden bg-white">
         <!-- Main Sandbox Workspace -->
-        <section class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
+        <section class="flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
           <!-- Presets & Compliance Strip -->
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <div class="flex items-center gap-3 flex-wrap min-w-0">
@@ -9673,23 +9664,20 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
       });
 
-      const workbenchGrid = document.getElementById("cc-workbench-grid");
-      const policySidebar = document.getElementById("cc-policy-sidebar");
-      const togglePoliciesBtn = document.getElementById("btn-toggle-policies");
-      const collapseSidebarBtn = document.getElementById("cc-sidebar-collapse-btn");
-      let policiesCollapsed = false;
-      function togglePolicySidebar() {
-        policiesCollapsed = !policiesCollapsed;
-        if (policySidebar) policySidebar.classList.toggle("hidden", policiesCollapsed);
-        if (workbenchGrid) {
-          workbenchGrid.classList.toggle("lg:grid-cols-[300px_1fr]", !policiesCollapsed);
-          workbenchGrid.classList.toggle("lg:grid-cols-1", policiesCollapsed);
-        }
-        const label = document.getElementById("policies-btn-text");
-        if (label) label.textContent = policiesCollapsed ? "Show Policies" : "Policies";
+      const advDropdown = document.getElementById("cc-advanced-dropdown");
+      const advDropdownBtn = document.getElementById("cc-advanced-dropdown-btn");
+      const advDropdownMenu = document.getElementById("cc-advanced-dropdown-menu");
+      if (advDropdownBtn && advDropdownMenu) {
+        advDropdownBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          advDropdownMenu.classList.toggle("hidden");
+        });
+        document.addEventListener("click", (e) => {
+          if (advDropdown && !advDropdown.contains(e.target)) {
+            advDropdownMenu.classList.add("hidden");
+          }
+        });
       }
-      if (togglePoliciesBtn) togglePoliciesBtn.addEventListener("click", togglePolicySidebar);
-      if (collapseSidebarBtn) collapseSidebarBtn.addEventListener("click", togglePolicySidebar);
 
       renderPacks();
       updateCharCount();
