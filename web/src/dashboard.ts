@@ -1823,7 +1823,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                     <div id="cc-pack-grid" class="space-y-0.5"></div>
                   </div>
                 </div>
-                <span class="hidden md:inline-block text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded" title="Worldwide country detection is always active">Global Active</span>
               </div>
               <span class="hidden sm:inline text-gray-300 select-none">|</span>
               <div class="flex items-center gap-2 shrink-0">
