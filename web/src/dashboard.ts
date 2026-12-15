@@ -1721,49 +1721,28 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </button>
           </div>
 
-          <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-2">1. API Mode &amp; Endpoint</div>
-            <div class="bg-white border border-groq-grayBorder rounded-xl p-3 space-y-3 shadow-2xs">
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-endpoint-mode">Target Workflow</label>
-                <select id="cc-endpoint-mode" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
-                  <option value="simulated_ai">Simulated AI Privacy Loop (/v1/tokenize -&gt; AI -&gt; /v1/detokenize)</option>
-                  <option value="tokenize_roundtrip">Tokenize + Detokenize (/v1/tokenize -&gt; /v1/detokenize)</option>
-                  <option value="chat">OpenAI Chat Proxy (/v1/chat/completions)</option>
-                  <option value="embeddings">Embeddings Gateway (/v1/embeddings)</option>
-                  <option value="gemini">Gemini Native Proxy (/v1beta/models/:action)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-groq-textMuted mb-1">Masking Mode (x-tokenization-mode)</label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" class="cc-seg-btn active px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
-                  <button type="button" class="cc-seg-btn px-2.5 py-1.5 text-xs rounded-lg border border-groq-grayBorder bg-groq-grayBg text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE (Synthetic)</button>
-                </div>
-              </div>
-              <div id="cc-chat-options" class="hidden space-y-2.5 pt-1 border-t border-gray-100">
-                <div>
-                  <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">BYOK Model</label>
-                  <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
-                    <option value="gpt-4o">gpt-4o (OpenAI)</option>
-                    <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
-                    <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
-                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
-                    <option value="ministral-8b-2512">ministral-8b-2512 (Mistral)</option>
-                  </select>
-                </div>
-                <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
-                  <span>Stream SSE chunks</span>
-                  <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
-                </label>
-              </div>
+          <div id="cc-chat-options" class="hidden bg-white border border-groq-grayBorder rounded-xl p-3 space-y-2.5 shadow-2xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">BYOK Chat Settings</div>
+            <div>
+              <label class="block text-[11px] font-semibold text-groq-textMuted mb-1" for="cc-model-select">BYOK Model</label>
+              <select id="cc-model-select" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-2 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]">
+                <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Google)</option>
+                <option value="gemma-4-31b-it">gemma-4-31b-it (Google)</option>
+                <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Groq)</option>
+                <option value="ministral-8b-2512">ministral-8b-2512 (Mistral)</option>
+              </select>
             </div>
+            <label class="flex items-center justify-between text-xs text-groq-dark cursor-pointer">
+              <span>Stream SSE chunks</span>
+              <input id="cc-stream-toggle" type="checkbox" class="accent-[#f0523d] rounded" />
+            </label>
           </div>
 
           <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
             <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>2. Custom Entities &amp; Vault KMS</span>
+              <span>1. Custom Entities &amp; Vault KMS</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
@@ -1790,7 +1769,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
           <details class="group bg-white border border-groq-grayBorder rounded-xl shadow-2xs">
             <summary class="list-none px-3 py-2.5 flex items-center justify-between cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-groq-textMuted hover:text-groq-dark">
-              <span>3. Target Gateway &amp; Auth</span>
+              <span>2. Target Gateway &amp; Auth</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform group-open:rotate-180"></i>
             </summary>
             <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-gray-100">
@@ -1845,6 +1824,28 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   </div>
                 </div>
                 <span class="hidden md:inline-block text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded" title="Worldwide country detection is always active">Global Active</span>
+              </div>
+              <span class="hidden sm:inline text-gray-300 select-none">|</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <label for="cc-endpoint-mode" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Workflow:</label>
+                <div class="relative">
+                  <select id="cc-endpoint-mode" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer max-w-[205px] truncate">
+                    <option value="simulated_ai">Simulated AI Loop</option>
+                    <option value="tokenize_roundtrip">Tokenize + Detokenize</option>
+                    <option value="chat">OpenAI Chat Proxy</option>
+                    <option value="embeddings">Embeddings Gateway</option>
+                    <option value="gemini">Gemini Native Proxy</option>
+                  </select>
+                  <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
+                </div>
+              </div>
+              <span class="hidden sm:inline text-gray-300 select-none">|</span>
+              <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Masking:</span>
+                <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
+                  <button type="button" class="cc-seg-btn active px-2 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
+                  <button type="button" class="cc-seg-btn px-2 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
+                </div>
               </div>
             </div>
             <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
