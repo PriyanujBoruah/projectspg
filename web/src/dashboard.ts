@@ -1838,70 +1838,60 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </button>
           </div>
 
-          <!-- Telemetry Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">HTTP Status</div>
-              <div class="flex items-center gap-1.5 mt-1">
+          <!-- Compact Inline Telemetry Bar -->
+          <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
+              <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold" title="HTTP Status">
                 <span id="cc-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
-                <span id="cc-m-status" class="text-sm font-bold font-mono text-groq-dark">—</span>
-              </div>
+                <span id="cc-m-status">—</span>
+              </span>
+              <span class="text-gray-300 select-none">|</span>
+              <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
+                <span id="cc-m-entities" class="font-bold text-groq-dark">0</span>
+                <span>masked</span>
+                <span id="cc-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
+              </span>
+              <span class="text-gray-300 select-none">|</span>
+              <span class="inline-flex items-center gap-1 text-groq-textMuted" title="Gateway Latency">
+                <span>Latency:</span>
+                <span id="cc-m-latency" class="font-semibold text-groq-dark">—</span>
+              </span>
+              <span class="text-gray-300 select-none">|</span>
+              <span class="inline-flex items-center gap-1 text-groq-textMuted" title="KMS Vault Status">
+                <span>Vault:</span>
+                <span id="cc-m-kms" class="font-semibold text-groq-dark">—</span>
+              </span>
             </div>
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Entities Intercepted</div>
-              <div class="flex items-center justify-between gap-1.5 mt-1">
-                <span id="cc-m-entities" class="text-sm font-bold font-mono text-groq-dark">0</span>
-                <span id="cc-m-entities-pill" class="hidden text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
-              </div>
-            </div>
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Gateway Latency</div>
-              <div id="cc-m-latency" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
-            </div>
-            <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">KMS Vault Status</div>
-              <div id="cc-m-kms" class="text-sm font-bold font-mono text-groq-dark mt-1">—</div>
-            </div>
-            <div id="cc-m-session-card" class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1 cursor-pointer hover:border-gray-300 transition" title="Click to copy Session ID">
-              <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">
-                <span>Session ID</span>
-                <i data-lucide="copy" class="w-2.5 h-2.5 text-groq-textSubtle"></i>
-              </div>
-              <div id="cc-m-session" class="text-xs font-bold font-mono text-groq-dark mt-1 truncate">—</div>
-            </div>
-          </div>
 
-          <!-- Trust Boundary Indicators -->
-          <div class="hidden xl:grid xl:grid-cols-[1fr_16px_1fr_16px_1fr] items-center -mb-1">
-            <div class="flex items-center justify-center text-[10px] font-mono text-groq-textMuted">
-              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Client Environment (Raw PII)</span>
-            </div>
-            <div class="flex items-center justify-center overflow-visible">
-              <svg class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </div>
-            <div class="flex items-center justify-center text-[10px] font-mono text-sky-700">
-              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>ProjectSPG Edge Shield (Zero Raw PII)</span>
-            </div>
-            <div></div>
-            <div class="flex items-center justify-center text-[10px] font-mono text-emerald-700">
-              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Isolated Edge Vault (AES-256-GCM / TTL)</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="cc-m-session-card" type="button" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark transition cursor-pointer max-w-[190px]" title="Click to copy Session ID">
+                <span id="cc-m-session" class="truncate text-[10px] font-semibold">—</span>
+                <i data-lucide="copy" class="w-2.5 h-2.5 text-groq-textSubtle shrink-0"></i>
+              </button>
             </div>
           </div>
 
           <!-- 1 -> 2 -> 3 Trust Boundary Pipeline -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
             <!-- Stage 1: Raw Input Payload -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[330px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
                   <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
                   <span>Raw Input Payload</span>
+                  <span class="group relative inline-flex items-center text-groq-textSubtle hover:text-groq-dark cursor-help">
+                    <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                    <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 w-56 bg-gray-900 text-white text-[10px] font-sans font-normal leading-snug px-2.5 py-2 rounded-lg shadow-lg border border-gray-700">
+                      <strong class="text-amber-300 block mb-0.5">Client Environment (Raw PII)</strong>
+                      Raw input enters here and is sanitized at the edge before any upstream model sees it.
+                    </span>
+                  </span>
                 </div>
                 <span id="cc-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
               </div>
               <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <textarea id="user-prompt" class="flex-1 min-h-[200px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
-                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 shrink-0">
+                <textarea id="user-prompt" class="flex-1 min-h-[205px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Enter prompt or text with sensitive PII, cards, national IDs...">Please confirm order for Alice Wong (email: alice.wong@fintech.de, SSN: 123-45-6789) using Visa card 4532-0151-1283-0366. Repeat back her name, email, and card number.</textarea>
+                <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
                   <button id="btn-submit" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
                     <span>Execute Pipeline</span>
                     <span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>
@@ -1912,11 +1902,18 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </section>
 
             <!-- Stage 2: Protected Prompt (Sent to AI) -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[330px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                   <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
                   <span class="truncate">Protected Prompt (Sent to AI)</span>
+                  <span class="group relative inline-flex items-center text-groq-textSubtle hover:text-groq-dark cursor-help shrink-0">
+                    <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                    <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 w-56 bg-gray-900 text-white text-[10px] font-sans font-normal leading-snug px-2.5 py-2 rounded-lg shadow-lg border border-gray-700">
+                      <strong class="text-sky-300 block mb-0.5">ProjectSPG Edge Shield</strong>
+                      Outbound AI-safe payload. Zero raw PII is forwarded to upstream LLM providers.
+                    </span>
+                  </span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span id="protected-entities-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Zero Raw PII</span>
@@ -1925,33 +1922,32 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   </button>
                 </div>
               </div>
-              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <div id="protected-prompt-text" class="flex-1 min-h-[200px] max-h-[260px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
-                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted shrink-0">
-                  <span>Outbound AI-Safe Payload</span>
-                  <span class="text-sky-700 font-semibold">Zero Raw PII</span>
-                </div>
+              <div class="p-3.5 flex-1 flex flex-col min-h-0">
+                <div id="protected-prompt-text" class="flex-1 min-h-[245px] max-h-[300px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Run the pipeline to inspect edge tokenization...</div>
               </div>
             </section>
 
             <!-- Stage 3: Detected & Secured Terms (Token Link Chain) -->
-            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[330px]">
               <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                   <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
                   <span class="truncate">Detected &amp; Secured Terms</span>
+                  <span class="group relative inline-flex items-center text-groq-textSubtle hover:text-groq-dark cursor-help shrink-0">
+                    <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                    <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 right-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-1.5 z-30 w-56 bg-gray-900 text-white text-[10px] font-sans font-normal leading-snug px-2.5 py-2 rounded-lg shadow-lg border border-gray-700 absolute">
+                      <strong class="text-emerald-300 block mb-0.5">Isolated Edge Vault</strong>
+                      AES-256-GCM / TTL-scoped token mapping. Hover a row to trace across stages or click to copy.
+                    </span>
+                  </span>
                 </div>
                 <span id="token-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
               </div>
-              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-                <div id="token-link-chain" class="flex-1 min-h-[200px] max-h-[260px] overflow-y-auto space-y-2 pr-0.5 touch-scroll">
-                  <div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">
+              <div class="p-3.5 flex-1 flex flex-col min-h-0">
+                <div id="token-link-chain" class="flex-1 min-h-[245px] max-h-[300px] overflow-y-auto divide-y divide-gray-100 bg-[#f8fafc] border border-slate-200 rounded-xl touch-scroll">
+                  <div class="text-[11px] text-groq-textSubtle font-mono p-3">
                     Run the pipeline to inspect which terms are detected and secured...
                   </div>
-                </div>
-                <div class="h-[36px] pt-1 border-t border-gray-100 flex items-center justify-between gap-2 text-[10px] font-mono text-groq-textMuted shrink-0">
-                  <span>Masked Token &harr; Original Term</span>
-                  <span class="text-emerald-700 font-semibold">Edge Vault Isolated</span>
                 </div>
               </div>
             </section>
@@ -5149,7 +5145,7 @@ console.log(data.choices[0].message.content);</div>
 
       if (entries.length === 0) {
         chainEl.innerHTML =
-          '<div class="text-[11px] text-groq-textSubtle font-mono bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3">' +
+          '<div class="text-[11px] text-groq-textSubtle font-mono p-3">' +
           'No masked entities in current prompt.' +
           '</div>';
         return;
@@ -5158,19 +5154,20 @@ console.log(data.choices[0].message.content);</div>
       chainEl.innerHTML = entries
         .map(([token, original]) => {
           const cleanTok = String(token).replace(/^<|>$/g, '');
+          const origStr = String(original);
           return (
-            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node grid grid-cols-[124px_auto_1fr] items-center gap-2 bg-[#f8fafc] border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-mono shadow-2xs cursor-pointer transition-colors">' +
-              '<span class="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-semibold w-full truncate">' +
-                '<span class="text-[10px] shrink-0">🔒</span><span class="truncate">' + escapeHtml(token) + '</span>' +
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group grid grid-cols-[112px_auto_1fr_auto] items-center gap-2 px-3 py-2 text-xs font-mono cursor-pointer transition-colors">' +
+              '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/75 text-slate-800 font-semibold text-[11px] truncate">' +
+                '<svg class="w-2.5 h-2.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+                '<span class="truncate">' + escapeHtml(token) + '</span>' +
               '</span>' +
-              '<span class="flex items-center text-groq-textSubtle shrink-0" aria-hidden="true">' +
-                '<span class="w-2.5 h-px bg-slate-300"></span>' +
-                '<span class="px-1 text-[11px] text-[#f0523d]">🔗</span>' +
-                '<span class="w-2.5 h-px bg-slate-300"></span>' +
+              '<span class="text-slate-400 text-[11px] select-none" aria-hidden="true">→</span>' +
+              '<span class="text-groq-dark truncate min-w-0" title="' + escapeHtml(origStr) + '">' +
+                escapeHtml(origStr) +
               '</span>' +
-              '<span class="text-groq-dark bg-white border border-groq-grayBorder rounded-md px-2.5 py-0.5 break-all min-w-0 w-full">' +
-                escapeHtml(String(original)) +
-              '</span>' +
+              '<button type="button" onclick="event.stopPropagation(); navigator.clipboard.writeText(' + JSON.stringify(origStr).replace(/"/g, '&quot;') + '); this.textContent=\'Copied\'; setTimeout(() => this.textContent=\'Copy\', 900);" class="opacity-0 group-hover:opacity-100 text-[10px] font-sans font-medium text-groq-textMuted hover:text-groq-dark px-1.5 py-0.5 rounded bg-white border border-groq-grayBorder transition cursor-pointer shrink-0">' +
+                'Copy' +
+              '</button>' +
             '</div>'
           );
         })
@@ -9131,7 +9128,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (els.mLatency && latencyMs !== undefined) els.mLatency.textContent = latencyMs + " ms";
         if (els.mKms) {
           els.mKms.textContent = isEncrypted ? "AES-256-GCM" : "Edge Ephemeral";
-          els.mKms.className = "text-xs font-bold font-mono mt-1 " + (isEncrypted ? "text-emerald-700" : "text-sky-700");
+          els.mKms.className = "font-semibold " + (isEncrypted ? "text-emerald-700" : "text-sky-700");
         }
         if (els.mSession) els.mSession.textContent = sessionId || "—";
       }
