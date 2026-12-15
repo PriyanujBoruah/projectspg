@@ -399,6 +399,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <div class="hidden sm:flex items-center gap-6 text-xs">
         <nav class="flex items-center gap-6 font-medium text-xs">
           <button onclick="switchView('playground')" id="nav-playground" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Playground</button>
+          <button onclick="switchView('secure')" id="nav-secure" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Secure</button>
           <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
           <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
           <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
@@ -462,6 +463,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     <!-- Mobile Sub-Header Navigation Strip (Visible on mobile screens < sm) -->
     <div class="sm:hidden px-2 py-1.5 bg-[#fafafa] border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll">
       <button onclick="switchView('playground')" id="nav-mobile-playground" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Playground</button>
+      <button onclick="switchView('secure')" id="nav-mobile-secure" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Secure</button>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
       <button onclick="switchView('docs')" id="nav-mobile-docs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Docs</button>
@@ -2029,6 +2031,174 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </section>
         </section>
       </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 1B: SECURE (Prompt Redaction & PII Security Testing Tab)           -->
+    <!-- ======================================================================= -->
+    <div id="view-secure" class="view-panel hidden border-t border-l border-r border-groq-grayBorder rounded-t-2xl bg-white mx-0 sm:mx-2 lg:mx-3 flex-1 flex flex-col overflow-x-hidden overflow-y-visible lg:overflow-hidden shadow-xs w-full sm:w-auto min-w-0 max-w-full">
+      <!-- Sub-Toolbar -->
+      <div class="h-auto min-h-[54px] py-2 sm:py-0 border-b border-groq-grayBorder bg-white px-2 sm:px-4 flex flex-wrap items-center justify-between gap-2 shrink-0 w-full min-w-0 max-w-full">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
+          <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">Secure</h2>
+          <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security Testing</span>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
+            <div id="sec-pack-dropdown" class="relative">
+              <button id="sec-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1 flex items-center gap-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                <span id="sec-pack-summary">All Frameworks</span>
+                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
+              </button>
+              <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
+                  <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+                </div>
+                <div id="sec-pack-grid" class="space-y-0.5"></div>
+              </div>
+            </div>
+          </div>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Masking:</span>
+            <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
+              <button type="button" class="sec-seg-btn active px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-mode="structural">Structural</button>
+              <button type="button" class="sec-seg-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <label for="sec-custom-keywords" class="hidden md:inline text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Keywords:</label>
+            <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-44 sm:w-56 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Security Testing Workspace -->
+      <section class="flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
+        <!-- Preset + Copy Strip -->
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="sec-preset-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Preset:</label>
+            <div class="relative">
+              <select id="sec-preset-select" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                <option value="pii" selected>Mixed PII + Card</option>
+                <option value="patient">Patient Record</option>
+                <option value="singapore">Singapore PDPA / NRIC</option>
+                <option value="healthcare">Healthcare / HIPAA</option>
+                <option value="sql">SQL / Code (FPE)</option>
+                <option value="secrets">API Keys &amp; Secrets</option>
+              </select>
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <button id="sec-copy-sanitized-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy secured prompt">
+            <i data-lucide="copy" class="w-3 h-3 text-sky-600"></i>
+            <span>Copy Secured Prompt</span>
+          </button>
+        </div>
+
+        <!-- Compact Security Telemetry Bar -->
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
+            <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
+              <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+              <span id="sec-m-status">—</span>
+            </span>
+            <span class="text-gray-300 select-none">|</span>
+            <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
+              <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
+              <span>masked</span>
+              <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
+            </span>
+            <span class="text-gray-300 select-none">|</span>
+            <span class="inline-flex items-center gap-1 text-groq-textMuted">
+              <span>Scan Latency:</span>
+              <span id="sec-m-latency" class="font-semibold text-groq-dark">—</span>
+            </span>
+            <span class="text-gray-300 select-none">|</span>
+            <span class="inline-flex items-center gap-1 text-groq-textMuted">
+              <span>Mode:</span>
+              <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
+            </span>
+          </div>
+          <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
+        </div>
+
+        <!-- 2-Column Redaction Check + Detected Terms -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- 1. Raw Input Prompt -->
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
+                <span>Raw Input Prompt</span>
+              </div>
+              <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+              <textarea id="sec-raw-input" class="flex-1 min-h-[215px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
+              <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
+                <button id="sec-run-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
+                  <span>Scan &amp; Secure</span>
+                  <span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>
+                </button>
+                <button id="sec-clear-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Secured Output (Zero Raw PII) -->
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
+                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
+                <span class="truncate">Secured Output (Zero Raw PII)</span>
+              </div>
+              <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col min-h-0">
+              <div id="sec-sanitized-output" class="flex-1 min-h-[255px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Click "Scan &amp; Secure" to verify which entities are detected and masked...</div>
+            </div>
+          </section>
+
+          <!-- 3. Detected & Secured Terms -->
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+                <span class="truncate">Detected &amp; Secured Terms</span>
+              </div>
+              <span id="sec-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col min-h-0">
+              <div id="sec-token-link-chain" class="flex-1 min-h-[255px] max-h-[320px] overflow-y-auto divide-y divide-gray-100 bg-[#f8fafc] border border-slate-200 rounded-xl touch-scroll">
+                <div class="text-[11px] text-groq-textSubtle font-mono p-3">
+                  Run a scan to inspect every detected term and its assigned privacy token...
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Collapsible Raw /v1/tokenize JSON Inspector -->
+        <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
+          <button id="sec-json-toggle" type="button" class="w-full px-4 py-2.5 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between text-xs font-semibold text-groq-dark hover:bg-gray-100/70 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+              <span>Raw /v1/tokenize Response</span>
+              <span class="text-[10px] font-mono font-normal text-groq-textMuted">Verify entitiesDetected, categoriesApplied &amp; session metadata</span>
+            </span>
+            <i id="sec-json-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-groq-textMuted -rotate-90 transition-transform duration-150"></i>
+          </button>
+          <div id="sec-json-body" class="hidden p-3.5">
+            <pre id="sec-json-pre" class="m-0 min-h-[100px] max-h-[260px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
+          </div>
+        </section>
+      </section>
     </div>
 
     <!-- ======================================================================= -->
@@ -4164,7 +4334,9 @@ console.log(data.choices[0].message.content);</div>
         return;
       } else if (window.location.pathname.startsWith('/command-center')) {
         activeView = 'playground';
-      } else if (['playground', 'keys', 'dashboard', 'docs', 'admin-invites'].includes(hash)) {
+      } else if (window.location.pathname.startsWith('/secure')) {
+        activeView = 'secure';
+      } else if (['playground', 'secure', 'keys', 'dashboard', 'docs', 'admin-invites'].includes(hash)) {
         activeView = hash;
       } else if (hash === 'command-center') {
         activeView = 'playground';
@@ -9679,9 +9851,305 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         });
       }
 
+      window.__spgBuildTokenMap = buildTokenMapFromEntities;
+      window.__spgPacksList = PACKS;
+      window.__spgPresetsMap = PRESETS;
+
       renderPacks();
       updateCharCount();
       updateSnippets();
+    })();
+
+    (function initSecureTab() {
+      const rawInput = document.getElementById("sec-raw-input");
+      if (!rawInput) return;
+
+      const PACKS = window.__spgPacksList || [
+        { id: "all", label: "All Frameworks" },
+        { id: "gdpr", label: "EU GDPR" },
+        { id: "hipaa", label: "US HIPAA" },
+        { id: "pci_dss", label: "PCI-DSS" },
+        { id: "soc2", label: "SOC 2" },
+        { id: "sg_pdpa", label: "SG PDPA" },
+        { id: "sg_mas", label: "SG MAS TRM" },
+        { id: "sg_healthcare", label: "SG HCSA" }
+      ];
+
+      const SEC_PRESETS = Object.assign({}, window.__spgPresetsMap || {}, {
+        secrets: {
+          mode: "structural",
+          packs: ["soc2"],
+          keywords: "InternalVault, ProdCluster",
+          text: "Deploy to ProdCluster using sk-proj-99887766554433221100aabbccddeeff and Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc123def456. Contact secops@acme.io for InternalVault access."
+        }
+      });
+
+      const secState = {
+        maskingMode: "structural",
+        selectedPacks: new Set(["all"]),
+        lastSanitized: ""
+      };
+
+      const inputBytes = document.getElementById("sec-input-bytes");
+      const customKw = document.getElementById("sec-custom-keywords");
+      const presetSel = document.getElementById("sec-preset-select");
+      const runBtn = document.getElementById("sec-run-btn");
+      const clearBtn = document.getElementById("sec-clear-btn");
+      const copySanitizedBtn = document.getElementById("sec-copy-sanitized-btn");
+      const outEl = document.getElementById("sec-sanitized-output");
+      const stage2Badge = document.getElementById("sec-stage2-badge");
+      const chainEl = document.getElementById("sec-token-link-chain");
+      const linkCountEl = document.getElementById("sec-link-count");
+      const mStatusDot = document.getElementById("sec-m-status-dot");
+      const mStatus = document.getElementById("sec-m-status");
+      const mEntities = document.getElementById("sec-m-entities");
+      const mEntitiesPill = document.getElementById("sec-m-entities-pill");
+      const mLatency = document.getElementById("sec-m-latency");
+      const mMode = document.getElementById("sec-m-mode");
+      const jsonToggle = document.getElementById("sec-json-toggle");
+      const jsonChevron = document.getElementById("sec-json-chevron");
+      const jsonBody = document.getElementById("sec-json-body");
+      const jsonPre = document.getElementById("sec-json-pre");
+      const packDropdown = document.getElementById("sec-pack-dropdown");
+      const packDropdownBtn = document.getElementById("sec-pack-dropdown-btn");
+      const packDropdownMenu = document.getElementById("sec-pack-dropdown-menu");
+      const packSummary = document.getElementById("sec-pack-summary");
+      const packGrid = document.getElementById("sec-pack-grid");
+
+      function updateSecBytes() {
+        if (inputBytes) inputBytes.textContent = rawInput.value.length + " chars";
+      }
+
+      function renderSecPacks() {
+        if (!packGrid) return;
+        packGrid.textContent = "";
+        PACKS.forEach((packObj) => {
+          const pack = packObj.id;
+          const isSelected = secState.selectedPacks.has(pack);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer " +
+            (isSelected ? "bg-[#fff5f3] text-[#f0523d] font-semibold" : "text-groq-dark hover:bg-groq-grayBg");
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = packObj.label;
+          const checkSpan = document.createElement("span");
+          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] " +
+            (isSelected ? "bg-[#f0523d] border-[#f0523d] text-white" : "border-gray-300 bg-white");
+          checkSpan.textContent = isSelected ? "✓" : "";
+          btn.appendChild(labelSpan);
+          btn.appendChild(checkSpan);
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (pack === "all") {
+              secState.selectedPacks = new Set(["all"]);
+            } else {
+              secState.selectedPacks.delete("all");
+              if (secState.selectedPacks.has(pack)) secState.selectedPacks.delete(pack);
+              else secState.selectedPacks.add(pack);
+              if (secState.selectedPacks.size === 0) secState.selectedPacks.add("all");
+            }
+            renderSecPacks();
+          });
+          packGrid.appendChild(btn);
+        });
+        if (packSummary) {
+          if (secState.selectedPacks.has("all")) {
+            packSummary.textContent = "All Frameworks";
+          } else if (secState.selectedPacks.size === 1) {
+            const onlyId = Array.from(secState.selectedPacks)[0];
+            const found = PACKS.find((p) => p.id === onlyId);
+            packSummary.textContent = found ? found.label : onlyId;
+          } else {
+            packSummary.textContent = secState.selectedPacks.size + " Frameworks";
+          }
+        }
+      }
+
+      function renderSecChain(tokenMap) {
+        if (!chainEl) return;
+        const entries = Object.entries(tokenMap || {});
+        if (linkCountEl) {
+          linkCountEl.textContent = entries.length + (entries.length === 1 ? " Link" : " Links");
+        }
+        if (entries.length === 0) {
+          chainEl.innerHTML = '<div class="text-[11px] text-groq-textSubtle font-mono p-3">No masked entities in current prompt.</div>';
+          return;
+        }
+        chainEl.innerHTML = entries.map(([token, original]) => {
+          const cleanTok = String(token).replace(/^<|>$/g, "");
+          const origStr = String(original);
+          return (
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group grid grid-cols-[112px_auto_1fr_auto] items-center gap-2 px-3 py-2 text-xs font-mono cursor-pointer transition-colors">' +
+              '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/75 text-slate-800 font-semibold text-[11px] truncate">' +
+                '<svg class="w-2.5 h-2.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+                '<span class="truncate">' + escapeHtml(token) + '</span>' +
+              '</span>' +
+              '<span class="text-slate-400 text-[11px] select-none" aria-hidden="true">→</span>' +
+              '<span class="text-groq-dark truncate min-w-0" title="' + escapeHtml(origStr) + '">' + escapeHtml(origStr) + '</span>' +
+              '<button type="button" data-spg-copy="' + escapeHtml(origStr) + '" class="spg-copy-term-btn opacity-0 group-hover:opacity-100 text-[10px] font-sans font-medium text-groq-textMuted hover:text-groq-dark px-1.5 py-0.5 rounded bg-white border border-groq-grayBorder transition cursor-pointer shrink-0">Copy</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function runSecurityScan() {
+        const text = rawInput.value;
+        if (!text.trim()) return;
+        runBtn.disabled = true;
+        runBtn.innerHTML = '<span>Scanning...</span>';
+        if (stage2Badge) stage2Badge.textContent = "Scanning";
+        const t0 = performance.now();
+
+        try {
+          const cats = Array.from(secState.selectedPacks);
+          const kw = customKw ? customKw.value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+          const res = await fetch(window.location.origin + "/v1/tokenize", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-tokenization-mode": secState.maskingMode,
+              "x-detection-categories": cats.join(",")
+            },
+            body: JSON.stringify({
+              text,
+              mode: secState.maskingMode,
+              categories: cats,
+              customKeywords: kw,
+              ttlSeconds: 60
+            })
+          });
+          const data = await res.json();
+          const ms = Math.round(performance.now() - t0);
+
+          if (mStatus) mStatus.textContent = String(res.status);
+          if (mStatusDot) {
+            mStatusDot.className = "w-2 h-2 rounded-full shrink-0 " + (res.ok ? "bg-emerald-500" : "bg-red-500");
+          }
+          if (mLatency) mLatency.textContent = ms + " ms";
+          if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
+          if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
+
+          if (!res.ok) {
+            if (stage2Badge) stage2Badge.textContent = "Error " + res.status;
+            if (outEl) outEl.textContent = JSON.stringify(data, null, 2);
+            return;
+          }
+
+          secState.lastSanitized = data.sanitizedText || "";
+          const tokenMap = typeof window.__spgBuildTokenMap === "function"
+            ? window.__spgBuildTokenMap(data, text)
+            : {};
+          const entCount = data.entitiesCount !== undefined ? data.entitiesCount : Object.keys(tokenMap).length;
+
+          if (mEntities) mEntities.textContent = String(entCount);
+          if (mEntitiesPill) mEntitiesPill.classList.toggle("hidden", !(Number(entCount) > 0));
+          if (stage2Badge) stage2Badge.textContent = entCount + (entCount === 1 ? " Entity Masked" : " Entities Masked");
+
+          if (outEl) {
+            outEl.innerHTML = typeof renderProtectedPrompt === "function"
+              ? renderProtectedPrompt(secState.lastSanitized, tokenMap)
+              : escapeHtml(secState.lastSanitized);
+          }
+          renderSecChain(tokenMap);
+        } catch (err) {
+          if (stage2Badge) stage2Badge.textContent = "Error";
+          if (outEl) outEl.textContent = err && err.message ? err.message : String(err);
+        } finally {
+          runBtn.disabled = false;
+          runBtn.innerHTML = '<span>Scan &amp; Secure</span><span class="hidden sm:inline text-[10px] font-mono opacity-80">Ctrl + ↵</span>';
+        }
+      }
+
+      if (packDropdownBtn && packDropdownMenu) {
+        packDropdownBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          packDropdownMenu.classList.toggle("hidden");
+        });
+        document.addEventListener("click", (e) => {
+          if (packDropdown && !packDropdown.contains(e.target)) {
+            packDropdownMenu.classList.add("hidden");
+          }
+        });
+      }
+
+      document.querySelectorAll(".sec-seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          secState.maskingMode = btn.getAttribute("data-mode") || "structural";
+          document.querySelectorAll(".sec-seg-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.classList.toggle("bg-white", active);
+            b.classList.toggle("text-[#f0523d]", active);
+            b.classList.toggle("font-semibold", active);
+            b.classList.toggle("shadow-2xs", active);
+            b.classList.toggle("text-groq-textMuted", !active);
+          });
+          if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
+        });
+      });
+
+      if (presetSel) {
+        presetSel.addEventListener("change", () => {
+          const p = SEC_PRESETS[presetSel.value];
+          if (!p) return;
+          rawInput.value = p.text;
+          if (customKw) customKw.value = p.keywords || "";
+          secState.selectedPacks = new Set(p.packs || ["all"]);
+          secState.maskingMode = p.mode || "structural";
+          document.querySelectorAll(".sec-seg-btn").forEach((b) => {
+            const active = b.getAttribute("data-mode") === secState.maskingMode;
+            b.classList.toggle("active", active);
+            b.classList.toggle("bg-white", active);
+            b.classList.toggle("text-[#f0523d]", active);
+            b.classList.toggle("font-semibold", active);
+            b.classList.toggle("shadow-2xs", active);
+            b.classList.toggle("text-groq-textMuted", !active);
+          });
+          renderSecPacks();
+          updateSecBytes();
+        });
+      }
+
+      rawInput.addEventListener("input", updateSecBytes);
+      rawInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          runSecurityScan();
+        }
+      });
+      if (runBtn) runBtn.addEventListener("click", runSecurityScan);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          rawInput.value = "";
+          secState.lastSanitized = "";
+          updateSecBytes();
+          if (outEl) outEl.textContent = 'Click "Scan & Secure" to verify which entities are detected and masked...';
+          if (stage2Badge) stage2Badge.textContent = "Idle";
+          renderSecChain({});
+          if (mEntities) mEntities.textContent = "0";
+          if (mEntitiesPill) mEntitiesPill.classList.add("hidden");
+        });
+      }
+      if (copySanitizedBtn) {
+        copySanitizedBtn.addEventListener("click", async () => {
+          if (!secState.lastSanitized || !navigator.clipboard) return;
+          await navigator.clipboard.writeText(secState.lastSanitized);
+          const span = copySanitizedBtn.querySelector("span");
+          if (span) {
+            span.textContent = "Copied!";
+            setTimeout(() => { span.textContent = "Copy Secured Prompt"; }, 1200);
+          }
+        });
+      }
+      if (jsonToggle && jsonBody) {
+        jsonToggle.addEventListener("click", () => {
+          const hidden = jsonBody.classList.toggle("hidden");
+          if (jsonChevron) jsonChevron.classList.toggle("-rotate-90", hidden);
+        });
+      }
+
+      renderSecPacks();
+      updateSecBytes();
     })();
   </script>
 </body>
