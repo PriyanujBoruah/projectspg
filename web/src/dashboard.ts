@@ -1829,10 +1829,22 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </div>
               </div>
               <span class="hidden sm:inline text-gray-300 select-none">|</span>
-              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mr-0.5">Compliance:</span>
-                <div id="cc-pack-grid" class="flex flex-wrap gap-1"></div>
-                <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded" title="Worldwide country detection is always active">Global Active</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
+                <div id="cc-pack-dropdown" class="relative">
+                  <button id="cc-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1.5 flex items-center gap-2 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                    <span id="cc-pack-summary">All Frameworks</span>
+                    <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
+                  </button>
+                  <div id="cc-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                    <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
+                      <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
+                      <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+                    </div>
+                    <div id="cc-pack-grid" class="space-y-0.5"></div>
+                  </div>
+                </div>
+                <span class="hidden md:inline-block text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded" title="Worldwide country detection is always active">Global Active</span>
               </div>
             </div>
             <button id="cc-quick-curl-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy live cURL request">
@@ -8876,16 +8888,45 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           .replace(/"/g, "&quot;");
       }
 
+      const packDropdown = document.getElementById("cc-pack-dropdown");
+      const packDropdownBtn = document.getElementById("cc-pack-dropdown-btn");
+      const packDropdownMenu = document.getElementById("cc-pack-dropdown-menu");
+      const packSummary = document.getElementById("cc-pack-summary");
+      if (packDropdownBtn && packDropdownMenu) {
+        packDropdownBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          packDropdownMenu.classList.toggle("hidden");
+        });
+        document.addEventListener("click", (e) => {
+          if (packDropdown && !packDropdown.contains(e.target)) {
+            packDropdownMenu.classList.add("hidden");
+          }
+        });
+      }
+
       function renderPacks() {
         els.packGrid.textContent = "";
         PACKS.forEach((packObj) => {
           const pack = packObj.id;
+          const isSelected = state.selectedPacks.has(pack);
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "cc-pack-chip text-[11px] px-2 py-1 rounded-md bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted hover:text-groq-dark transition cursor-pointer" + (state.selectedPacks.has(pack) ? " active" : "");
-          btn.textContent = packObj.label;
+          btn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer " +
+            (isSelected ? "bg-[#fff5f3] text-[#f0523d] font-semibold" : "text-groq-dark hover:bg-groq-grayBg");
           btn.title = "Compliance Pack ID: " + pack;
-          btn.addEventListener("click", () => {
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = packObj.label;
+
+          const checkSpan = document.createElement("span");
+          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] " +
+            (isSelected ? "bg-[#f0523d] border-[#f0523d] text-white" : "border-gray-300 bg-white");
+          checkSpan.textContent = isSelected ? "✓" : "";
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(checkSpan);
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
             if (pack === "all") {
               state.selectedPacks = new Set(["all"]);
             } else {
@@ -8899,6 +8940,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           });
           els.packGrid.appendChild(btn);
         });
+
+        if (packSummary) {
+          if (state.selectedPacks.has("all")) {
+            packSummary.textContent = "All Frameworks";
+          } else if (state.selectedPacks.size === 1) {
+            const onlyId = Array.from(state.selectedPacks)[0];
+            const found = PACKS.find((p) => p.id === onlyId);
+            packSummary.textContent = found ? found.label : onlyId;
+          } else {
+            packSummary.textContent = state.selectedPacks.size + " Frameworks";
+          }
+        }
       }
 
       function getBaseUrl() {
