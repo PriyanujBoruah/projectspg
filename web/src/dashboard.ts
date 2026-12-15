@@ -1666,7 +1666,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       
       <!-- Sub-Toolbar (54px height) -->
       <div class="h-auto min-h-[54px] py-2 sm:py-0 border-b border-groq-grayBorder bg-white px-2 sm:px-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 shrink-0 w-full min-w-0 max-w-full">
-        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
           <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">Playground</h2>
           <div class="bg-[#f3f4f6] p-0.5 rounded-lg flex items-center text-xs select-none">
             <button id="btn-tier-free" onclick="switchPlaygroundTier('free')" class="px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer" title="Test Privacy Layer without an LLM API key">Simulated AI</button>
@@ -1674,6 +1674,31 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <span>BYOK</span>
               <span id="btn-tier-byok-lock" class="hidden text-amber-600 font-bold text-[10px]"><i data-lucide="lock" class="w-3 h-3"></i></span>
             </button>
+          </div>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
+            <div id="cc-pack-dropdown" class="relative">
+              <button id="cc-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1 flex items-center gap-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                <span id="cc-pack-summary">All Frameworks</span>
+                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
+              </button>
+              <div id="cc-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
+                  <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+                </div>
+                <div id="cc-pack-grid" class="space-y-0.5"></div>
+              </div>
+            </div>
+          </div>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Masking:</span>
+            <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
+              <button type="button" class="cc-seg-btn active px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
+              <button type="button" class="cc-seg-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
+            </div>
           </div>
         </div>
 
@@ -1809,23 +1834,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
               <span class="hidden sm:inline text-gray-300 select-none">|</span>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
-                <div id="cc-pack-dropdown" class="relative">
-                  <button id="cc-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1.5 flex items-center gap-2 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                    <span id="cc-pack-summary">All Frameworks</span>
-                    <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
-                  </button>
-                  <div id="cc-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
-                    <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
-                      <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
-                      <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
-                    </div>
-                    <div id="cc-pack-grid" class="space-y-0.5"></div>
-                  </div>
-                </div>
-              </div>
-              <span class="hidden sm:inline text-gray-300 select-none">|</span>
-              <div class="flex items-center gap-2 shrink-0">
                 <label for="cc-endpoint-mode" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Workflow:</label>
                 <div class="relative">
                   <select id="cc-endpoint-mode" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer max-w-[205px] truncate">
@@ -1836,14 +1844,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                     <option value="gemini">Gemini Native Proxy</option>
                   </select>
                   <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
-                </div>
-              </div>
-              <span class="hidden sm:inline text-gray-300 select-none">|</span>
-              <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Masking:</span>
-                <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
-                  <button type="button" class="cc-seg-btn active px-2 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="structural">Structural</button>
-                  <button type="button" class="cc-seg-btn px-2 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
                 </div>
               </div>
             </div>
