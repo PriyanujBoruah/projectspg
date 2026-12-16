@@ -2185,13 +2185,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   <svg class="w-3.5 h-3.5 text-slate-400 -ml-1.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
               </div>
-              <div class="w-px h-3 bg-slate-300 mx-auto"></div>
-              <div class="text-center">
-                <span class="inline-flex items-center gap-1 text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  Zero Raw PII Leaves
-                </span>
-              </div>
             </div>
           </div>
 
