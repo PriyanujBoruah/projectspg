@@ -2158,7 +2158,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <div class="flex items-center justify-center">
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fff5f3] border border-[#f0523d]/30 text-[10px] font-mono font-semibold text-groq-dark shrink-0 shadow-2xs">
                 <svg class="w-3 h-3 text-[#f0523d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Edge Privacy Shield</span>
+                <span>Context Secured</span>
                 <span id="sec-link-count" class="px-1.5 py-0.2 rounded-full bg-white border border-[#f0523d]/25 text-[#f0523d] text-[9px]">0</span>
               </div>
             </div>
