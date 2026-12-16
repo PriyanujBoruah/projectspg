@@ -10004,16 +10004,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const cleanTok = String(token).replace(/^<|>$/g, "");
           const origStr = String(original);
           return (
-            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-groq-grayBg border border-slate-200 text-[11px] font-mono cursor-pointer transition-colors">' +
-              '<span class="text-groq-dark truncate max-w-[105px]" title="' + escapeHtml(origStr) + '">' + escapeHtml(origStr) + '</span>' +
-              '<span class="flex items-center gap-0.5 text-slate-400 shrink-0" aria-hidden="true">' +
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-groq-grayBg border border-slate-200 text-[11px] font-mono cursor-pointer transition-colors">' +
+              '<span class="text-groq-dark truncate min-w-0" title="' + escapeHtml(origStr) + '">' + escapeHtml(origStr) + '</span>' +
+              '<span class="flex items-center justify-center gap-0.5 text-slate-400 shrink-0" aria-hidden="true">' +
                 '<span class="w-2 h-px bg-slate-300"></span>' +
                 '<svg class="w-2.5 h-2.5 text-[#f0523d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
                 '<span class="text-[10px]">→</span>' +
               '</span>' +
-              '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/80 text-slate-800 font-semibold text-[11px] truncate max-w-[115px]">' +
-                '<span class="truncate">' + escapeHtml(token) + '</span>' +
-              '</span>' +
+              '<div class="flex justify-end min-w-0">' +
+                '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/80 text-slate-800 font-semibold text-[11px] truncate max-w-full">' +
+                  '<span class="truncate">' + escapeHtml(token) + '</span>' +
+                '</span>' +
+              '</div>' +
             '</div>'
           );
         }).join("");
