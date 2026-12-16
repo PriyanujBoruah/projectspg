@@ -2126,7 +2126,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
             </span>
           </div>
-          <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
+            <button id="sec-json-open-btn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[10px] font-medium text-groq-dark transition cursor-pointer shadow-2xs">
+              <i data-lucide="braces" class="w-3 h-3 text-groq-textMuted"></i>
+              <span>Raw JSON</span>
+            </button>
+          </div>
         </div>
 
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
@@ -2203,19 +2209,24 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </section>
         </div>
 
-        <!-- Collapsible Raw /v1/tokenize JSON Inspector -->
-        <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs overflow-hidden">
-          <button id="sec-json-toggle" type="button" class="w-full px-4 py-2.5 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between text-xs font-semibold text-groq-dark hover:bg-gray-100/70 transition cursor-pointer">
-            <span class="flex items-center gap-2">
-              <span>Raw /v1/tokenize Response</span>
-              <span class="text-[10px] font-mono font-normal text-groq-textMuted">Verify entitiesDetected, categoriesApplied &amp; session metadata</span>
-            </span>
-            <i id="sec-json-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-groq-textMuted -rotate-90 transition-transform duration-150"></i>
-          </button>
-          <div id="sec-json-body" class="hidden p-3.5">
-            <pre id="sec-json-pre" class="m-0 min-h-[100px] max-h-[260px] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
+        <!-- Raw /v1/tokenize JSON Modal -->
+        <div id="sec-json-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sec-json-modal-title">
+          <div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <h3 id="sec-json-modal-title" class="text-xs font-bold text-groq-dark">Raw /v1/tokenize Response</h3>
+                <p class="text-[10px] font-mono text-groq-textMuted truncate">Verify entitiesDetected, categoriesApplied &amp; session metadata</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="sec-json-copy-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-[11px] font-medium text-groq-dark transition cursor-pointer">Copy JSON</button>
+                <button id="sec-json-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>
+              </div>
+            </div>
+            <div class="p-4">
+              <pre id="sec-json-pre" class="m-0 min-h-[160px] max-h-[60vh] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
+            </div>
           </div>
-        </section>
+        </div>
       </section>
     </div>
 
@@ -9924,9 +9935,10 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const mEntitiesPill = document.getElementById("sec-m-entities-pill");
       const mLatency = document.getElementById("sec-m-latency");
       const mMode = document.getElementById("sec-m-mode");
-      const jsonToggle = document.getElementById("sec-json-toggle");
-      const jsonChevron = document.getElementById("sec-json-chevron");
-      const jsonBody = document.getElementById("sec-json-body");
+      const jsonModal = document.getElementById("sec-json-modal");
+      const jsonOpenBtn = document.getElementById("sec-json-open-btn");
+      const jsonCloseBtn = document.getElementById("sec-json-close-btn");
+      const jsonCopyBtn = document.getElementById("sec-json-copy-btn");
       const jsonPre = document.getElementById("sec-json-pre");
       const packDropdown = document.getElementById("sec-pack-dropdown");
       const packDropdownBtn = document.getElementById("sec-pack-dropdown-btn");
@@ -10163,10 +10175,32 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           }
         });
       }
-      if (jsonToggle && jsonBody) {
-        jsonToggle.addEventListener("click", () => {
-          const hidden = jsonBody.classList.toggle("hidden");
-          if (jsonChevron) jsonChevron.classList.toggle("-rotate-90", hidden);
+      if (jsonOpenBtn && jsonModal) {
+        jsonOpenBtn.addEventListener("click", () => {
+          jsonModal.classList.remove("hidden");
+        });
+      }
+      if (jsonCloseBtn && jsonModal) {
+        jsonCloseBtn.addEventListener("click", () => {
+          jsonModal.classList.add("hidden");
+        });
+      }
+      if (jsonModal) {
+        jsonModal.addEventListener("click", (e) => {
+          if (e.target === jsonModal) jsonModal.classList.add("hidden");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !jsonModal.classList.contains("hidden")) {
+            jsonModal.classList.add("hidden");
+          }
+        });
+      }
+      if (jsonCopyBtn && jsonPre) {
+        jsonCopyBtn.addEventListener("click", async () => {
+          if (!navigator.clipboard) return;
+          await navigator.clipboard.writeText(jsonPre.textContent || "{}");
+          jsonCopyBtn.textContent = "Copied!";
+          setTimeout(() => { jsonCopyBtn.textContent = "Copy JSON"; }, 1200);
         });
       }
 
