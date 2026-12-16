@@ -2129,8 +2129,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
         </div>
 
-        <!-- 2-Column Redaction Check + Detected Terms -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- 2-Card + Center Privacy Flowchart Pipeline -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(260px,320px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
             <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
@@ -2152,29 +2152,48 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </section>
 
-          <!-- 2. Detected & Secured Terms -->
-          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
-                <span class="truncate">Detected &amp; Secured Terms</span>
+          <!-- Center Flowchart: Security & Privacy Transformation Flow -->
+          <div class="flex flex-col justify-center px-0 lg:px-2 py-2 lg:py-0 min-h-[180px]">
+            <!-- Top Flow Connector Header -->
+            <div class="flex items-center justify-center gap-0 mb-2">
+              <div class="hidden lg:flex items-center flex-1">
+                <div class="h-px flex-1 bg-slate-300"></div>
+                <svg class="w-3.5 h-3.5 text-slate-400 -ml-1 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
               </div>
-              <span id="sec-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fff5f3] border border-[#f0523d]/30 text-[10px] font-mono font-semibold text-groq-dark shrink-0 shadow-2xs">
+                <svg class="w-3 h-3 text-[#f0523d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Edge Privacy Shield</span>
+                <span id="sec-link-count" class="px-1.5 py-0.2 rounded-full bg-white border border-[#f0523d]/25 text-[#f0523d] text-[9px]">0</span>
+              </div>
+              <div class="hidden lg:flex items-center flex-1">
+                <div class="h-px flex-1 bg-slate-300"></div>
+                <svg class="w-3.5 h-3.5 text-slate-400 -ml-1 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
             </div>
-            <div class="p-3.5 flex-1 flex flex-col min-h-0">
-              <div id="sec-token-link-chain" class="flex-1 min-h-[255px] max-h-[320px] overflow-y-auto divide-y divide-gray-100 bg-[#f8fafc] border border-slate-200 rounded-xl touch-scroll">
-                <div class="text-[11px] text-groq-textSubtle font-mono p-3">
-                  Run a scan to inspect every detected term and its assigned privacy token...
+
+            <!-- Vertical Spine + Transformation Nodes -->
+            <div class="relative flex-1 flex flex-col justify-center">
+              <div class="w-px h-3 bg-slate-300 mx-auto"></div>
+              <div id="sec-token-link-chain" class="max-h-[260px] overflow-y-auto space-y-2 px-1 py-1 touch-scroll">
+                <div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">
+                  Run scan to trace<br/>Raw Term → Masked Token
                 </div>
               </div>
+              <div class="w-px h-3 bg-slate-300 mx-auto"></div>
+              <div class="text-center">
+                <span class="inline-flex items-center gap-1 text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Zero Raw PII Leaves
+                </span>
+              </div>
             </div>
-          </section>
+          </div>
 
-          <!-- 3. Secured Output (Zero Raw PII) -->
+          <!-- 2. Secured Output (Zero Raw PII) -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
             <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
-                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
                 <span class="truncate">Secured Output (Zero Raw PII)</span>
               </div>
               <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
@@ -9969,24 +9988,26 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (!chainEl) return;
         const entries = Object.entries(tokenMap || {});
         if (linkCountEl) {
-          linkCountEl.textContent = entries.length + (entries.length === 1 ? " Link" : " Links");
+          linkCountEl.textContent = String(entries.length);
         }
         if (entries.length === 0) {
-          chainEl.innerHTML = '<div class="text-[11px] text-groq-textSubtle font-mono p-3">No masked entities in current prompt.</div>';
+          chainEl.innerHTML = '<div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">No sensitive entities detected.</div>';
           return;
         }
         chainEl.innerHTML = entries.map(([token, original]) => {
           const cleanTok = String(token).replace(/^<|>$/g, "");
           const origStr = String(original);
           return (
-            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group grid grid-cols-[112px_auto_1fr_auto] items-center gap-2 px-3 py-2 text-xs font-mono cursor-pointer transition-colors">' +
-              '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/75 text-slate-800 font-semibold text-[11px] truncate">' +
-                '<svg class="w-2.5 h-2.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+            '<div data-spg-token="' + escapeHtml(cleanTok) + '" class="spg-token-node group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-groq-grayBg border border-slate-200 text-[11px] font-mono cursor-pointer transition-colors">' +
+              '<span class="text-groq-dark truncate max-w-[105px]" title="' + escapeHtml(origStr) + '">' + escapeHtml(origStr) + '</span>' +
+              '<span class="flex items-center gap-0.5 text-slate-400 shrink-0" aria-hidden="true">' +
+                '<span class="w-2 h-px bg-slate-300"></span>' +
+                '<svg class="w-2.5 h-2.5 text-[#f0523d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+                '<span class="text-[10px]">→</span>' +
+              '</span>' +
+              '<span class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-[4px] bg-slate-200/80 text-slate-800 font-semibold text-[11px] truncate max-w-[115px]">' +
                 '<span class="truncate">' + escapeHtml(token) + '</span>' +
               '</span>' +
-              '<span class="text-slate-400 text-[11px] select-none" aria-hidden="true">→</span>' +
-              '<span class="text-groq-dark truncate min-w-0" title="' + escapeHtml(origStr) + '">' + escapeHtml(origStr) + '</span>' +
-              '<button type="button" data-spg-copy="' + escapeHtml(origStr) + '" class="spg-copy-term-btn opacity-0 group-hover:opacity-100 text-[10px] font-sans font-medium text-groq-textMuted hover:text-groq-dark px-1.5 py-0.5 rounded bg-white border border-groq-grayBorder transition cursor-pointer shrink-0">Copy</button>' +
             '</div>'
           );
         }).join("");
