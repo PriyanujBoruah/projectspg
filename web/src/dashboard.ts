@@ -2152,25 +2152,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </section>
 
-          <!-- 2. Secured Output (Zero Raw PII) -->
+          <!-- 2. Detected & Secured Terms -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
             <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
-                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
-                <span class="truncate">Secured Output (Zero Raw PII)</span>
-              </div>
-              <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col min-h-0">
-              <div id="sec-sanitized-output" class="flex-1 min-h-[255px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Click "Scan &amp; Secure" to verify which entities are detected and masked...</div>
-            </div>
-          </section>
-
-          <!-- 3. Detected & Secured Terms -->
-          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
                 <span class="truncate">Detected &amp; Secured Terms</span>
               </div>
               <span id="sec-link-count" class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-groq-grayBg text-groq-textMuted border border-groq-grayBorder shrink-0">0 Links</span>
@@ -2181,6 +2167,20 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   Run a scan to inspect every detected term and its assigned privacy token...
                 </div>
               </div>
+            </div>
+          </section>
+
+          <!-- 3. Secured Output (Zero Raw PII) -->
+          <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
+            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
+                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">3</span>
+                <span class="truncate">Secured Output (Zero Raw PII)</span>
+              </div>
+              <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col min-h-0">
+              <div id="sec-sanitized-output" class="flex-1 min-h-[255px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Click "Scan &amp; Secure" to verify which entities are detected and masked...</div>
             </div>
           </section>
         </div>
