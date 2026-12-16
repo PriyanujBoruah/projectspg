@@ -2067,6 +2067,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <button type="button" class="sec-seg-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
             </div>
           </div>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-1.5 shrink-0" title="Switch between single prompt testing and 10k bulk testing">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Test:</span>
+            <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
+              <button type="button" class="sec-view-btn active px-2 py-0.5 text-[11px] rounded-md transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-sec-view="single">Single</button>
+              <button type="button" class="sec-view-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-sec-view="bulk">Bulk (10k)</button>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -2079,6 +2087,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
       <!-- Full-Width Security Testing Workspace -->
       <section class="flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
+        <div id="sec-single-workspace" class="space-y-4">
         <!-- Preset + Copy Strip -->
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-2 shrink-0">
@@ -2225,6 +2234,117 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <div class="p-4">
               <pre id="sec-json-pre" class="m-0 min-h-[160px] max-h-[60vh] overflow-auto bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark whitespace-pre-wrap break-words">{}</pre>
             </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Bulk Testing Workspace (Auto-Detect: Multi-line Text / CSV / JSON, up to 10,000 items) -->
+        <div id="sec-bulk-workspace" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Detected Format:</span>
+              <span id="sec-bulk-format-badge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Empty</span>
+              <span id="sec-bulk-count-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-dark">0 / 10,000 items</span>
+              <div id="sec-bulk-field-wrap" class="hidden items-center gap-1.5">
+                <label for="sec-bulk-field-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Field:</label>
+                <select id="sec-bulk-field-select" class="bg-white border border-groq-grayBorder rounded-lg px-2 py-1 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">
+                  <option value="__all__">All Fields</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="sec-bulk-file" type="file" accept=".txt,.csv,.json,.jsonl,.log" class="hidden" />
+              <button id="sec-bulk-upload-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-groq-textMuted"></i>
+                <span>Upload File</span>
+              </button>
+              <button id="sec-bulk-sample-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Load Sample</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <!-- 1. Bulk Input -->
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[380px]">
+              <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                  <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
+                  <span>Bulk Input (Text / CSV / JSON)</span>
+                </div>
+                <span class="text-[10px] font-mono text-groq-textMuted">Max 10,000 items / test</span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+                <textarea id="sec-bulk-input" class="flex-1 min-h-[245px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste multi-line text, CSV (with headers), JSON array, or JSONL — or drag &amp; drop a file here..."></textarea>
+                <div id="sec-bulk-progress-wrap" class="hidden space-y-1">
+                  <div class="flex items-center justify-between text-[11px] font-mono text-groq-textMuted">
+                    <span id="sec-bulk-progress-label">Scanning...</span>
+                    <span id="sec-bulk-progress-pct">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-groq-grayBg rounded-full overflow-hidden border border-groq-grayBorder">
+                    <div id="sec-bulk-progress-bar" class="h-full bg-[#f0523d] transition-all duration-150" style="width:0%"></div>
+                  </div>
+                </div>
+                <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
+                  <div class="flex items-center gap-2">
+                    <button id="sec-bulk-run-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60">Run Bulk Scan</button>
+                    <button id="sec-bulk-cancel-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-red-600 text-xs font-medium transition cursor-pointer">Cancel</button>
+                  </div>
+                  <button id="sec-bulk-clear-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium transition cursor-pointer">Clear</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Bulk Results & Export -->
+            <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[380px]">
+              <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
+                  <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold">2</span>
+                  <span>Bulk Scan Results</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="sec-bulk-export-csv" type="button" disabled class="px-2 py-1 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[11px] font-mono text-groq-dark disabled:opacity-40 transition cursor-pointer">Export CSV</button>
+                  <button id="sec-bulk-export-json" type="button" disabled class="px-2 py-1 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[11px] font-mono text-groq-dark disabled:opacity-40 transition cursor-pointer">Export JSON</button>
+                </div>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+                <div class="grid grid-cols-3 gap-2 text-center bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2 font-mono">
+                  <div>
+                    <div class="text-[10px] text-groq-textMuted">Scanned</div>
+                    <div id="sec-bulk-stat-items" class="text-xs font-bold text-groq-dark">0</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-groq-textMuted">Entities Masked</div>
+                    <div id="sec-bulk-stat-entities" class="text-xs font-bold text-[#f0523d]">0</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-groq-textMuted">Total Latency</div>
+                    <div id="sec-bulk-stat-latency" class="text-xs font-bold text-groq-dark">—</div>
+                  </div>
+                </div>
+                <div id="sec-bulk-entity-pills" class="flex flex-wrap gap-1.5 min-h-[20px]"></div>
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
+                    <button type="button" class="sec-bulk-filter-btn active px-2 py-0.5 rounded-md bg-white text-groq-dark font-semibold shadow-2xs cursor-pointer" data-filter="all">All</button>
+                    <button type="button" class="sec-bulk-filter-btn px-2 py-0.5 rounded-md text-groq-textMuted hover:text-groq-dark cursor-pointer" data-filter="masked">Entities Found</button>
+                    <button type="button" class="sec-bulk-filter-btn px-2 py-0.5 rounded-md text-groq-textMuted hover:text-groq-dark cursor-pointer" data-filter="clean">Clean</button>
+                  </div>
+                  <span id="sec-bulk-preview-note" class="text-[10px] font-mono text-groq-textMuted"></span>
+                </div>
+                <div class="flex-1 min-h-[175px] max-h-[260px] overflow-auto border border-slate-200 rounded-xl bg-[#f8fafc]">
+                  <table class="w-full text-left border-collapse text-[11px] font-mono">
+                    <thead class="sticky top-0 bg-white border-b border-slate-200 text-groq-textMuted">
+                      <tr>
+                        <th class="py-1.5 px-2.5 w-10">#</th>
+                        <th class="py-1.5 px-2.5">Secured Output</th>
+                        <th class="py-1.5 px-2.5 w-20 text-right">Entities</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sec-bulk-results-body" class="divide-y divide-slate-100 text-slate-800">
+                      <tr><td colspan="3" class="py-8 text-center text-groq-textSubtle">Paste or upload a dataset and click "Run Bulk Scan".</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </section>
@@ -10201,6 +10321,462 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           await navigator.clipboard.writeText(jsonPre.textContent || "{}");
           jsonCopyBtn.textContent = "Copied!";
           setTimeout(() => { jsonCopyBtn.textContent = "Copy JSON"; }, 1200);
+        });
+      }
+
+      // --- Bulk Testing (Auto-Detect Text / CSV / JSON, up to 10,000 items) ---
+      const MAX_BULK_TOTAL = 10000;
+      const BULK_CHUNK_SIZE = 250;
+      const singleWorkspace = document.getElementById("sec-single-workspace");
+      const bulkWorkspace = document.getElementById("sec-bulk-workspace");
+      const bulkInput = document.getElementById("sec-bulk-input");
+      const bulkFile = document.getElementById("sec-bulk-file");
+      const bulkUploadBtn = document.getElementById("sec-bulk-upload-btn");
+      const bulkSampleBtn = document.getElementById("sec-bulk-sample-btn");
+      const bulkFormatBadge = document.getElementById("sec-bulk-format-badge");
+      const bulkCountBadge = document.getElementById("sec-bulk-count-badge");
+      const bulkFieldWrap = document.getElementById("sec-bulk-field-wrap");
+      const bulkFieldSelect = document.getElementById("sec-bulk-field-select");
+      const bulkProgressWrap = document.getElementById("sec-bulk-progress-wrap");
+      const bulkProgressLabel = document.getElementById("sec-bulk-progress-label");
+      const bulkProgressPct = document.getElementById("sec-bulk-progress-pct");
+      const bulkProgressBar = document.getElementById("sec-bulk-progress-bar");
+      const bulkRunBtn = document.getElementById("sec-bulk-run-btn");
+      const bulkCancelBtn = document.getElementById("sec-bulk-cancel-btn");
+      const bulkClearBtn = document.getElementById("sec-bulk-clear-btn");
+      const bulkStatItems = document.getElementById("sec-bulk-stat-items");
+      const bulkStatEntities = document.getElementById("sec-bulk-stat-entities");
+      const bulkStatLatency = document.getElementById("sec-bulk-stat-latency");
+      const bulkEntityPills = document.getElementById("sec-bulk-entity-pills");
+      const bulkResultsBody = document.getElementById("sec-bulk-results-body");
+      const bulkPreviewNote = document.getElementById("sec-bulk-preview-note");
+      const bulkExportCsv = document.getElementById("sec-bulk-export-csv");
+      const bulkExportJson = document.getElementById("sec-bulk-export-json");
+
+      const bulkState = {
+        parsedItems: [],
+        results: [],
+        filter: "all",
+        abortController: null,
+        selectedField: "__all__",
+      };
+
+      document.querySelectorAll(".sec-view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-sec-view") || "single";
+          document.querySelectorAll(".sec-view-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.classList.toggle("bg-white", active);
+            b.classList.toggle("text-[#f0523d]", active);
+            b.classList.toggle("font-semibold", active);
+            b.classList.toggle("shadow-2xs", active);
+            b.classList.toggle("text-groq-textMuted", !active);
+          });
+          if (singleWorkspace) singleWorkspace.classList.toggle("hidden", target !== "single");
+          if (bulkWorkspace) bulkWorkspace.classList.toggle("hidden", target !== "bulk");
+        });
+      });
+
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let cell = "";
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell.trim());
+            cell = "";
+          } else if (ch === "\\r" && next === "\\n") {
+            row.push(cell.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = [];
+            cell = "";
+            i++;
+          } else if (ch === "\\n" || ch === "\\r") {
+            row.push(cell.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+        if (cell !== "" || row.length > 0) {
+          row.push(cell.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+        }
+        return rows;
+      }
+
+      function autoDetectAndParseBulk(raw, fieldChoice) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return { format: "Empty", items: [], fields: [] };
+
+        // 1. JSON Array or Object
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            let arr = null;
+            let fmt = "JSON";
+            if (Array.isArray(parsed)) {
+              arr = parsed;
+              fmt = "JSON Array";
+            } else if (parsed && typeof parsed === "object") {
+              const containerKey = ["items", "data", "records", "rows", "prompts"].find((k) => Array.isArray(parsed[k]));
+              arr = containerKey ? parsed[containerKey] : [parsed];
+              fmt = "JSON Object";
+            }
+            if (arr) {
+              const fieldSet = new Set();
+              arr.slice(0, 50).forEach((el) => {
+                if (el && typeof el === "object" && !Array.isArray(el)) {
+                  Object.keys(el).forEach((k) => fieldSet.add(k));
+                }
+              });
+              const fields = Array.from(fieldSet);
+              const items = arr.map((el) => {
+                if (typeof el === "string") return el;
+                if (el && typeof el === "object") {
+                  if (fieldChoice && fieldChoice !== "__all__" && el[fieldChoice] !== undefined) {
+                    return typeof el[fieldChoice] === "string" ? el[fieldChoice] : JSON.stringify(el[fieldChoice]);
+                  }
+                  return Object.values(el).map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(" | ");
+                }
+                return String(el ?? "");
+              }).filter((s) => s.trim() !== "");
+              return { format: fmt, items, fields };
+            }
+          } catch (_e) {
+            // Fall through to JSONL check
+          }
+        }
+
+        // 2. JSONL (newline-delimited JSON objects)
+        const lines = trimmed.split(/\\r?\\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length > 0 && lines[0].startsWith("{")) {
+          try {
+            const objs = [];
+            let allJson = true;
+            for (const line of lines) {
+              if (!line.startsWith("{")) { allJson = false; break; }
+              objs.push(JSON.parse(line));
+            }
+            if (allJson && objs.length > 0) {
+              const fieldSet = new Set();
+              objs.slice(0, 50).forEach((el) => {
+                if (el && typeof el === "object") Object.keys(el).forEach((k) => fieldSet.add(k));
+              });
+              const fields = Array.from(fieldSet);
+              const items = objs.map((el) => {
+                if (fieldChoice && fieldChoice !== "__all__" && el[fieldChoice] !== undefined) {
+                  return typeof el[fieldChoice] === "string" ? el[fieldChoice] : JSON.stringify(el[fieldChoice]);
+                }
+                return Object.values(el).map((v) => (typeof v === "string" ? v : JSON.stringify(v))).join(" | ");
+              }).filter((s) => s.trim() !== "");
+              return { format: "JSONL", items, fields };
+            }
+          } catch (_e) {
+            // Fall through to CSV check
+          }
+        }
+
+        // 3. CSV (consistent comma-separated rows)
+        if (lines.length >= 2 && lines[0].includes(",") && lines[1].includes(",")) {
+          const rows = parseCsvRows(trimmed);
+          if (rows.length >= 2 && rows[0].length >= 2) {
+            const headers = rows[0];
+            const dataRows = rows.slice(1);
+            const colIdx = fieldChoice && fieldChoice !== "__all__" ? headers.indexOf(fieldChoice) : -1;
+            const items = dataRows.map((r) => (colIdx >= 0 ? (r[colIdx] || "") : r.join(" | "))).filter((s) => s.trim() !== "");
+            return { format: "CSV", items, fields: headers };
+          }
+        }
+
+        // 4. Multi-line Text fallback
+        return { format: "Multi-line Text", items: lines, fields: [] };
+      }
+
+      function refreshBulkDetection() {
+        if (!bulkInput) return;
+        const parsed = autoDetectAndParseBulk(bulkInput.value, bulkState.selectedField);
+        const rawCount = parsed.items.length;
+        const capped = rawCount > MAX_BULK_TOTAL;
+        bulkState.parsedItems = capped ? parsed.items.slice(0, MAX_BULK_TOTAL) : parsed.items;
+
+        if (bulkFormatBadge) bulkFormatBadge.textContent = parsed.format;
+        if (bulkCountBadge) {
+          bulkCountBadge.textContent = capped
+            ? MAX_BULK_TOTAL.toLocaleString() + " / " + MAX_BULK_TOTAL.toLocaleString() + " items (capped from " + rawCount.toLocaleString() + ")"
+            : rawCount.toLocaleString() + " / " + MAX_BULK_TOTAL.toLocaleString() + " items";
+          bulkCountBadge.classList.toggle("text-amber-700", capped);
+          bulkCountBadge.classList.toggle("bg-amber-50", capped);
+          bulkCountBadge.classList.toggle("border-amber-200", capped);
+        }
+
+        if (bulkFieldWrap && bulkFieldSelect) {
+          if (parsed.fields.length > 0) {
+            bulkFieldWrap.classList.remove("hidden");
+            bulkFieldWrap.classList.add("flex");
+            const prev = bulkState.selectedField;
+            bulkFieldSelect.innerHTML = '<option value="__all__">All Fields</option>' +
+              parsed.fields.map((f) => '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>').join("");
+            if (prev === "__all__" || parsed.fields.includes(prev)) {
+              bulkFieldSelect.value = prev;
+            } else {
+              bulkState.selectedField = "__all__";
+              bulkFieldSelect.value = "__all__";
+            }
+          } else {
+            bulkFieldWrap.classList.add("hidden");
+            bulkFieldWrap.classList.remove("flex");
+            bulkState.selectedField = "__all__";
+          }
+        }
+      }
+
+      function renderBulkResultsTable() {
+        if (!bulkResultsBody) return;
+        const filtered = bulkState.results.filter((r) => {
+          if (bulkState.filter === "masked") return r.entitiesCount > 0;
+          if (bulkState.filter === "clean") return r.entitiesCount === 0;
+          return true;
+        });
+        if (filtered.length === 0) {
+          bulkResultsBody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-groq-textSubtle">No matching rows.</td></tr>';
+          if (bulkPreviewNote) bulkPreviewNote.textContent = "";
+          return;
+        }
+        const PREVIEW_CAP = 250;
+        const slice = filtered.slice(0, PREVIEW_CAP);
+        if (bulkPreviewNote) {
+          bulkPreviewNote.textContent = filtered.length > PREVIEW_CAP
+            ? "Showing first " + PREVIEW_CAP + " of " + filtered.length.toLocaleString() + " rows (export for full set)"
+            : filtered.length.toLocaleString() + " rows";
+        }
+        bulkResultsBody.innerHTML = slice.map((r) => {
+          const badgeCls = r.entitiesCount > 0
+            ? "bg-[#fff5f3] text-[#f0523d] border-[#f0523d]/30"
+            : "bg-emerald-50 text-emerald-700 border-emerald-200";
+          return (
+            '<tr class="hover:bg-white transition-colors">' +
+              '<td class="py-1.5 px-2.5 text-groq-textMuted align-top">' + (r.index + 1) + '</td>' +
+              '<td class="py-1.5 px-2.5 text-slate-800 break-words [overflow-wrap:anywhere] align-top">' + escapeHtml(r.sanitizedText) + '</td>' +
+              '<td class="py-1.5 px-2.5 text-right align-top"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + badgeCls + '">' + r.entitiesCount + '</span></td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
+      async function runBulkScan() {
+        refreshBulkDetection();
+        const items = bulkState.parsedItems;
+        if (!items.length || !bulkRunBtn) return;
+
+        bulkState.results = [];
+        const entityTotals = {};
+        let totalEntities = 0;
+        const startTs = performance.now();
+        const controller = new AbortController();
+        bulkState.abortController = controller;
+
+        bulkRunBtn.disabled = true;
+        if (bulkCancelBtn) bulkCancelBtn.classList.remove("hidden");
+        if (bulkProgressWrap) bulkProgressWrap.classList.remove("hidden");
+        if (bulkExportCsv) bulkExportCsv.disabled = true;
+        if (bulkExportJson) bulkExportJson.disabled = true;
+        if (bulkEntityPills) bulkEntityPills.innerHTML = "";
+        if (bulkResultsBody) bulkResultsBody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-groq-textSubtle">Scanning dataset...</td></tr>';
+
+        const categories = Array.from(secState.selectedPacks);
+        const customKeywords = customKw && customKw.value.trim()
+          ? customKw.value.split(",").map((s) => s.trim()).filter(Boolean)
+          : [];
+
+        try {
+          for (let offset = 0; offset < items.length; offset += BULK_CHUNK_SIZE) {
+            if (controller.signal.aborted) break;
+            const chunk = items.slice(offset, offset + BULK_CHUNK_SIZE);
+            const res = await fetch("/v1/tokenize/batch", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                items: chunk,
+                mode: secState.maskingMode,
+                categories,
+                customKeywords,
+                stateless: true,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data?.error?.message || ("HTTP " + res.status));
+            }
+            (data.results || []).forEach((row) => {
+              bulkState.results.push({
+                index: offset + row.index,
+                originalText: chunk[row.index],
+                sanitizedText: row.sanitizedText,
+                entitiesCount: row.entitiesCount,
+                tokenMap: row.tokenMap || {},
+              });
+            });
+            totalEntities += data.totalEntitiesDetected || 0;
+            Object.entries(data.entityTypeCounts || {}).forEach(([k, v]) => {
+              entityTotals[k] = (entityTotals[k] || 0) + Number(v);
+            });
+
+            const doneCount = Math.min(offset + chunk.length, items.length);
+            const pct = Math.round((doneCount / items.length) * 100);
+            if (bulkProgressLabel) bulkProgressLabel.textContent = "Processed " + doneCount.toLocaleString() + " / " + items.length.toLocaleString() + " items";
+            if (bulkProgressPct) bulkProgressPct.textContent = pct + "%";
+            if (bulkProgressBar) bulkProgressBar.style.width = pct + "%";
+            if (bulkStatItems) bulkStatItems.textContent = doneCount.toLocaleString();
+            if (bulkStatEntities) bulkStatEntities.textContent = totalEntities.toLocaleString();
+            if (bulkStatLatency) bulkStatLatency.textContent = Math.round(performance.now() - startTs) + " ms";
+          }
+
+          if (bulkEntityPills) {
+            const topTypes = Object.entries(entityTotals).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            bulkEntityPills.innerHTML = topTypes.map(([k, v]) =>
+              '<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700">' + escapeHtml(k) + ': <strong>' + v + '</strong></span>'
+            ).join("");
+          }
+          renderBulkResultsTable();
+          if (bulkExportCsv) bulkExportCsv.disabled = bulkState.results.length === 0;
+          if (bulkExportJson) bulkExportJson.disabled = bulkState.results.length === 0;
+        } catch (err) {
+          if (err && err.name !== "AbortError" && bulkResultsBody) {
+            bulkResultsBody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-red-600">' + escapeHtml(err.message || String(err)) + '</td></tr>';
+          }
+        } finally {
+          bulkRunBtn.disabled = false;
+          if (bulkCancelBtn) bulkCancelBtn.classList.add("hidden");
+          bulkState.abortController = null;
+        }
+      }
+
+      if (bulkInput) {
+        bulkInput.addEventListener("input", refreshBulkDetection);
+        bulkInput.addEventListener("dragover", (e) => { e.preventDefault(); });
+        bulkInput.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!file) return;
+          file.text().then((txt) => {
+            bulkInput.value = txt;
+            refreshBulkDetection();
+          });
+        });
+      }
+      if (bulkFieldSelect) {
+        bulkFieldSelect.addEventListener("change", () => {
+          bulkState.selectedField = bulkFieldSelect.value || "__all__";
+          refreshBulkDetection();
+        });
+      }
+      if (bulkUploadBtn && bulkFile) {
+        bulkUploadBtn.addEventListener("click", () => bulkFile.click());
+        bulkFile.addEventListener("change", () => {
+          const file = bulkFile.files && bulkFile.files[0];
+          if (!file || !bulkInput) return;
+          file.text().then((txt) => {
+            bulkInput.value = txt;
+            refreshBulkDetection();
+          });
+        });
+      }
+      if (bulkSampleBtn && bulkInput) {
+        bulkSampleBtn.addEventListener("click", () => {
+          bulkInput.value = [
+            "id,prompt",
+            '1,"Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789."',
+            '2,"Patient Sarah Jenkins, DOB 1988-09-14, MRN-449102, +1 415-555-2671."',
+            '3,"Please review quarterly roadmap with no sensitive data."',
+            '4,"Charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding."',
+            '5,"Singapore NRIC S9012345A registered at marina.bay@corp.sg."'
+          ].join("\\n");
+          bulkState.selectedField = "prompt";
+          refreshBulkDetection();
+        });
+      }
+      if (bulkRunBtn) bulkRunBtn.addEventListener("click", runBulkScan);
+      if (bulkCancelBtn) {
+        bulkCancelBtn.addEventListener("click", () => {
+          if (bulkState.abortController) bulkState.abortController.abort();
+        });
+      }
+      if (bulkClearBtn) {
+        bulkClearBtn.addEventListener("click", () => {
+          if (bulkInput) bulkInput.value = "";
+          bulkState.results = [];
+          bulkState.selectedField = "__all__";
+          refreshBulkDetection();
+          if (bulkStatItems) bulkStatItems.textContent = "0";
+          if (bulkStatEntities) bulkStatEntities.textContent = "0";
+          if (bulkStatLatency) bulkStatLatency.textContent = "—";
+          if (bulkEntityPills) bulkEntityPills.innerHTML = "";
+          if (bulkProgressWrap) bulkProgressWrap.classList.add("hidden");
+          if (bulkExportCsv) bulkExportCsv.disabled = true;
+          if (bulkExportJson) bulkExportJson.disabled = true;
+          if (bulkResultsBody) bulkResultsBody.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-groq-textSubtle">Paste or upload a dataset and click "Run Bulk Scan".</td></tr>';
+        });
+      }
+      document.querySelectorAll(".sec-bulk-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bulkState.filter = btn.getAttribute("data-filter") || "all";
+          document.querySelectorAll(".sec-bulk-filter-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.classList.toggle("bg-white", active);
+            b.classList.toggle("text-groq-dark", active);
+            b.classList.toggle("font-semibold", active);
+            b.classList.toggle("shadow-2xs", active);
+            b.classList.toggle("text-groq-textMuted", !active);
+          });
+          renderBulkResultsTable();
+        });
+      });
+      function downloadBulkFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+      if (bulkExportCsv) {
+        bulkExportCsv.addEventListener("click", () => {
+          if (!bulkState.results.length) return;
+          const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+          const lines = ["index,entitiesCount,sanitizedText,tokens"];
+          bulkState.results.forEach((r) => {
+            lines.push([r.index + 1, r.entitiesCount, esc(r.sanitizedText), esc(Object.keys(r.tokenMap).join(";"))].join(","));
+          });
+          downloadBulkFile(lines.join("\\n"), "projectspg-bulk-scan.csv", "text/csv;charset=utf-8");
+        });
+      }
+      if (bulkExportJson) {
+        bulkExportJson.addEventListener("click", () => {
+          if (!bulkState.results.length) return;
+          downloadBulkFile(JSON.stringify(bulkState.results, null, 2), "projectspg-bulk-scan.json", "application/json");
         });
       }
 

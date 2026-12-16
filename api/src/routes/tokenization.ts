@@ -21,6 +21,7 @@ export interface Env {
 }
 
 const MAX_PAYLOAD_BYTES = 1_048_576; // 1 MB payload limit safeguard for Edge isolates
+const MAX_BATCH_ITEMS = 250; // Max items per batch chunk (UI chunks up to 10,000 total)
 
 /**
  * Data De-identification & Reversible Tokenization Engine Router
@@ -270,6 +271,151 @@ tokenizationApp.post("/detokenize", async (c) => {
     return c.json(
       { error: { type: "detokenize_error", message: err?.message || "Failed to process detokenization request." } },
       500
+    );
+  }
+});
+
+// =========================================================================
+// 1b. Bulk Security Scan API: POST /tokenize/batch (Chunked Batch Scan)
+// =========================================================================
+tokenizationApp.post("/tokenize/batch", async (c) => {
+  const startTime = performance.now();
+  try {
+    const body = await c.req.json<{
+      items: string[];
+      mode?: "structural" | "fpe";
+      categories?: string[];
+      customKeywords?: string[];
+      stateless?: boolean;
+    }>();
+
+    if (!Array.isArray(body.items) || body.items.length === 0) {
+      return c.json(
+        { error: { type: "invalid_request_error", message: "Field 'items' must be a non-empty array of strings." } },
+        400
+      );
+    }
+
+    if (body.items.length > MAX_BATCH_ITEMS) {
+      return c.json(
+        { error: { type: "batch_limit_exceeded", message: `Batch chunk exceeds maximum of ${MAX_BATCH_ITEMS} items per request.` } },
+        400
+      );
+    }
+
+    let totalChars = 0;
+    for (let i = 0; i < body.items.length; i++) {
+      if (typeof body.items[i] !== "string") {
+        return c.json(
+          { error: { type: "invalid_request_error", message: `Item at index ${i} must be a string.` } },
+          400
+        );
+      }
+      totalChars += body.items[i].length;
+    }
+
+    if (totalChars > MAX_PAYLOAD_BYTES) {
+      return c.json(
+        { error: { type: "payload_too_large", message: "Combined batch payload exceeds maximum size limit of 1MB." } },
+        413
+      );
+    }
+
+    const categories = resolveCategories(c, body.categories);
+    const headerKeywords = resolveCustomKeywords(c);
+    const combinedKeywords = Array.from(
+      new Set([
+        ...(body.customKeywords || []),
+        ...headerKeywords,
+      ])
+    );
+    const mode = body.mode || "structural";
+    const stateless = body.stateless !== false;
+
+    const entityTypeCounts: Record<string, number> = {};
+    let totalEntitiesDetected = 0;
+    let appliedCategories: string[] = ["global"];
+
+    const results = body.items.map((item, index) => {
+      if (!item) {
+        return {
+          index,
+          sanitizedText: "",
+          entitiesCount: 0,
+          tokenMap: {} as Record<string, string>,
+        };
+      }
+      const tokenResult = tokenize(item, {
+        customKeywords: combinedKeywords,
+        mode,
+        categories,
+      });
+      if (index === 0 && tokenResult.categoriesApplied?.length) {
+        appliedCategories = tokenResult.categoriesApplied;
+      }
+      totalEntitiesDetected += tokenResult.count;
+      for (const tok of Object.keys(tokenResult.tokenMap || {})) {
+        const typeKey = tok.replace(/^<|>$/g, "").replace(/_\d+$/, "");
+        entityTypeCounts[typeKey] = (entityTypeCounts[typeKey] || 0) + 1;
+      }
+      return {
+        index,
+        sanitizedText: tokenResult.sanitizedText,
+        entitiesCount: tokenResult.count,
+        tokenMap: tokenResult.tokenMap,
+      };
+    });
+
+    const processingTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
+    const executionCtx = getExecutionCtx(c);
+    const sessionId = `sess_batch_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
+
+    recordAuditEvent(
+      {
+        eventType: "PROMPT_INTERCEPTED",
+        sessionId,
+        categoriesApplied: appliedCategories,
+        entitiesCount: totalEntitiesDetected,
+        entities: [],
+        engineLatencyUs: Math.round(processingTimeMs * 1000),
+        kmsEncrypted: false,
+      },
+      executionCtx
+    );
+
+    const apiKeyRecord = (c as any).get("apiKeyRecord");
+    recordApiCallLog(
+      {
+        userId: apiKeyRecord?.user_id || undefined,
+        apiKeyId: apiKeyRecord?.id || "anonymous",
+        apiKeyPrefix: apiKeyRecord?.key_prefix || "none",
+        model: mode === "fpe" ? "tokenizer-fpe-batch" : "tokenizer-structural-batch",
+        promptTokens: Math.max(1, Math.ceil(totalChars / 4)),
+        completionTokens: 0,
+        totalTokens: Math.max(1, Math.ceil(totalChars / 4)),
+        protectedEntityCount: totalEntitiesDetected,
+        statusCode: 200,
+        latencyMs: Math.round(processingTimeMs),
+      },
+      c.env,
+      executionCtx
+    );
+
+    return c.json({
+      object: "tokenization_batch",
+      totalItems: body.items.length,
+      totalEntitiesDetected,
+      entityTypeCounts,
+      categoriesApplied: appliedCategories,
+      mode,
+      stateless,
+      processingTimeMs,
+      results,
+    });
+  } catch (err: any) {
+    return c.json(
+      { error: { type: "invalid_request_error", message: err?.message || "Failed to process batch tokenization request." } },
+      400
     );
   }
 });

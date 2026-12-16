@@ -373,4 +373,43 @@ describe("Data De-identification & Reversible Tokenization Engine Routes", () =>
     expect(tokData.sanitizedText).not.toContain("Johnathan Doe");
     expect(tokData.sanitizedText).toContain("PHONE_1");
   });
+
+  it("should process POST /v1/tokenize/batch and aggregate entity counts across items", async () => {
+    const batchRes = await app.request("/v1/tokenize/batch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [
+          "Contact John Carter at john.carter@acme.io",
+          "No sensitive data here",
+          "SSN 123-45-6789",
+        ],
+        mode: "structural",
+        categories: ["all"],
+      }),
+    });
+
+    expect(batchRes.status).toBe(200);
+    const data: any = await batchRes.json();
+    expect(data.object).toBe("tokenization_batch");
+    expect(data.totalItems).toBe(3);
+    expect(data.totalEntitiesDetected).toBeGreaterThanOrEqual(3);
+    expect(data.results).toHaveLength(3);
+    expect(data.results[0].sanitizedText).not.toContain("john.carter@acme.io");
+    expect(data.results[1].entitiesCount).toBe(0);
+    expect(data.results[2].sanitizedText).not.toContain("123-45-6789");
+  });
+
+  it("should reject POST /v1/tokenize/batch when chunk exceeds 250 items", async () => {
+    const oversizedItems = Array.from({ length: 251 }, (_, i) => `Row ${i}`);
+    const batchRes = await app.request("/v1/tokenize/batch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: oversizedItems }),
+    });
+
+    expect(batchRes.status).toBe(400);
+    const data: any = await batchRes.json();
+    expect(data.error.type).toBe("batch_limit_exceeded");
+  });
 });
