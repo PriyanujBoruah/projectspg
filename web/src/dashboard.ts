@@ -2130,7 +2130,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(260px,320px)_1fr] items-stretch gap-3 lg:gap-0">
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(280px,340px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
             <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
@@ -2153,35 +2153,37 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </section>
 
           <!-- Center Flowchart: Security & Privacy Transformation Flow -->
-          <div class="flex flex-col justify-center px-0 lg:px-2 py-2 lg:py-0 min-h-[180px]">
-            <!-- Top Flow Connector Header -->
-            <div class="flex items-center justify-center gap-0 mb-2">
-              <div class="hidden lg:flex items-center flex-1">
-                <div class="h-px flex-1 bg-slate-300"></div>
-                <svg class="w-3.5 h-3.5 text-slate-400 -ml-1 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
+          <div class="flex flex-col justify-center px-0 py-2 lg:py-0 min-h-[180px]">
+            <!-- Top Shield Label -->
+            <div class="flex items-center justify-center">
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fff5f3] border border-[#f0523d]/30 text-[10px] font-mono font-semibold text-groq-dark shrink-0 shadow-2xs">
                 <svg class="w-3 h-3 text-[#f0523d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 <span>Edge Privacy Shield</span>
                 <span id="sec-link-count" class="px-1.5 py-0.2 rounded-full bg-white border border-[#f0523d]/25 text-[#f0523d] text-[9px]">0</span>
               </div>
-              <div class="hidden lg:flex items-center flex-1">
-                <div class="h-px flex-1 bg-slate-300"></div>
-                <svg class="w-3.5 h-3.5 text-slate-400 -ml-1 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
             </div>
 
-            <!-- Vertical Spine + Transformation Nodes -->
-            <div class="relative flex-1 flex flex-col justify-center">
+            <!-- Vertical Spine + Bracketed Transformation Nodes with Flow Arrows -->
+            <div class="relative flex flex-col justify-center">
               <div class="w-px h-3 bg-slate-300 mx-auto"></div>
-              <div class="relative flex items-stretch gap-1.5 px-1">
-                <div class="w-2.5 border-l-2 border-t-2 border-b-2 border-slate-300 rounded-l-xl shrink-0" aria-hidden="true"></div>
-                <div id="sec-token-link-chain" class="flex-1 max-h-[260px] overflow-y-auto space-y-2 py-1.5 touch-scroll">
-                  <div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">
-                    Run scan to trace<br/>Raw Term → Masked Token
-                  </div>
+              <div class="flex items-center gap-0">
+                <div class="hidden lg:flex items-center w-5 shrink-0" aria-hidden="true">
+                  <div class="h-px flex-1 bg-slate-300"></div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 -ml-1.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
-                <div class="w-2.5 border-r-2 border-t-2 border-b-2 border-slate-300 rounded-r-xl shrink-0" aria-hidden="true"></div>
+                <div class="flex-1 flex items-stretch gap-1.5 min-w-0">
+                  <div class="w-2.5 border-l-2 border-t-2 border-b-2 border-slate-300 rounded-l-xl shrink-0" aria-hidden="true"></div>
+                  <div id="sec-token-link-chain" class="flex-1 max-h-[260px] overflow-y-auto space-y-2 py-1.5 touch-scroll min-w-0">
+                    <div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">
+                      Run scan to trace<br/>Raw Term → Masked Token
+                    </div>
+                  </div>
+                  <div class="w-2.5 border-r-2 border-t-2 border-b-2 border-slate-300 rounded-r-xl shrink-0" aria-hidden="true"></div>
+                </div>
+                <div class="hidden lg:flex items-center w-5 shrink-0" aria-hidden="true">
+                  <div class="h-px flex-1 bg-slate-300"></div>
+                  <svg class="w-3.5 h-3.5 text-slate-400 -ml-1.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
               </div>
               <div class="w-px h-3 bg-slate-300 mx-auto"></div>
               <div class="text-center">
