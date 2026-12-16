@@ -2174,10 +2174,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <!-- Vertical Spine + Transformation Nodes -->
             <div class="relative flex-1 flex flex-col justify-center">
               <div class="w-px h-3 bg-slate-300 mx-auto"></div>
-              <div id="sec-token-link-chain" class="max-h-[260px] overflow-y-auto space-y-2 px-1 py-1 touch-scroll">
-                <div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">
-                  Run scan to trace<br/>Raw Term → Masked Token
+              <div class="relative flex items-stretch gap-1.5 px-1">
+                <div class="w-2.5 border-l-2 border-t-2 border-b-2 border-slate-300 rounded-l-xl shrink-0" aria-hidden="true"></div>
+                <div id="sec-token-link-chain" class="flex-1 max-h-[260px] overflow-y-auto space-y-2 py-1.5 touch-scroll">
+                  <div class="text-[11px] text-center text-groq-textSubtle font-mono py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-groq-grayBg/50">
+                    Run scan to trace<br/>Raw Term → Masked Token
+                  </div>
                 </div>
+                <div class="w-2.5 border-r-2 border-t-2 border-b-2 border-slate-300 rounded-r-xl shrink-0" aria-hidden="true"></div>
               </div>
               <div class="w-px h-3 bg-slate-300 mx-auto"></div>
               <div class="text-center">
