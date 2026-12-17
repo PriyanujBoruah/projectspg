@@ -2067,14 +2067,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <button type="button" class="sec-seg-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
             </div>
           </div>
-          <span class="hidden sm:inline text-gray-200 select-none">|</span>
-          <div class="flex items-center gap-1.5 shrink-0" title="Switch between single prompt testing and 10k bulk testing">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Test:</span>
-            <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
-              <button type="button" class="sec-view-btn active px-2 py-0.5 text-[11px] rounded-md transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-sec-view="single">Single</button>
-              <button type="button" class="sec-view-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-sec-view="bulk">Bulk (10k)</button>
-            </div>
-          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -2238,10 +2230,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
         </div>
 
-        <!-- Bulk Testing Workspace (Auto-Detect: Multi-line Text / CSV / JSON, up to 10,000 items) -->
-        <div id="sec-bulk-workspace" class="hidden space-y-4">
+        <!-- Bulk Testing Section (Auto-Detect: Multi-line Text / CSV / JSON, up to 10,000 items) -->
+        <div id="sec-bulk-workspace" class="pt-4 mt-2 border-t border-groq-grayBorder space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-groq-dark">Bulk Security Test</span>
+              <span class="text-gray-300 select-none">|</span>
               <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Detected Format:</span>
               <span id="sec-bulk-format-badge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Empty</span>
               <span id="sec-bulk-count-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-dark">0 / 10,000 items</span>
@@ -10360,23 +10354,6 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         abortController: null,
         selectedField: "__all__",
       };
-
-      document.querySelectorAll(".sec-view-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.getAttribute("data-sec-view") || "single";
-          document.querySelectorAll(".sec-view-btn").forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("active", active);
-            b.classList.toggle("bg-white", active);
-            b.classList.toggle("text-[#f0523d]", active);
-            b.classList.toggle("font-semibold", active);
-            b.classList.toggle("shadow-2xs", active);
-            b.classList.toggle("text-groq-textMuted", !active);
-          });
-          if (singleWorkspace) singleWorkspace.classList.toggle("hidden", target !== "single");
-          if (bulkWorkspace) bulkWorkspace.classList.toggle("hidden", target !== "bulk");
-        });
-      });
 
       function parseCsvRows(text) {
         const rows = [];
