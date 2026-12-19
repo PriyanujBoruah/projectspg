@@ -9423,6 +9423,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       async function runDetokenize(sessionId, tokenizedText) {
         const headers = buildCommonHeaders();
+        headers["x-spg-playground"] = "true";
         const body = {
           sessionId,
           tokenizedText,
@@ -9521,6 +9522,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         const base = getBaseUrl();
         const epMode = els.endpointMode.value;
         const headers = buildCommonHeaders();
+        headers["x-spg-playground"] = "true";
         const cats = Array.from(state.selectedPacks);
         const kw = els.customKeywords.value.split(",").map((s) => s.trim()).filter(Boolean);
         const t0 = performance.now();
@@ -10172,7 +10174,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             headers: {
               "Content-Type": "application/json",
               "x-tokenization-mode": secState.maskingMode,
-              "x-detection-categories": cats.join(",")
+              "x-detection-categories": cats.join(","),
+              "x-spg-playground": "true"
             },
             body: JSON.stringify({
               text,
@@ -10605,7 +10608,10 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             const chunk = items.slice(offset, offset + BULK_CHUNK_SIZE);
             const res = await fetch("/v1/tokenize/batch", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "x-spg-playground": "true"
+              },
               signal: controller.signal,
               body: JSON.stringify({
                 items: chunk,

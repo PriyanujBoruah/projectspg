@@ -114,6 +114,20 @@ export async function resolveClientUserId(c: Context, apiKeyRecord?: any): Promi
 }
 
 /**
+ * Returns true when a request originates from the first-party Playground / Dashboard UI.
+ * Requires both the UI header and a trusted same-origin browser Origin/Referer/Sec-Fetch-Site.
+ */
+export function isPlaygroundOriginRequest(c: Context): boolean {
+  if (c.req.header("x-spg-playground") !== "true") return false;
+  const secFetchSite = c.req.header("sec-fetch-site") || "";
+  if (secFetchSite === "same-origin") return true;
+  const origin = c.req.header("origin") || "";
+  const referer = c.req.header("referer") || "";
+  const allowed = /^(https:\/\/(www\.)?projectspg\.info|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/i;
+  return allowed.test(origin) || allowed.test(referer);
+}
+
+/**
  * Enforces per-tier burst rate limits and daily quotas, returning a 429 Response if blocked.
  */
 export async function enforceGatewayLimits(
@@ -129,8 +143,9 @@ export async function enforceGatewayLimits(
   const { apiKeyRecord, clientUserId, profile, isByok, model } = params;
   const clientId = resolveClientIdentifier(c, apiKeyRecord, clientUserId);
   const bypassTest = c.req.header("x-test-bypass-rate-limit") === "true";
+  const isPlayground = isPlaygroundOriginRequest(c);
 
-  if (!isByok) {
+  if (!isByok && !isPlayground) {
     const isPro = apiKeyRecord?.tier === "pro" || profile?.accessLevel === "Pro";
     const tier = isPro ? "pro" : "free";
     const rateLimit = await checkRateLimit(clientId, c.env, { tier, model, bypassTest });

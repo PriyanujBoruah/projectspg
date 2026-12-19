@@ -427,4 +427,27 @@ describe("Data De-identification & Reversible Tokenization Engine Routes", () =>
     expect(data.categoriesApplied).toContain("global_privacy");
     expect(data.sanitizedText).not.toContain("john.carter@acme.io");
   });
+
+  it("should bypass free-tier burst rate limit for same-origin Playground UI requests", async () => {
+    const headers = {
+      "Content-Type": "application/json",
+      "cf-connecting-ip": "198.51.100.77",
+      "x-spg-playground": "true",
+      "origin": "https://projectspg.info",
+    };
+
+    const res1 = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ text: "First playground scan" }),
+    });
+    const res2 = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ text: "Immediate second playground scan" }),
+    });
+
+    expect(res1.status).toBe(200);
+    expect(res2.status).toBe(200);
+  });
 });

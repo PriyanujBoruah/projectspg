@@ -14,6 +14,7 @@ import {
   resolveEncryptionKey,
   getExecutionCtx,
   buildAuditEntitySummaries,
+  isPlaygroundOriginRequest,
 } from "./request_helpers";
 
 export interface Env {
@@ -58,11 +59,11 @@ tokenizationApp.post("/tokenize", async (c) => {
       );
     }
 
-    // Enforce Free Tier Rate Limit: 1 protected request per 15 seconds
+    // Enforce Free Tier Rate Limit: 1 protected request per 15 seconds (exempt for first-party Playground UI)
     const apiKeyRecord = (c as any).get("apiKeyRecord");
     const isFreeTier = !apiKeyRecord || apiKeyRecord.tier === "free";
 
-    if (isFreeTier) {
+    if (isFreeTier && !isPlaygroundOriginRequest(c)) {
       const clientId = resolveClientIdentifier(c, apiKeyRecord);
       const rateLimit = await checkFreeTierRateLimit(clientId, c.env, {
         bypassTest: c.req.header("x-test-bypass-rate-limit") === "true",
