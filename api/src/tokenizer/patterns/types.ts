@@ -9,6 +9,7 @@ export type CanonicalCategory =
   | "africa"
   | "oceania"
   | "corporate"
+  | "global_privacy"
   | "gdpr"
   | "hipaa"
   | "pci_dss"
@@ -39,6 +40,7 @@ export const CANONICAL_PACK_IDS = [
   "africa",
   "oceania",
   "corporate",
+  "global_privacy",
   "gdpr",
   "hipaa",
   "pci_dss",
@@ -74,6 +76,12 @@ export const CANONICAL_PACK_ALIASES: Record<string, CanonicalCategory> = {
   africa: "africa",
   oceania: "oceania",
   corporate: "corporate",
+  global_privacy: "global_privacy",
+  "global-privacy": "global_privacy",
+  global_data_privacy: "global_privacy",
+  "global-data-privacy": "global_privacy",
+  "global data privacy": "global_privacy",
+  privacy: "global_privacy",
   gdpr: "gdpr",
   "eu-gdpr": "gdpr",
   "eu_gdpr": "gdpr",

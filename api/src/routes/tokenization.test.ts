@@ -412,4 +412,19 @@ describe("Data De-identification & Reversible Tokenization Engine Routes", () =>
     const data: any = await batchRes.json();
     expect(data.error.type).toBe("batch_limit_exceeded");
   });
+
+  it("should default to global_privacy umbrella pack when categories are omitted", async () => {
+    const res = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: "Contact John Carter at john.carter@acme.io",
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const data: any = await res.json();
+    expect(data.categoriesApplied).toContain("global_privacy");
+    expect(data.sanitizedText).not.toContain("john.carter@acme.io");
+  });
 });

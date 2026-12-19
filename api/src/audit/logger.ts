@@ -68,14 +68,23 @@ export function recordAuditEvent(
   executionCtx?: { waitUntil(p: Promise<unknown>): void }
 ): AuditEvent {
   const categories = event.categoriesApplied || ["global"];
-  const frameworks: string[] = [];
-  if (categories.includes("gdpr")) frameworks.push("EU-GDPR");
-  if (categories.includes("hipaa")) frameworks.push("US-HIPAA");
-  if (categories.includes("pci_dss")) frameworks.push("PCI-DSS");
-  if (categories.includes("soc2")) frameworks.push("SOC-2");
-  if (categories.includes("sg_pdpa")) frameworks.push("SG-PDPA-2012");
-  if (categories.includes("sg_mas")) frameworks.push("SG-MAS-TRM");
-  if (categories.includes("sg_healthcare")) frameworks.push("SG-MOH-HCSA");
+  const frameworkSet = new Set<string>();
+  if (categories.includes("global_privacy")) {
+    frameworkSet.add("EU-GDPR");
+    frameworkSet.add("UK-GDPR");
+    frameworkSet.add("SG-PDPA-2012");
+    frameworkSet.add("IN-DPDP-2023");
+    frameworkSet.add("US-CCPA-CPRA");
+    frameworkSet.add("BR-LGPD");
+  }
+  if (categories.includes("gdpr")) frameworkSet.add("EU-GDPR");
+  if (categories.includes("hipaa")) frameworkSet.add("US-HIPAA");
+  if (categories.includes("pci_dss")) frameworkSet.add("PCI-DSS");
+  if (categories.includes("soc2")) frameworkSet.add("SOC-2");
+  if (categories.includes("sg_pdpa")) frameworkSet.add("SG-PDPA-2012");
+  if (categories.includes("sg_mas")) frameworkSet.add("SG-MAS-TRM");
+  if (categories.includes("sg_healthcare")) frameworkSet.add("SG-MOH-HCSA");
+  const frameworks = Array.from(frameworkSet);
 
   const enrichedMetadata =
     frameworks.length > 0

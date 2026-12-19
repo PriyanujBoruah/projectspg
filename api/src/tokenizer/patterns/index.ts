@@ -63,6 +63,7 @@ for (const rule of ENTERPRISE_RULESET) {
 }
 
 const COMPLIANCE_PACKS = new Set<CanonicalCategory>([
+  "global_privacy",
   "gdpr",
   "hipaa",
   "pci_dss",
@@ -83,7 +84,7 @@ export function resolveActiveRules(categories?: string[]): {
   resolvedPacks: CanonicalCategory[];
   error?: string;
 } {
-  const requested = !categories || categories.length === 0 ? ["all"] : categories;
+  const requested = !categories || categories.length === 0 ? ["global_privacy"] : categories;
 
   const isAll = requested.some((r) => {
     const s = r.toLowerCase().trim();
@@ -114,7 +115,7 @@ export function resolveActiveRules(categories?: string[]): {
       return {
         rules: [],
         resolvedPacks: [],
-        error: `Invalid compliance pack ID '${raw}'. Accepted IDs: all, gdpr, hipaa, pci_dss, soc2, sg_pdpa, sg_mas, sg_healthcare, corporate, global.`,
+        error: `Invalid compliance pack ID '${raw}'. Accepted IDs: all, global_privacy, gdpr, hipaa, pci_dss, soc2, sg_pdpa, sg_mas, sg_healthcare, corporate, global.`,
       };
     }
     canonicalSet.add(canonical);

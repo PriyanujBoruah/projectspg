@@ -1682,10 +1682,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
             <div id="cc-pack-dropdown" class="relative">
               <button id="cc-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1 flex items-center gap-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                <span id="cc-pack-summary">All Frameworks</span>
+                <span id="cc-pack-summary">Global Data Privacy</span>
                 <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
               </button>
-              <div id="cc-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+              <div id="cc-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
                 <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
                   <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
                   <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
@@ -2047,10 +2047,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
             <div id="sec-pack-dropdown" class="relative">
               <button id="sec-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1 flex items-center gap-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                <span id="sec-pack-summary">All Frameworks</span>
+                <span id="sec-pack-summary">Global Data Privacy</span>
                 <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
               </button>
-              <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-56 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+              <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
                 <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
                   <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
                   <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
@@ -9084,12 +9084,11 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
     (function initCommandCenter() {
       const PACKS = [
+        { id: "global_privacy", label: "Global Data Privacy", hint: "GDPR, PDPA, DPDP, CCPA, LGPD" },
         { id: "all", label: "All Frameworks" },
-        { id: "gdpr", label: "EU GDPR" },
         { id: "hipaa", label: "US HIPAA" },
         { id: "pci_dss", label: "PCI-DSS" },
         { id: "soc2", label: "SOC 2" },
-        { id: "sg_pdpa", label: "SG PDPA" },
         { id: "sg_mas", label: "SG MAS TRM" },
         { id: "sg_healthcare", label: "SG HCSA" }
       ];
@@ -9097,7 +9096,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const PRESETS = {
         pii: {
           mode: "structural",
-          packs: ["pci_dss", "gdpr"],
+          packs: ["global_privacy", "pci_dss"],
           keywords: "ProjectApollo",
           text: "Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding."
         },
@@ -9109,7 +9108,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         },
         singapore: {
           mode: "structural",
-          packs: ["sg_pdpa", "sg_mas"],
+          packs: ["global_privacy", "sg_mas"],
           keywords: "MarinaVault",
           text: "Customer Tan Wei Ming (NRIC S8912345A, +65 9123 4567, wei.ming@dbs-demo.sg) requested a MarinaVault wealth transfer."
         },
@@ -9134,7 +9133,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       const state = {
         maskingMode: "structural",
-        selectedPacks: new Set(["all"]),
+        selectedPacks: new Set(["global_privacy"]),
         lastSessionId: "",
         lastSanitizedText: "",
         lastTokenMap: {},
@@ -9221,15 +9220,24 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             (isSelected ? "bg-[#fff5f3] text-[#f0523d] font-semibold" : "text-groq-dark hover:bg-groq-grayBg");
           btn.title = "Compliance Pack ID: " + pack;
 
+          const labelWrap = document.createElement("span");
+          labelWrap.className = "flex flex-col items-start text-left";
           const labelSpan = document.createElement("span");
           labelSpan.textContent = packObj.label;
+          labelWrap.appendChild(labelSpan);
+          if (packObj.hint) {
+            const hintSpan = document.createElement("span");
+            hintSpan.className = "text-[9px] font-normal text-groq-textMuted";
+            hintSpan.textContent = packObj.hint;
+            labelWrap.appendChild(hintSpan);
+          }
 
           const checkSpan = document.createElement("span");
-          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] " +
+          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] shrink-0 " +
             (isSelected ? "bg-[#f0523d] border-[#f0523d] text-white" : "border-gray-300 bg-white");
           checkSpan.textContent = isSelected ? "✓" : "";
 
-          btn.appendChild(labelSpan);
+          btn.appendChild(labelWrap);
           btn.appendChild(checkSpan);
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -9239,7 +9247,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               state.selectedPacks.delete("all");
               if (state.selectedPacks.has(pack)) state.selectedPacks.delete(pack);
               else state.selectedPacks.add(pack);
-              if (state.selectedPacks.size === 0) state.selectedPacks.add("all");
+              if (state.selectedPacks.size === 0) state.selectedPacks.add("global_privacy");
             }
             renderPacks();
             updateSnippets();
@@ -10008,12 +10016,11 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       if (!rawInput) return;
 
       const PACKS = window.__spgPacksList || [
+        { id: "global_privacy", label: "Global Data Privacy", hint: "GDPR, PDPA, DPDP, CCPA, LGPD" },
         { id: "all", label: "All Frameworks" },
-        { id: "gdpr", label: "EU GDPR" },
         { id: "hipaa", label: "US HIPAA" },
         { id: "pci_dss", label: "PCI-DSS" },
         { id: "soc2", label: "SOC 2" },
-        { id: "sg_pdpa", label: "SG PDPA" },
         { id: "sg_mas", label: "SG MAS TRM" },
         { id: "sg_healthcare", label: "SG HCSA" }
       ];
@@ -10029,7 +10036,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       const secState = {
         maskingMode: "structural",
-        selectedPacks: new Set(["all"]),
+        selectedPacks: new Set(["global_privacy"]),
         lastSanitized: ""
       };
 
@@ -10074,13 +10081,22 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           btn.type = "button";
           btn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer " +
             (isSelected ? "bg-[#fff5f3] text-[#f0523d] font-semibold" : "text-groq-dark hover:bg-groq-grayBg");
+          const labelWrap = document.createElement("span");
+          labelWrap.className = "flex flex-col items-start text-left";
           const labelSpan = document.createElement("span");
           labelSpan.textContent = packObj.label;
+          labelWrap.appendChild(labelSpan);
+          if (packObj.hint) {
+            const hintSpan = document.createElement("span");
+            hintSpan.className = "text-[9px] font-normal text-groq-textMuted";
+            hintSpan.textContent = packObj.hint;
+            labelWrap.appendChild(hintSpan);
+          }
           const checkSpan = document.createElement("span");
-          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] " +
+          checkSpan.className = "w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] shrink-0 " +
             (isSelected ? "bg-[#f0523d] border-[#f0523d] text-white" : "border-gray-300 bg-white");
           checkSpan.textContent = isSelected ? "✓" : "";
-          btn.appendChild(labelSpan);
+          btn.appendChild(labelWrap);
           btn.appendChild(checkSpan);
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -10090,7 +10106,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               secState.selectedPacks.delete("all");
               if (secState.selectedPacks.has(pack)) secState.selectedPacks.delete(pack);
               else secState.selectedPacks.add(pack);
-              if (secState.selectedPacks.size === 0) secState.selectedPacks.add("all");
+              if (secState.selectedPacks.size === 0) secState.selectedPacks.add("global_privacy");
             }
             renderSecPacks();
           });
