@@ -1705,6 +1705,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <div class="flex items-center gap-1 sm:gap-2 flex-wrap max-w-full min-w-0">
+          <button id="cc-org-policy-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
+            <span id="cc-org-policy-label">Policy: Enterprise Default</span>
+          </button>
           <div id="cc-advanced-dropdown" class="relative shrink-0">
             <button id="cc-advanced-dropdown-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer" title="Custom Entities, Vault KMS & Gateway Auth">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-groq-textMuted"></i>
@@ -1857,7 +1861,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
                 <span id="cc-m-entities" class="font-bold text-groq-dark">0</span>
                 <span>masked</span>
-                <span id="cc-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
+                <span id="cc-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
               </span>
               <span class="text-gray-300 select-none">|</span>
               <span class="inline-flex items-center gap-1 text-groq-textMuted" title="Gateway Latency">
@@ -2069,10 +2073,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="sec-org-policy-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
+            <span id="sec-org-policy-label">Policy: Enterprise Default</span>
+          </button>
           <div class="flex items-center gap-1.5">
             <label for="sec-custom-keywords" class="hidden md:inline text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Keywords:</label>
-            <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-44 sm:w-56 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+            <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-40 sm:w-52 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
           </div>
         </div>
       </div>
@@ -2114,7 +2122,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
               <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
               <span>masked</span>
-              <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">100% Redacted</span>
+              <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
             </span>
             <span class="text-gray-300 select-none">|</span>
             <span class="inline-flex items-center gap-1 text-groq-textMuted">
@@ -9530,7 +9538,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         try {
           if (epMode === "simulated_ai" || epMode === "tokenize_roundtrip") {
             const ttl = Math.max(10, Math.min(86400, Number(els.ttlSeconds.value) || 300));
-            const tokBody = { text, mode: state.maskingMode, categories: cats, customKeywords: kw, ttlSeconds: ttl };
+            const tokBody = { text, mode: state.maskingMode, categories: cats, customKeywords: kw, ttlSeconds: ttl, action: window.__spgActivePolicyAction || "mask" };
             if (els.vaultKey.value.trim()) tokBody.encryptionKey = els.vaultKey.value.trim();
 
             const tokRes = await fetch(base + "/v1/tokenize", {
@@ -10182,7 +10190,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               mode: secState.maskingMode,
               categories: cats,
               customKeywords: kw,
-              ttlSeconds: 60
+              ttlSeconds: Number(window.__spgActivePolicyTtl) || 60,
+              action: window.__spgActivePolicyAction || "mask"
             })
           });
           const data = await res.json();
@@ -10190,11 +10199,27 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
           if (mStatus) mStatus.textContent = String(res.status);
           if (mStatusDot) {
-            mStatusDot.className = "w-2 h-2 rounded-full shrink-0 " + (res.ok ? "bg-emerald-500" : "bg-red-500");
+            mStatusDot.className = "w-2 h-2 rounded-full shrink-0 " + (res.ok ? "bg-emerald-500" : (res.status === 403 ? "bg-amber-500" : "bg-red-500"));
           }
           if (mLatency) mLatency.textContent = ms + " ms";
           if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
           if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
+
+          if (res.status === 403 && data && data.policyAction === "block") {
+            const blockedCount = data.entitiesCount || 0;
+            const tokenMap = typeof window.__spgBuildTokenMap === "function"
+              ? window.__spgBuildTokenMap(data, text)
+              : {};
+            if (mEntities) mEntities.textContent = String(blockedCount);
+            if (mEntitiesPill) {
+              mEntitiesPill.textContent = "Blocked by Policy";
+              mEntitiesPill.classList.remove("hidden");
+            }
+            if (stage2Badge) stage2Badge.textContent = "Blocked (HTTP 403)";
+            if (outEl) outEl.textContent = (data.error && data.error.message) ? data.error.message : "Blocked by organization policy.";
+            renderSecChain(tokenMap);
+            return;
+          }
 
           if (!res.ok) {
             if (stage2Badge) stage2Badge.textContent = "Error " + res.status;
@@ -10209,8 +10234,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const entCount = data.entitiesCount !== undefined ? data.entitiesCount : Object.keys(tokenMap).length;
 
           if (mEntities) mEntities.textContent = String(entCount);
-          if (mEntitiesPill) mEntitiesPill.classList.toggle("hidden", !(Number(entCount) > 0));
-          if (stage2Badge) stage2Badge.textContent = entCount + (entCount === 1 ? " Entity Masked" : " Entities Masked");
+          if (mEntitiesPill) {
+            mEntitiesPill.textContent = data.policyAction === "audit_only" ? "Audit Only" : "Entities Protected";
+            mEntitiesPill.classList.toggle("hidden", !(Number(entCount) > 0));
+          }
+          if (stage2Badge) {
+            stage2Badge.textContent = data.policyAction === "audit_only"
+              ? entCount + " Logged (Audit Only)"
+              : entCount + (entCount === 1 ? " Entity Masked" : " Entities Masked");
+          }
 
           if (outEl) {
             outEl.innerHTML = typeof renderProtectedPrompt === "function"
@@ -10781,6 +10813,311 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       renderSecPacks();
       updateSecBytes();
+
+      window.__spgSyncSecureFromPolicy = function (pol) {
+        if (!pol) return;
+        secState.maskingMode = pol.mode === "fpe" ? "fpe" : "structural";
+        secState.selectedPacks = new Set(Array.isArray(pol.packs) && pol.packs.length ? pol.packs : ["global_privacy"]);
+        if (customKw) customKw.value = pol.keywords || "";
+        document.querySelectorAll(".sec-seg-btn").forEach((b) => {
+          const active = b.getAttribute("data-mode") === secState.maskingMode;
+          b.classList.toggle("active", active);
+          b.classList.toggle("bg-white", active);
+          b.classList.toggle("text-[#f0523d]", active);
+          b.classList.toggle("font-semibold", active);
+          b.classList.toggle("shadow-2xs", active);
+          b.classList.toggle("text-groq-textMuted", !active);
+        });
+        if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
+        renderSecPacks();
+      };
+    })();
+
+    (function initOrgPolicies() {
+      const STORAGE_KEY = "spg_org_policies_v1";
+      const ACTIVE_KEY = "spg_active_policy_id_v1";
+      const DEFAULT_POLICIES = [
+        {
+          id: "pol_default_mask",
+          name: "Enterprise Default",
+          action: "mask",
+          packs: ["global_privacy"],
+          mode: "structural",
+          keywords: "",
+          ttl: 300
+        },
+        {
+          id: "pol_strict_block",
+          name: "Zero-Leak Strict",
+          action: "block",
+          packs: ["all"],
+          mode: "structural",
+          keywords: "SECRET, INTERNAL_ONLY",
+          ttl: 60
+        },
+        {
+          id: "pol_shadow_audit",
+          name: "Shadow Audit",
+          action: "audit_only",
+          packs: ["global_privacy"],
+          mode: "structural",
+          keywords: "",
+          ttl: 300
+        }
+      ];
+
+      function loadPolicies() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (_e) {}
+        return DEFAULT_POLICIES.map((p) => Object.assign({}, p));
+      }
+
+      function savePolicies(list) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_e) {}
+      }
+
+      let policies = loadPolicies();
+      let activeId = "";
+      try { activeId = localStorage.getItem(ACTIVE_KEY) || ""; } catch (_e) {}
+      if (!policies.some((p) => p.id === activeId)) activeId = policies[0].id;
+      let editingId = activeId;
+
+      const modal = document.createElement("div");
+      modal.id = "org-policies-modal";
+      modal.className = "fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.innerHTML =
+        '<div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">' +
+          '<div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<h3 class="text-xs font-bold text-groq-dark">Saved Organization Policies</h3>' +
+              '<p class="text-[10px] font-mono text-groq-textMuted">Stored locally in browser (localStorage) — applied across Playground &amp; Secure tabs</p>' +
+            '</div>' +
+            '<button id="org-pol-close" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-[240px_1fr] flex-1 min-h-0 overflow-hidden">' +
+            '<div class="border-b md:border-b-0 md:border-r border-groq-grayBorder bg-groq-grayBg/50 p-3 flex flex-col gap-2 overflow-y-auto">' +
+              '<button id="org-pol-new" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold transition cursor-pointer">+ New Policy</button>' +
+              '<div id="org-pol-list" class="space-y-1.5"></div>' +
+            '</div>' +
+            '<div class="p-4 space-y-3 overflow-y-auto">' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div>' +
+                  '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-name">Policy Name</label>' +
+                  '<input id="pol-name" type="text" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-action">Enforcement Action</label>' +
+                  '<select id="pol-action" class="w-full bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">' +
+                    '<option value="mask">Mask (Redact &amp; Replace)</option>' +
+                    '<option value="block">Block (HTTP 403 on Detection)</option>' +
+                    '<option value="audit_only">Audit Only (Log Without Masking)</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+                '<div>' +
+                  '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-pack">Compliance Pack</label>' +
+                  '<select id="pol-pack" class="w-full bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">' +
+                    '<option value="global_privacy">Global Data Privacy</option>' +
+                    '<option value="all">All Frameworks</option>' +
+                    '<option value="hipaa">US HIPAA</option>' +
+                    '<option value="pci_dss">PCI-DSS</option>' +
+                    '<option value="soc2">SOC 2</option>' +
+                    '<option value="sg_mas">SG MAS TRM</option>' +
+                    '<option value="sg_healthcare">SG HCSA</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-mode">Masking Mode</label>' +
+                  '<select id="pol-mode" class="w-full bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">' +
+                    '<option value="structural">Structural</option>' +
+                    '<option value="fpe">FPE (Synthetic)</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-ttl">Vault TTL (sec)</label>' +
+                  '<input id="pol-ttl" type="number" min="10" max="86400" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="pol-keywords">Custom Keywords (comma-separated)</label>' +
+                '<input id="pol-keywords" type="text" placeholder="ProjectApollo, AcmeCorp, SECRET-42" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+              '</div>' +
+              '<div class="pt-2 flex items-center justify-between gap-2 border-t border-groq-grayBorder flex-wrap">' +
+                '<div class="flex items-center gap-2">' +
+                  '<button id="pol-delete" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-red-600 text-xs font-medium transition cursor-pointer">Delete</button>' +
+                  '<button id="pol-reset" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted text-xs font-medium transition cursor-pointer">Reset Defaults</button>' +
+                '</div>' +
+                '<button id="pol-save" type="button" class="px-4 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer">Save &amp; Apply Policy</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+
+      const listEl = document.getElementById("org-pol-list");
+      const nameEl = document.getElementById("pol-name");
+      const actionEl = document.getElementById("pol-action");
+      const packEl = document.getElementById("pol-pack");
+      const modeEl = document.getElementById("pol-mode");
+      const ttlEl = document.getElementById("pol-ttl");
+      const kwEl = document.getElementById("pol-keywords");
+      const deleteBtn = document.getElementById("pol-delete");
+
+      function actionBadgeLabel(act) {
+        if (act === "block") return "Block";
+        if (act === "audit_only") return "Audit";
+        return "Mask";
+      }
+
+      function applyPolicyGlobally(pol) {
+        if (!pol) return;
+        activeId = pol.id;
+        try { localStorage.setItem(ACTIVE_KEY, activeId); } catch (_e) {}
+        window.__spgActivePolicyAction = pol.action || "mask";
+        window.__spgActivePolicyTtl = pol.ttl || 300;
+        const labelTxt = "Policy: " + pol.name + " (" + actionBadgeLabel(pol.action) + ")";
+        const ccLbl = document.getElementById("cc-org-policy-label");
+        const secLbl = document.getElementById("sec-org-policy-label");
+        if (ccLbl) ccLbl.textContent = labelTxt;
+        if (secLbl) secLbl.textContent = labelTxt;
+        if (typeof window.__spgSyncSecureFromPolicy === "function") {
+          window.__spgSyncSecureFromPolicy(pol);
+        }
+        const ccKw = document.getElementById("cc-custom-keywords");
+        if (ccKw) ccKw.value = pol.keywords || "";
+        const ccTtl = document.getElementById("cc-ttl-seconds");
+        if (ccTtl) ccTtl.value = String(pol.ttl || 300);
+      }
+
+      function loadEditor(pol) {
+        if (!pol) return;
+        editingId = pol.id;
+        if (nameEl) nameEl.value = pol.name || "";
+        if (actionEl) actionEl.value = pol.action || "mask";
+        if (packEl) packEl.value = (pol.packs && pol.packs[0]) || "global_privacy";
+        if (modeEl) modeEl.value = pol.mode || "structural";
+        if (ttlEl) ttlEl.value = String(pol.ttl || 300);
+        if (kwEl) kwEl.value = pol.keywords || "";
+        if (deleteBtn) deleteBtn.disabled = policies.length <= 1;
+      }
+
+      function renderPolicyList() {
+        if (!listEl) return;
+        listEl.innerHTML = policies.map((p) => {
+          const isEditing = p.id === editingId;
+          const isActive = p.id === activeId;
+          const badgeCls = p.action === "block"
+            ? "bg-red-50 text-red-700 border-red-200"
+            : (p.action === "audit_only" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
+          return (
+            '<button type="button" data-pol-id="' + escapeHtml(p.id) + '" class="w-full text-left px-2.5 py-2 rounded-xl border text-xs transition cursor-pointer flex items-center justify-between gap-2 ' +
+              (isEditing ? "bg-white border-[#f0523d] shadow-2xs" : "bg-white/70 border-groq-grayBorder hover:bg-white") + '">' +
+              '<span class="min-w-0 flex items-center gap-1.5">' +
+                '<span class="w-2 h-2 rounded-full shrink-0 ' + (isActive ? "bg-emerald-500" : "bg-gray-300") + '"></span>' +
+                '<span class="truncate font-semibold text-groq-dark">' + escapeHtml(p.name) + '</span>' +
+              '</span>' +
+              '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0 ' + badgeCls + '">' + actionBadgeLabel(p.action) + '</span>' +
+            '</button>'
+          );
+        }).join("");
+        listEl.querySelectorAll("[data-pol-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-pol-id");
+            const found = policies.find((x) => x.id === id);
+            if (found) {
+              loadEditor(found);
+              renderPolicyList();
+            }
+          });
+        });
+      }
+
+      function openModal() {
+        const current = policies.find((p) => p.id === activeId) || policies[0];
+        loadEditor(current);
+        renderPolicyList();
+        modal.classList.remove("hidden");
+      }
+
+      const ccBtn = document.getElementById("cc-org-policy-btn");
+      const secBtn = document.getElementById("sec-org-policy-btn");
+      if (ccBtn) ccBtn.addEventListener("click", openModal);
+      if (secBtn) secBtn.addEventListener("click", openModal);
+      const closeBtn = document.getElementById("org-pol-close");
+      if (closeBtn) closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+      const newBtn = document.getElementById("org-pol-new");
+      if (newBtn) {
+        newBtn.addEventListener("click", () => {
+          const np = {
+            id: "pol_" + Date.now(),
+            name: "Custom Policy " + (policies.length + 1),
+            action: "mask",
+            packs: ["global_privacy"],
+            mode: "structural",
+            keywords: "",
+            ttl: 300
+          };
+          policies.push(np);
+          savePolicies(policies);
+          loadEditor(np);
+          renderPolicyList();
+        });
+      }
+
+      const saveBtn = document.getElementById("pol-save");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          const idx = policies.findIndex((p) => p.id === editingId);
+          if (idx === -1) return;
+          policies[idx] = {
+            id: editingId,
+            name: (nameEl && nameEl.value.trim()) || "Untitled Policy",
+            action: (actionEl && actionEl.value) || "mask",
+            packs: [(packEl && packEl.value) || "global_privacy"],
+            mode: (modeEl && modeEl.value) || "structural",
+            keywords: (kwEl && kwEl.value.trim()) || "",
+            ttl: Math.max(10, Math.min(86400, Number(ttlEl && ttlEl.value) || 300))
+          };
+          savePolicies(policies);
+          applyPolicyGlobally(policies[idx]);
+          renderPolicyList();
+          modal.classList.add("hidden");
+        });
+      }
+
+      if (deleteBtn) {
+        deleteBtn.addEventListener("click", () => {
+          if (policies.length <= 1) return;
+          policies = policies.filter((p) => p.id !== editingId);
+          savePolicies(policies);
+          const next = policies[0];
+          applyPolicyGlobally(next);
+          loadEditor(next);
+          renderPolicyList();
+        });
+      }
+
+      const resetBtn = document.getElementById("pol-reset");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          policies = DEFAULT_POLICIES.map((p) => Object.assign({}, p));
+          savePolicies(policies);
+          applyPolicyGlobally(policies[0]);
+          loadEditor(policies[0]);
+          renderPolicyList();
+        });
+      }
+
+      const initial = policies.find((p) => p.id === activeId) || policies[0];
+      applyPolicyGlobally(initial);
     })();
   </script>
 </body>

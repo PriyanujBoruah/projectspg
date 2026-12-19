@@ -450,4 +450,39 @@ describe("Data De-identification & Reversible Tokenization Engine Routes", () =>
     expect(res1.status).toBe(200);
     expect(res2.status).toBe(200);
   });
+
+  it("should detect sk-proj- API keys and enforce policy actions (block and audit_only)", async () => {
+    const secretPrompt = "Deploy using sk-proj-99887766554433221100aabbccddeeff now.";
+
+    const maskRes = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: secretPrompt, action: "mask" }),
+    });
+    expect(maskRes.status).toBe(200);
+    const maskData: any = await maskRes.json();
+    expect(maskData.sanitizedText).not.toContain("sk-proj-99887766554433221100aabbccddeeff");
+    expect(maskData.entitiesCount).toBeGreaterThanOrEqual(1);
+
+    const blockRes = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: secretPrompt, action: "block" }),
+    });
+    expect(blockRes.status).toBe(403);
+    const blockData: any = await blockRes.json();
+    expect(blockData.error.type).toBe("policy_violation");
+    expect(blockData.policyAction).toBe("block");
+
+    const auditRes = await app.request("/v1/tokenize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: secretPrompt, action: "audit_only" }),
+    });
+    expect(auditRes.status).toBe(200);
+    const auditData: any = await auditRes.json();
+    expect(auditData.policyAction).toBe("audit_only");
+    expect(auditData.sanitizedText).toBe(secretPrompt);
+    expect(auditData.entitiesCount).toBeGreaterThanOrEqual(1);
+  });
 });

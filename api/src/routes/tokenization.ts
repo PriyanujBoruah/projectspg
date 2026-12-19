@@ -42,6 +42,7 @@ tokenizationApp.post("/tokenize", async (c) => {
       customKeywords?: string[];
       ttlSeconds?: number;
       encryptionKey?: string;
+      action?: "mask" | "block" | "audit_only";
     }>();
 
     if (!body.text || typeof body.text !== "string") {
@@ -87,6 +88,9 @@ tokenizationApp.post("/tokenize", async (c) => {
       ])
     );
     const encryptionKey = resolveEncryptionKey(c, body.encryptionKey);
+    const rawAction = (body.action || c.req.header("x-policy-action") || "mask").toLowerCase();
+    const policyAction: "mask" | "block" | "audit_only" =
+      rawAction === "block" || rawAction === "audit_only" ? rawAction : "mask";
 
     const tokenResult = tokenize(body.text, {
       customKeywords: combinedKeywords,
@@ -96,14 +100,53 @@ tokenizationApp.post("/tokenize", async (c) => {
     const sessionId = `sess_tok_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const executionCtx = getExecutionCtx(c);
 
-    const { expiresAt, isEncrypted } = await saveTokenSession(
-      c.env?.DB,
-      sessionId,
-      tokenResult.tokenMap,
-      ttlSeconds,
-      executionCtx,
-      encryptionKey
-    );
+    if (policyAction === "block" && tokenResult.count > 0) {
+      const entitySummaries = await buildAuditEntitySummaries(
+        tokenResult.tokenMap,
+        tokenResult.entitiesDetected
+      );
+      recordAuditEvent(
+        {
+          eventType: "PROMPT_INTERCEPTED",
+          sessionId,
+          categoriesApplied: tokenResult.categoriesApplied || ["global"],
+          entitiesCount: tokenResult.count,
+          entities: entitySummaries,
+          engineLatencyUs: Math.round((performance.now() - startTime) * 1000),
+          kmsEncrypted: false,
+          statusCode: 403,
+          metadata: { policyAction: "block", blocked: true },
+        },
+        executionCtx
+      );
+      return c.json(
+        {
+          error: {
+            type: "policy_violation",
+            code: "sensitive_data_blocked",
+            message: `Request blocked by organization policy: ${tokenResult.count} sensitive ${tokenResult.count === 1 ? "entity" : "entities"} detected.`,
+          },
+          policyAction: "block",
+          sessionId,
+          entitiesCount: tokenResult.count,
+          entitiesDetected: tokenResult.entitiesDetected,
+          categoriesApplied: tokenResult.categoriesApplied,
+        },
+        403
+      );
+    }
+
+    const { expiresAt, isEncrypted } =
+      policyAction === "audit_only"
+        ? { expiresAt: new Date(Date.now() + ttlSeconds * 1000).toISOString(), isEncrypted: false }
+        : await saveTokenSession(
+            c.env?.DB,
+            sessionId,
+            tokenResult.tokenMap,
+            ttlSeconds,
+            executionCtx,
+            encryptionKey
+          );
 
     const engineLatencyUs = Math.round((performance.now() - startTime) * 1000);
 
@@ -153,8 +196,9 @@ tokenizationApp.post("/tokenize", async (c) => {
     return c.json(
       {
         mode: tokenResult.mode,
+        policyAction,
         sessionId,
-        sanitizedText: tokenResult.sanitizedText,
+        sanitizedText: policyAction === "audit_only" ? body.text : tokenResult.sanitizedText,
         entitiesCount: tokenResult.count,
         entitiesDetected: tokenResult.entitiesDetected,
         categoriesApplied: tokenResult.categoriesApplied,
