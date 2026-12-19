@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { tokenize, rehydrate } from "../tokenizer/engine";
 import { saveTokenSession, getTokenSession, purgeTokenSession } from "../vault/session";
 import { recordAuditEvent, recordApiCallLog } from "../audit/logger";
+import { resolveSiemConfigFromHeaders } from "../audit/siem_webhook";
 import {
   resolveClientIdentifier,
   checkFreeTierRateLimit,
@@ -99,6 +100,7 @@ tokenizationApp.post("/tokenize", async (c) => {
     });
     const sessionId = `sess_tok_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const executionCtx = getExecutionCtx(c);
+    const siemConfig = resolveSiemConfigFromHeaders((n) => c.req.header(n));
 
     if (policyAction === "block" && tokenResult.count > 0) {
       const entitySummaries = await buildAuditEntitySummaries(
@@ -117,7 +119,8 @@ tokenizationApp.post("/tokenize", async (c) => {
           statusCode: 403,
           metadata: { policyAction: "block", blocked: true },
         },
-        executionCtx
+        executionCtx,
+        siemConfig
       );
       return c.json(
         {
@@ -167,7 +170,8 @@ tokenizationApp.post("/tokenize", async (c) => {
         engineLatencyUs,
         kmsEncrypted: isEncrypted,
       },
-      executionCtx
+      executionCtx,
+      siemConfig
     );
 
     // Record API Call Usage Log (model, token count, protected entity count, timestamp, API key)
@@ -425,7 +429,8 @@ tokenizationApp.post("/tokenize/batch", async (c) => {
         engineLatencyUs: Math.round(processingTimeMs * 1000),
         kmsEncrypted: false,
       },
-      executionCtx
+      executionCtx,
+      resolveSiemConfigFromHeaders((n) => c.req.header(n))
     );
 
     const apiKeyRecord = (c as any).get("apiKeyRecord");

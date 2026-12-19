@@ -2,6 +2,12 @@ import { Hono } from "hono";
 import { tokenize } from "../tokenizer/engine";
 import { saveTokenSession } from "../vault/session";
 import { recordAuditEvent, recordApiCallLog, getRecentAuditEvents } from "../audit/logger";
+import {
+  deliverSiemWebhook,
+  formatSiemPayload,
+  resolveSiemConfigFromHeaders,
+  SiemProvider,
+} from "../audit/siem_webhook";
 import { getUserProfile } from "../auth/profile";
 import { Env } from "./tokenization";
 import {
@@ -164,7 +170,8 @@ openaiApp.post("/chat/completions", async (c) => {
       kmsEncrypted: isKmsEncrypted,
       upstreamUrl: upstreamBaseUrl,
     },
-    executionCtx
+    executionCtx,
+    resolveSiemConfigFromHeaders((n) => c.req.header(n))
   );
 
   const upstreamHeaders: Record<string, string> = { "Content-Type": "application/json" };
@@ -507,6 +514,63 @@ openaiApp.get("/audit/events", (c) => {
     total: events.length,
     data: events,
   });
+});
+
+// =========================================================================
+// POST /audit/siem/test (Verify Datadog / Splunk / Generic HTTPS SIEM Webhook)
+// =========================================================================
+openaiApp.post("/audit/siem/test", async (c) => {
+  try {
+    const body = await c.req.json<{
+      provider?: SiemProvider;
+      endpointUrl: string;
+      authToken?: string;
+      signingSecret?: string;
+    }>();
+
+    if (!body.endpointUrl || typeof body.endpointUrl !== "string") {
+      return c.json(
+        { error: { type: "invalid_request_error", message: "Field 'endpointUrl' is required." } },
+        400
+      );
+    }
+
+    const provider: SiemProvider =
+      body.provider === "datadog" || body.provider === "splunk" ? body.provider : "webhook";
+
+    const testEvent = recordAuditEvent({
+      eventType: "PROMPT_INTERCEPTED",
+      sessionId: `sess_siem_test_${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`,
+      categoriesApplied: ["global_privacy"],
+      entitiesCount: 2,
+      entities: [
+        { ruleId: "RULE_EMAIL", token: "EMAIL_1", fingerprint: "e3b0c44298fc1c14" },
+        { ruleId: "RULE_DEV_KEYS", token: "API_KEY_1", fingerprint: "a591a6d40bf42040" },
+      ],
+      engineLatencyUs: 420,
+      kmsEncrypted: false,
+      statusCode: 200,
+      metadata: { testEvent: true, source: "projectspg-siem-tester" },
+    });
+
+    const result = await deliverSiemWebhook(testEvent, {
+      enabled: true,
+      provider,
+      endpointUrl: body.endpointUrl.trim(),
+      authToken: body.authToken,
+      signingSecret: body.signingSecret,
+    });
+
+    return c.json({
+      ...result,
+      payloadPreview: formatSiemPayload(testEvent, provider),
+    }, result.ok ? 200 : 502);
+  } catch (err: any) {
+    return c.json(
+      { error: { type: "invalid_request_error", message: err?.message || "Failed to test SIEM webhook." } },
+      400
+    );
+  }
 });
 
 // Mount Native Google AI Studio Proxy (/v1beta/models/:action)

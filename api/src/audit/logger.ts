@@ -7,6 +7,8 @@
  * timestamp, and API key identifier) backed by Cloudflare D1 SQL.
  */
 
+import { deliverSiemWebhook, SiemWebhookConfig } from "./siem_webhook";
+
 export interface AuditEntitySummary {
   ruleId: string;
   token: string;
@@ -65,7 +67,8 @@ export function recordAuditEvent(
     eventId?: string;
     timestamp?: string;
   },
-  executionCtx?: { waitUntil(p: Promise<unknown>): void }
+  executionCtx?: { waitUntil(p: Promise<unknown>): void },
+  siemConfig?: SiemWebhookConfig
 ): AuditEvent {
   const categories = event.categoriesApplied || ["global"];
   const frameworkSet = new Set<string>();
@@ -138,6 +141,16 @@ export function recordAuditEvent(
     if (executionCtx && typeof executionCtx.waitUntil === "function") {
       try {
         executionCtx.waitUntil(dispatchTask);
+      } catch {}
+    }
+  }
+
+  // 4. Per-organization / per-request SIEM Webhook Streaming (Datadog, Splunk, Generic HTTPS)
+  if (siemConfig?.enabled && siemConfig.endpointUrl && typeof fetch === "function") {
+    const siemTask = deliverSiemWebhook(fullEvent, siemConfig).catch(() => {});
+    if (executionCtx && typeof executionCtx.waitUntil === "function") {
+      try {
+        executionCtx.waitUntil(siemTask);
       } catch {}
     }
   }

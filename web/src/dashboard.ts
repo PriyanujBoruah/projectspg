@@ -1709,6 +1709,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
             <span id="cc-org-policy-label">Policy: Enterprise Default</span>
           </button>
+          <button id="cc-siem-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
+            <span id="cc-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+            <span id="cc-siem-label">SIEM: Off</span>
+          </button>
           <div id="cc-advanced-dropdown" class="relative shrink-0">
             <button id="cc-advanced-dropdown-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer" title="Custom Entities, Vault KMS & Gateway Auth">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-groq-textMuted"></i>
@@ -2077,6 +2081,10 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button id="sec-org-policy-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
             <span id="sec-org-policy-label">Policy: Enterprise Default</span>
+          </button>
+          <button id="sec-siem-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
+            <span id="sec-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+            <span id="sec-siem-label">SIEM: Off</span>
           </button>
           <div class="flex items-center gap-1.5">
             <label for="sec-custom-keywords" class="hidden md:inline text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Keywords:</label>
@@ -9432,6 +9440,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       async function runDetokenize(sessionId, tokenizedText) {
         const headers = buildCommonHeaders();
         headers["x-spg-playground"] = "true";
+        if (typeof window.__spgAttachSiemHeaders === "function") window.__spgAttachSiemHeaders(headers);
         const body = {
           sessionId,
           tokenizedText,
@@ -9531,6 +9540,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         const epMode = els.endpointMode.value;
         const headers = buildCommonHeaders();
         headers["x-spg-playground"] = "true";
+        if (typeof window.__spgAttachSiemHeaders === "function") window.__spgAttachSiemHeaders(headers);
         const cats = Array.from(state.selectedPacks);
         const kw = els.customKeywords.value.split(",").map((s) => s.trim()).filter(Boolean);
         const t0 = performance.now();
@@ -10177,14 +10187,16 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         try {
           const cats = Array.from(secState.selectedPacks);
           const kw = customKw ? customKw.value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+          const secHeaders = {
+            "Content-Type": "application/json",
+            "x-tokenization-mode": secState.maskingMode,
+            "x-detection-categories": cats.join(","),
+            "x-spg-playground": "true"
+          };
+          if (typeof window.__spgAttachSiemHeaders === "function") window.__spgAttachSiemHeaders(secHeaders);
           const res = await fetch(window.location.origin + "/v1/tokenize", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-tokenization-mode": secState.maskingMode,
-              "x-detection-categories": cats.join(","),
-              "x-spg-playground": "true"
-            },
+            headers: secHeaders,
             body: JSON.stringify({
               text,
               mode: secState.maskingMode,
@@ -10638,12 +10650,14 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           for (let offset = 0; offset < items.length; offset += BULK_CHUNK_SIZE) {
             if (controller.signal.aborted) break;
             const chunk = items.slice(offset, offset + BULK_CHUNK_SIZE);
+            const batchHeaders = {
+              "Content-Type": "application/json",
+              "x-spg-playground": "true"
+            };
+            if (typeof window.__spgAttachSiemHeaders === "function") window.__spgAttachSiemHeaders(batchHeaders);
             const res = await fetch("/v1/tokenize/batch", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-spg-playground": "true"
-              },
+              headers: batchHeaders,
               signal: controller.signal,
               body: JSON.stringify({
                 items: chunk,
@@ -11118,6 +11132,211 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       const initial = policies.find((p) => p.id === activeId) || policies[0];
       applyPolicyGlobally(initial);
+    })();
+
+    (function initSiemWebhookStreaming() {
+      const SIEM_KEY = "spg_siem_webhook_v1";
+      const PROVIDER_META = {
+        datadog: {
+          label: "Datadog",
+          placeholder: "https://http-intake.logs.datadoghq.com/api/v2/logs",
+          tokenLabel: "Datadog API Key (DD-API-KEY)",
+          tokenPlaceholder: "dd_api_key_..."
+        },
+        splunk: {
+          label: "Splunk",
+          placeholder: "https://splunk.example.com:8088/services/collector/event",
+          tokenLabel: "Splunk HEC Token",
+          tokenPlaceholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        },
+        webhook: {
+          label: "Webhook",
+          placeholder: "https://siem.example.com/v1/projectspg/events",
+          tokenLabel: "Bearer / Auth Token (optional)",
+          tokenPlaceholder: "Bearer token..."
+        }
+      };
+
+      function loadSiemConfig() {
+        try {
+          const raw = localStorage.getItem(SIEM_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_e) {}
+        return { enabled: false, provider: "datadog", endpointUrl: "", authToken: "", signingSecret: "" };
+      }
+
+      let siemCfg = loadSiemConfig();
+
+      function syncSiemIndicators() {
+        const active = Boolean(siemCfg.enabled && siemCfg.endpointUrl);
+        const provLabel = (PROVIDER_META[siemCfg.provider] && PROVIDER_META[siemCfg.provider].label) || "Webhook";
+        const txt = active ? "SIEM: " + provLabel : "SIEM: Off";
+        ["cc", "sec"].forEach((prefix) => {
+          const dot = document.getElementById(prefix + "-siem-dot");
+          const lbl = document.getElementById(prefix + "-siem-label");
+          if (dot) dot.className = "w-2 h-2 rounded-full shrink-0 " + (active ? "bg-emerald-500" : "bg-gray-300");
+          if (lbl) lbl.textContent = txt;
+        });
+      }
+
+      window.__spgAttachSiemHeaders = function (hdrs) {
+        if (!hdrs || !siemCfg.enabled || !siemCfg.endpointUrl) return;
+        hdrs["x-siem-webhook-url"] = siemCfg.endpointUrl;
+        hdrs["x-siem-provider"] = siemCfg.provider || "webhook";
+        if (siemCfg.authToken) hdrs["x-siem-auth-token"] = siemCfg.authToken;
+        if (siemCfg.signingSecret) hdrs["x-siem-signing-secret"] = siemCfg.signingSecret;
+      };
+
+      const modal = document.createElement("div");
+      modal.id = "siem-webhook-modal";
+      modal.className = "fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.innerHTML =
+        '<div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-xl overflow-hidden flex flex-col">' +
+          '<div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<h3 class="text-xs font-bold text-groq-dark">SIEM Webhook Streaming</h3>' +
+              '<p class="text-[10px] font-mono text-groq-textMuted">Stream non-PII audit events asynchronously to Datadog, Splunk HEC, or HTTPS</p>' +
+            '</div>' +
+            '<button id="siem-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="p-4 space-y-3">' +
+            '<div class="flex items-center justify-between bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3 py-2">' +
+              '<span class="text-xs font-semibold text-groq-dark">Enable Live SIEM Streaming</span>' +
+              '<input id="siem-enabled" type="checkbox" class="accent-[#f0523d] w-4 h-4 cursor-pointer" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="siem-provider">SIEM Provider</label>' +
+              '<select id="siem-provider" class="w-full bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">' +
+                '<option value="datadog">Datadog Logs API (DD-API-KEY)</option>' +
+                '<option value="splunk">Splunk HTTP Event Collector (HEC)</option>' +
+                '<option value="webhook">Generic HTTPS Webhook (JSON + HMAC)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="siem-url">Endpoint URL (HTTPS)</label>' +
+              '<input id="siem-url" type="url" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label id="siem-token-lbl" class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="siem-token">Auth Token</label>' +
+                '<input id="siem-token" type="password" class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-[11px] font-bold uppercase tracking-wider text-groq-textMuted mb-1" for="siem-secret">HMAC Signing Secret (optional)</label>' +
+                '<input id="siem-secret" type="password" placeholder="X-SPG-Signature: sha256=..." class="w-full bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-groq-dark focus:outline-none focus:border-[#f0523d]" />' +
+              '</div>' +
+            '</div>' +
+            '<div id="siem-test-result" class="hidden text-[11px] font-mono px-3 py-2 rounded-xl border"></div>' +
+            '<div class="pt-2 flex items-center justify-between gap-2 border-t border-groq-grayBorder flex-wrap">' +
+              '<button id="siem-test-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-dark text-xs font-medium transition cursor-pointer">Send Test Event</button>' +
+              '<button id="siem-save-btn" type="button" class="px-4 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer">Save Settings</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+
+      const enabledEl = document.getElementById("siem-enabled");
+      const provEl = document.getElementById("siem-provider");
+      const urlEl = document.getElementById("siem-url");
+      const tokLblEl = document.getElementById("siem-token-lbl");
+      const tokEl = document.getElementById("siem-token");
+      const secEl = document.getElementById("siem-secret");
+      const testResEl = document.getElementById("siem-test-result");
+      const testBtn = document.getElementById("siem-test-btn");
+      const saveBtn = document.getElementById("siem-save-btn");
+
+      function updateProviderHints() {
+        const meta = PROVIDER_META[(provEl && provEl.value) || "webhook"] || PROVIDER_META.webhook;
+        if (urlEl) urlEl.placeholder = meta.placeholder;
+        if (tokLblEl) tokLblEl.textContent = meta.tokenLabel;
+        if (tokEl) tokEl.placeholder = meta.tokenPlaceholder;
+      }
+
+      function openSiemModal() {
+        if (enabledEl) enabledEl.checked = Boolean(siemCfg.enabled);
+        if (provEl) provEl.value = siemCfg.provider || "datadog";
+        if (urlEl) urlEl.value = siemCfg.endpointUrl || "";
+        if (tokEl) tokEl.value = siemCfg.authToken || "";
+        if (secEl) secEl.value = siemCfg.signingSecret || "";
+        if (testResEl) testResEl.classList.add("hidden");
+        updateProviderHints();
+        modal.classList.remove("hidden");
+      }
+
+      ["cc-siem-btn", "sec-siem-btn"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener("click", openSiemModal);
+      });
+      const closeBtn = document.getElementById("siem-close-btn");
+      if (closeBtn) closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      if (provEl) provEl.addEventListener("change", updateProviderHints);
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          siemCfg = {
+            enabled: Boolean(enabledEl && enabledEl.checked),
+            provider: (provEl && provEl.value) || "datadog",
+            endpointUrl: (urlEl && urlEl.value.trim()) || "",
+            authToken: (tokEl && tokEl.value.trim()) || "",
+            signingSecret: (secEl && secEl.value.trim()) || ""
+          };
+          try { localStorage.setItem(SIEM_KEY, JSON.stringify(siemCfg)); } catch (_e) {}
+          syncSiemIndicators();
+          modal.classList.add("hidden");
+        });
+      }
+
+      if (testBtn) {
+        testBtn.addEventListener("click", async () => {
+          const url = urlEl ? urlEl.value.trim() : "";
+          if (!url) {
+            if (testResEl) {
+              testResEl.className = "text-[11px] font-mono px-3 py-2 rounded-xl border bg-red-50 border-red-200 text-red-700";
+              testResEl.textContent = "Please enter an HTTPS endpoint URL first.";
+              testResEl.classList.remove("hidden");
+            }
+            return;
+          }
+          testBtn.disabled = true;
+          testBtn.textContent = "Sending...";
+          try {
+            const res = await fetch("/v1/audit/siem/test", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                provider: (provEl && provEl.value) || "webhook",
+                endpointUrl: url,
+                authToken: tokEl ? tokEl.value.trim() : "",
+                signingSecret: secEl ? secEl.value.trim() : ""
+              })
+            });
+            const data = await res.json();
+            if (testResEl) {
+              const ok = Boolean(data && data.ok);
+              testResEl.className = "text-[11px] font-mono px-3 py-2 rounded-xl border " +
+                (ok ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-red-50 border-red-200 text-red-700");
+              testResEl.textContent = ok
+                ? "Delivered (" + data.provider + ") · HTTP " + data.status + " · " + data.latencyMs + " ms"
+                : "Delivery failed: " + (data.error || (data.error && data.error.message) || ("HTTP " + res.status));
+              testResEl.classList.remove("hidden");
+            }
+          } catch (err) {
+            if (testResEl) {
+              testResEl.className = "text-[11px] font-mono px-3 py-2 rounded-xl border bg-red-50 border-red-200 text-red-700";
+              testResEl.textContent = err && err.message ? err.message : String(err);
+              testResEl.classList.remove("hidden");
+            }
+          } finally {
+            testBtn.disabled = false;
+            testBtn.textContent = "Send Test Event";
+          }
+        });
+      }
+
+      syncSiemIndicators();
     })();
   </script>
 </body>
