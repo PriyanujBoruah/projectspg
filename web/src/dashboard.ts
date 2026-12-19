@@ -402,6 +402,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <button onclick="switchView('secure')" id="nav-secure" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Secure</button>
           <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
           <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
+          <button onclick="switchView('logs')" id="nav-logs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Usage Logs</button>
           <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
           <button onclick="switchView('admin-invites')" id="nav-admin-invites" class="nav-item hidden text-purple-600 font-semibold hover:text-purple-800 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-purple-50">
             <i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i>
@@ -466,6 +467,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <button onclick="switchView('secure')" id="nav-mobile-secure" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Secure</button>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
+      <button onclick="switchView('logs')" id="nav-mobile-logs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Usage Logs</button>
       <button onclick="switchView('docs')" id="nav-mobile-docs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Docs</button>
       <button onclick="switchView('admin-invites')" id="nav-mobile-admin-invites" class="nav-mobile-item hidden flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-purple-700 bg-purple-50 border border-purple-200 shadow-2xs">Admin Invites</button>
     </div>
@@ -2398,6 +2400,88 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </thead>
           <tbody id="api-keys-tbody" class="divide-y-0 text-xs"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- VIEW 2b: API USAGE LOGS (Local Storage Telemetry — Cloud Ready) -->
+    <!-- ======================================================================= -->
+    <div id="view-logs" class="view-panel hidden border-t border-l border-r border-groq-grayBorder rounded-t-2xl bg-white mx-0 sm:mx-2 lg:mx-3 flex-1 p-3.5 sm:p-6 md:p-8 max-w-[1440px] w-full overflow-visible md:overflow-y-auto shadow-xs space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <h1 class="text-[17px] font-bold text-groq-dark tracking-tight">API Usage Logs</h1>
+            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Local Storage</span>
+          </div>
+          <p class="text-xs text-groq-textMuted">Request history across Playground &amp; Secure scans stored locally in your browser (zero raw PII stored).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="logs-export-csv" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-xs font-mono text-groq-dark transition cursor-pointer">Export CSV</button>
+          <button id="logs-export-json" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-xs font-mono text-groq-dark transition cursor-pointer">Export JSON</button>
+          <button id="logs-clear-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-xs font-medium text-red-600 transition cursor-pointer">Clear Logs</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Total Requests</div>
+          <div id="logs-stat-total" class="text-lg font-bold text-groq-dark">0</div>
+        </div>
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Entities Protected</div>
+          <div id="logs-stat-entities" class="text-lg font-bold text-[#f0523d]">0</div>
+        </div>
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Avg Latency</div>
+          <div id="logs-stat-latency" class="text-lg font-bold text-groq-dark">—</div>
+        </div>
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Blocked / Errors</div>
+          <div id="logs-stat-blocked" class="text-lg font-bold text-groq-dark">0</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <input id="logs-search" type="text" placeholder="Filter by endpoint, mode, policy, or status..." class="w-full sm:w-72 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-3 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="logs-endpoint-filter" class="bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">
+            <option value="all">All Endpoints</option>
+            <option value="/v1/tokenize">/v1/tokenize</option>
+            <option value="/v1/tokenize/batch">/v1/tokenize/batch</option>
+            <option value="/v1/chat/completions">/v1/chat/completions</option>
+            <option value="/v1/detokenize">/v1/detokenize</option>
+          </select>
+          <select id="logs-status-filter" class="bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">
+            <option value="all">All Statuses</option>
+            <option value="ok">2xx Success</option>
+            <option value="blocked">403 Policy Blocked</option>
+            <option value="error">Errors (4xx/5xx)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="border border-groq-grayBorder rounded-2xl overflow-hidden bg-white shadow-2xs">
+        <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead class="sticky top-0 bg-groq-grayBg border-b border-groq-grayBorder text-[10px] uppercase tracking-wider text-groq-textMuted">
+              <tr>
+                <th class="py-2.5 px-3">Timestamp</th>
+                <th class="py-2.5 px-3">Source</th>
+                <th class="py-2.5 px-3">Endpoint</th>
+                <th class="py-2.5 px-3">Mode / Policy</th>
+                <th class="py-2.5 px-3 text-right">Entities</th>
+                <th class="py-2.5 px-3 text-right">Latency</th>
+                <th class="py-2.5 px-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
+              <tr><td colspan="7" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -4660,6 +4744,9 @@ console.log(data.choices[0].message.content);</div>
       }
 
       if (viewName === 'keys') fetchApiKeys();
+      if (viewName === 'logs' && typeof window.__spgRenderUsageLogs === 'function') {
+        window.__spgRenderUsageLogs();
+      }
       if (viewName === 'dashboard') {
         const dashOverlay = document.getElementById('dash-auth-overlay');
         if (dashOverlay) {
@@ -9561,6 +9648,19 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
             els.mStatus.textContent = String(tokRes.status);
             els.mLatency.textContent = ms + " ms";
+            if (typeof window.__spgRecordUsageLog === "function") {
+              window.__spgRecordUsageLog({
+                source: "Playground",
+                endpoint: "/v1/tokenize",
+                mode: state.maskingMode,
+                policyAction: tokData.policyAction || window.__spgActivePolicyAction || "mask",
+                entitiesCount: tokData.entitiesCount || 0,
+                latencyMs: ms,
+                status: tokRes.status,
+                sessionId: tokData.sessionId || "",
+                categories: tokData.categoriesApplied || cats
+              });
+            }
 
             if (!tokRes.ok) {
               els.stage2Badge.className = STATUS_ERR;
@@ -9667,6 +9767,20 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             const ms = Math.round(performance.now() - t0);
             els.mStatus.textContent = String(res.status);
             els.mLatency.textContent = ms + " ms";
+            if (typeof window.__spgRecordUsageLog === "function") {
+              window.__spgRecordUsageLog({
+                source: "Playground (BYOK)",
+                endpoint: "/v1/chat/completions",
+                mode: state.maskingMode,
+                policyAction: "mask",
+                entitiesCount: Number(res.headers.get("x-privacy-entities-intercepted") || 0),
+                latencyMs: ms,
+                status: res.status,
+                sessionId: res.headers.get("x-privacy-session-id") || "",
+                categories: cats,
+                model: selModel
+              });
+            }
             els.mEntities.textContent = res.headers.get("x-privacy-entities-intercepted") || "0";
             els.mKms.textContent = res.headers.get("X-Kms-Status") || "active";
             state.lastSessionId = res.headers.get("x-privacy-session-id") || "";
@@ -10216,6 +10330,19 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (mLatency) mLatency.textContent = ms + " ms";
           if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
           if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
+          if (typeof window.__spgRecordUsageLog === "function") {
+            window.__spgRecordUsageLog({
+              source: "Secure",
+              endpoint: "/v1/tokenize",
+              mode: secState.maskingMode,
+              policyAction: data.policyAction || window.__spgActivePolicyAction || "mask",
+              entitiesCount: data.entitiesCount || 0,
+              latencyMs: ms,
+              status: res.status,
+              sessionId: data.sessionId || "",
+              categories: data.categoriesApplied || cats
+            });
+          }
 
           if (res.status === 403 && data && data.policyAction === "block") {
             const blockedCount = data.entitiesCount || 0;
@@ -10704,6 +10831,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           renderBulkResultsTable();
           if (bulkExportCsv) bulkExportCsv.disabled = bulkState.results.length === 0;
           if (bulkExportJson) bulkExportJson.disabled = bulkState.results.length === 0;
+          if (typeof window.__spgRecordUsageLog === "function" && bulkState.results.length > 0) {
+            window.__spgRecordUsageLog({
+              source: "Secure Bulk (" + bulkState.results.length + " items)",
+              endpoint: "/v1/tokenize/batch",
+              mode: secState.maskingMode,
+              policyAction: "mask",
+              entitiesCount: totalEntities,
+              latencyMs: Math.round(performance.now() - startTs),
+              status: 200,
+              categories: categories
+            });
+          }
         } catch (err) {
           if (err && err.name !== "AbortError" && bulkResultsBody) {
             bulkResultsBody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-red-600">' + escapeHtml(err.message || String(err)) + '</td></tr>';
@@ -11337,6 +11476,162 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       }
 
       syncSiemIndicators();
+    })();
+
+    (function initUsageLogsTab() {
+      const LOGS_KEY = "spg_usage_logs_v1";
+      const MAX_LOGS = 500;
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(LOGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_e) {
+          return [];
+        }
+      }
+
+      function saveLogs(list) {
+        try {
+          localStorage.setItem(LOGS_KEY, JSON.stringify(list.slice(0, MAX_LOGS)));
+        } catch (_e) {}
+      }
+
+      window.__spgRecordUsageLog = function (entry) {
+        const list = loadLogs();
+        list.unshift({
+          id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toISOString(),
+          source: entry.source || "Playground",
+          endpoint: entry.endpoint || "/v1/tokenize",
+          mode: entry.mode || "structural",
+          policyAction: entry.policyAction || "mask",
+          entitiesCount: Number(entry.entitiesCount || 0),
+          latencyMs: Number(entry.latencyMs || 0),
+          status: Number(entry.status || 200),
+          sessionId: entry.sessionId || "",
+          categories: Array.isArray(entry.categories) ? entry.categories : ["global_privacy"],
+          model: entry.model || ""
+        });
+        saveLogs(list);
+        if (typeof window.__spgRenderUsageLogs === "function") {
+          window.__spgRenderUsageLogs();
+        }
+      };
+
+      const tbody = document.getElementById("logs-table-body");
+      const searchEl = document.getElementById("logs-search");
+      const epFilterEl = document.getElementById("logs-endpoint-filter");
+      const stFilterEl = document.getElementById("logs-status-filter");
+      const statTotal = document.getElementById("logs-stat-total");
+      const statEntities = document.getElementById("logs-stat-entities");
+      const statLatency = document.getElementById("logs-stat-latency");
+      const statBlocked = document.getElementById("logs-stat-blocked");
+      const clearBtn = document.getElementById("logs-clear-btn");
+      const exportCsvBtn = document.getElementById("logs-export-csv");
+      const exportJsonBtn = document.getElementById("logs-export-json");
+
+      function getFilteredLogs() {
+        const all = loadLogs();
+        const q = (searchEl && searchEl.value || "").toLowerCase().trim();
+        const ep = (epFilterEl && epFilterEl.value) || "all";
+        const st = (stFilterEl && stFilterEl.value) || "all";
+        return all.filter((r) => {
+          if (ep !== "all" && r.endpoint !== ep) return false;
+          if (st === "ok" && (r.status < 200 || r.status >= 300)) return false;
+          if (st === "blocked" && r.status !== 403) return false;
+          if (st === "error" && r.status < 400) return false;
+          if (q) {
+            const hay = [r.source, r.endpoint, r.mode, r.policyAction, r.status, r.model, r.sessionId].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      window.__spgRenderUsageLogs = function () {
+        const all = loadLogs();
+        const totalEnt = all.reduce((acc, r) => acc + (Number(r.entitiesCount) || 0), 0);
+        const avgLat = all.length ? Math.round(all.reduce((acc, r) => acc + (Number(r.latencyMs) || 0), 0) / all.length) : null;
+        const blockedOrErr = all.filter((r) => r.status >= 400).length;
+
+        if (statTotal) statTotal.textContent = all.length.toLocaleString();
+        if (statEntities) statEntities.textContent = totalEnt.toLocaleString();
+        if (statLatency) statLatency.textContent = avgLat !== null ? avgLat + " ms" : "—";
+        if (statBlocked) statBlocked.textContent = blockedOrErr.toLocaleString();
+
+        if (!tbody) return;
+        const rows = getFilteredLogs();
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r) => {
+          const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : "—";
+          const stCls = r.status === 403
+            ? "bg-amber-50 text-amber-700 border-amber-200"
+            : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
+          const actTxt = r.policyAction === "block" ? "Block" : (r.policyAction === "audit_only" ? "Audit" : "Mask");
+          const modeLabel = (r.mode === "fpe" ? "FPE" : "Structural") + " · " + actTxt;
+          return (
+            '<tr class="hover:bg-groq-grayBg/60 transition-colors">' +
+              '<td class="py-2 px-3 text-groq-textMuted whitespace-nowrap">' + escapeHtml(ts) + '</td>' +
+              '<td class="py-2 px-3 font-medium text-groq-dark whitespace-nowrap">' + escapeHtml(r.source) + (r.model ? ' <span class="text-[10px] text-groq-textMuted">(' + escapeHtml(r.model) + ')</span>' : '') + '</td>' +
+              '<td class="py-2 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
+              '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
+              '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
+              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
+              '<td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
+            '</tr>'
+          );
+        }).join("");
+      };
+
+      if (searchEl) searchEl.addEventListener("input", window.__spgRenderUsageLogs);
+      if (epFilterEl) epFilterEl.addEventListener("change", window.__spgRenderUsageLogs);
+      if (stFilterEl) stFilterEl.addEventListener("change", window.__spgRenderUsageLogs);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          try { localStorage.removeItem(LOGS_KEY); } catch (_e) {}
+          window.__spgRenderUsageLogs();
+        });
+      }
+
+      function dlLogs(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      if (exportCsvBtn) {
+        exportCsvBtn.addEventListener("click", () => {
+          const rows = getFilteredLogs();
+          if (!rows.length) return;
+          const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,latencyMs,status,sessionId"];
+          rows.forEach((r) => {
+            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.latencyMs, r.status, esc(r.sessionId)].join(","));
+          });
+          dlLogs(lines.join("\\n"), "projectspg-usage-logs.csv", "text/csv;charset=utf-8");
+        });
+      }
+
+      if (exportJsonBtn) {
+        exportJsonBtn.addEventListener("click", () => {
+          const rows = getFilteredLogs();
+          if (!rows.length) return;
+          dlLogs(JSON.stringify(rows, null, 2), "projectspg-usage-logs.json", "application/json");
+        });
+      }
+
+      window.__spgRenderUsageLogs();
     })();
   </script>
 </body>
