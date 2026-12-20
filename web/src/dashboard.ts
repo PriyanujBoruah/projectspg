@@ -11481,8 +11481,41 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
     (function initUsageLogsTab() {
       const LOGS_KEY = "spg_usage_logs_v1";
       const MAX_LOGS = 500;
+      const EP_ENC = { "/v1/tokenize": "tok", "/v1/tokenize/batch": "bat", "/v1/chat/completions": "cht", "/v1/detokenize": "det" };
+      const EP_DEC = { tok: "/v1/tokenize", bat: "/v1/tokenize/batch", cht: "/v1/chat/completions", det: "/v1/detokenize" };
+      const SRC_DEC = { p: "Playground", pb: "Playground (BYOK)", s: "Secure", b: "Secure Bulk", a: "API" };
+      const ACT_ENC = { mask: 0, block: 1, audit_only: 2 };
+      const ACT_DEC = ["mask", "block", "audit_only"];
 
-      function loadLogs() {
+      function encodeSource(src) {
+        const s = String(src || "");
+        if (s.indexOf("Bulk") !== -1) return "b";
+        if (s.indexOf("BYOK") !== -1) return "pb";
+        if (s.indexOf("Secure") !== -1) return "s";
+        if (s.indexOf("API") !== -1) return "a";
+        return "p";
+      }
+
+      function expandLog(r) {
+        if (!r || typeof r !== "object") return null;
+        // Backwards-compatible with older verbose records
+        if (r.endpoint && r.timestamp) return r;
+        const tsMs = typeof r.ts === "number" ? r.ts * 1000 : Date.now();
+        return {
+          timestamp: new Date(tsMs).toISOString(),
+          source: SRC_DEC[r.src] || r.src || "Playground",
+          endpoint: EP_DEC[r.ep] || r.ep || "/v1/tokenize",
+          mode: r.m === 1 ? "fpe" : "structural",
+          policyAction: ACT_DEC[r.act] || "mask",
+          entitiesCount: Number(r.cnt || 0),
+          latencyMs: Number(r.ms || 0),
+          status: Number(r.st || 200),
+          sessionId: r.sid || "",
+          model: ""
+        };
+      }
+
+      function loadRawLogs() {
         try {
           const raw = localStorage.getItem(LOGS_KEY);
           const parsed = raw ? JSON.parse(raw) : [];
@@ -11492,6 +11525,10 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
       }
 
+      function loadLogs() {
+        return loadRawLogs().map(expandLog).filter(Boolean);
+      }
+
       function saveLogs(list) {
         try {
           localStorage.setItem(LOGS_KEY, JSON.stringify(list.slice(0, MAX_LOGS)));
@@ -11499,21 +11536,19 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       }
 
       window.__spgRecordUsageLog = function (entry) {
-        const list = loadLogs();
-        list.unshift({
-          id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          timestamp: new Date().toISOString(),
-          source: entry.source || "Playground",
-          endpoint: entry.endpoint || "/v1/tokenize",
-          mode: entry.mode || "structural",
-          policyAction: entry.policyAction || "mask",
-          entitiesCount: Number(entry.entitiesCount || 0),
-          latencyMs: Number(entry.latencyMs || 0),
-          status: Number(entry.status || 200),
-          sessionId: entry.sessionId || "",
-          categories: Array.isArray(entry.categories) ? entry.categories : ["global_privacy"],
-          model: entry.model || ""
-        });
+        const list = loadRawLogs();
+        const compact = {
+          ts: Math.floor(Date.now() / 1000),
+          ep: EP_ENC[entry.endpoint] || entry.endpoint || "tok",
+          src: encodeSource(entry.source),
+          m: entry.mode === "fpe" ? 1 : 0,
+          act: ACT_ENC[entry.policyAction] !== undefined ? ACT_ENC[entry.policyAction] : 0,
+          cnt: Number(entry.entitiesCount || 0),
+          ms: Number(entry.latencyMs || 0),
+          st: Number(entry.status || 200)
+        };
+        if (entry.sessionId) compact.sid = String(entry.sessionId).slice(0, 24);
+        list.unshift(compact);
         saveLogs(list);
         if (typeof window.__spgRenderUsageLogs === "function") {
           window.__spgRenderUsageLogs();
