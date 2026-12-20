@@ -2483,35 +2483,33 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Usage Logs</h1>
           <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-gray-100 text-groq-textMuted">Local</span>
         </div>
-      </div>
-
-      <!-- Filter by Status Strip -->
-      <div class="flex items-center justify-end gap-2 flex-wrap py-1">
-        <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
-        <div class="inline-flex items-center gap-1" id="logs-status-pills">
-          <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
-            <span class="pill-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
-            <span>All</span>
-          </button>
-          <button type="button" data-log-status="ok" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>2xx OK</span>
-          </button>
-          <button type="button" data-log-status="blocked" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>403 Blocked</span>
-          </button>
-          <button type="button" data-log-status="error" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
-            <span>Errors</span>
-          </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
+          <div class="inline-flex items-center gap-1" id="logs-status-pills">
+            <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+              <span>All</span>
+            </button>
+            <button type="button" data-log-status="ok" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>2xx OK</span>
+            </button>
+            <button type="button" data-log-status="blocked" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>403 Blocked</span>
+            </button>
+            <button type="button" data-log-status="error" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span>Errors</span>
+            </button>
+          </div>
+          <select id="logs-status-filter" class="hidden" aria-hidden="true">
+            <option value="all" selected>All Statuses</option>
+            <option value="ok">2xx Success</option>
+            <option value="blocked">403 Policy Blocked</option>
+            <option value="error">Errors (4xx/5xx)</option>
+          </select>
         </div>
-        <select id="logs-status-filter" class="hidden" aria-hidden="true">
-          <option value="all" selected>All Statuses</option>
-          <option value="ok">2xx Success</option>
-          <option value="blocked">403 Policy Blocked</option>
-          <option value="error">Errors (4xx/5xx)</option>
-        </select>
       </div>
 
       <!-- Group by + Endpoint & Search Strip -->
