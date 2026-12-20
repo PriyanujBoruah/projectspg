@@ -358,21 +358,49 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     }
     .cc-tab-pane { display: none; }
     .cc-tab-pane.active { display: block; }
+    @media (min-width: 1024px) {
+      #global-header.spg-sidebar-collapsed {
+        width: 60px !important;
+      }
+      #global-header.spg-sidebar-collapsed .sidebar-label,
+      #global-header.spg-sidebar-collapsed .sidebar-group-title,
+      #global-header.spg-sidebar-collapsed #top-tier-pill {
+        display: none !important;
+      }
+      #global-header.spg-sidebar-collapsed .sidebar-header-row {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      #global-header.spg-sidebar-collapsed .nav-item {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      #global-header.spg-sidebar-collapsed .sidebar-footer-row {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      #global-header.spg-sidebar-collapsed #sidebar-collapse-icon {
+        transform: rotate(180deg);
+      }
+    }
   </style>
 </head>
 
-<body class="min-h-screen flex flex-col bg-white text-groq-dark antialiased overflow-y-auto overflow-x-hidden w-full max-w-full selection:bg-[#f0523d]/20 selection:text-[#f0523d]">
+<body class="min-h-screen flex flex-col lg:flex-row bg-white text-groq-dark antialiased overflow-y-auto overflow-x-hidden w-full max-w-full selection:bg-[#f0523d]/20 selection:text-[#f0523d]">
 
   <!-- ========================================================================= -->
-  <!-- TOP GLOBAL NAVBAR (Exact 52px height + Mobile Tab Strip) -->
+  <!-- GLOBAL NAVIGATION (Collapsible Left Sidebar on lg+ / Top Bar on Mobile) -->
   <!-- ========================================================================= -->
-  <header id="global-header" class="sticky top-0 bg-white z-40 border-b border-gray-100 shadow-2xs">
+  <header id="global-header" class="sticky top-0 lg:h-screen lg:w-[216px] lg:shrink-0 lg:flex lg:flex-col bg-white z-40 border-b lg:border-b-0 lg:border-r border-gray-200/80 shadow-2xs lg:shadow-none transition-[width] duration-200">
     
-    <!-- Main Top Row (52px) -->
-    <div class="h-[52px] px-3 sm:px-4 lg:px-6 flex items-center justify-between">
-      <!-- Left: Brand Logo + Project Selector -->
-      <div class="flex items-center gap-2 sm:gap-3.5">
-        <a href="/" class="flex items-center gap-2 group cursor-pointer" title="Return to Home">
+    <!-- Top Row (Mobile header / Sidebar brand header) -->
+    <div class="sidebar-header-row h-[52px] px-3 sm:px-4 lg:px-3.5 flex items-center justify-between lg:border-b lg:border-gray-100 shrink-0">
+      <!-- Left: Brand Logo + Tier Pill -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="flex items-center gap-2 group cursor-pointer shrink-0" title="Return to Home">
           <div class="w-6 h-6 shrink-0 flex items-center justify-center">
             <svg viewBox="0 0 1024 1024" fill="none" class="w-full h-full">
               <rect x="307" y="486" width="410" height="52" rx="26" fill="#000000" />
@@ -382,11 +410,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <circle cx="787.5" cy="511.5" r="68.5" fill="#F0523D" />
             </svg>
           </div>
-          <span class="font-extrabold text-[20px] sm:text-[22px] tracking-tight text-groq-dark">project<span class="text-[#f0523d]">spg</span></span>
+          <span class="sidebar-label font-extrabold text-[19px] tracking-tight text-groq-dark">project<span class="text-[#f0523d]">spg</span></span>
         </a>
 
-        <!-- Workspace / Tier Pill -->
-        <div id="top-tier-pill" class="hidden md:flex items-center gap-1.5 text-[11px] font-semibold select-none ml-2.5 px-2.5 py-1 rounded-full border shadow-2xs transition-all duration-300" title="Free Trial">
+        <!-- Workspace / Tier Pill (mobile/tablet inline) -->
+        <div id="top-tier-pill" class="hidden md:flex lg:hidden items-center gap-1.5 text-[11px] font-semibold select-none ml-1.5 px-2.5 py-1 rounded-full border shadow-2xs transition-all duration-300" title="Free Trial">
           <span id="top-tier-dot-container" class="relative flex h-2 w-2 shrink-0">
             <span id="top-tier-ping" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f0523d] opacity-75"></span>
             <span id="top-tier-dot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500 ring-2 ring-amber-200/60 shrink-0"></span>
@@ -395,33 +423,76 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Center: Desktop Navigation Tabs (Hidden on < sm) -->
-      <div class="hidden sm:flex items-center gap-6 text-xs">
-        <nav class="flex items-center gap-6 font-medium text-xs">
-          <button onclick="switchView('playground')" id="nav-playground" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Playground</button>
-          <button onclick="switchView('secure')" id="nav-secure" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Secure</button>
-          <button onclick="switchView('keys')" id="nav-keys" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">API Keys</button>
-          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">Dashboard</button>
-          <button onclick="switchView('logs')" id="nav-logs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Usage Logs</button>
-          <button onclick="switchView('docs')" id="nav-docs" class="nav-item text-groq-textMuted hover:text-groq-dark transition whitespace-nowrap cursor-pointer">Docs</button>
-          <button onclick="switchView('admin-invites')" id="nav-admin-invites" class="nav-item hidden text-purple-600 font-semibold hover:text-purple-800 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-purple-50">
-            <i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i>
-            <span>Admin Invites</span>
-          </button>
-        </nav>
+      <!-- Desktop Sidebar Collapse Button -->
+      <button id="sidebar-collapse-btn" type="button" onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex items-center justify-center w-6 h-6 rounded-md text-groq-textMuted hover:text-groq-dark hover:bg-gray-100 transition cursor-pointer shrink-0" title="Toggle sidebar">
+        <i id="sidebar-collapse-icon" data-lucide="panel-left-close" class="w-4 h-4 transition-transform duration-200"></i>
+      </button>
+
+      <!-- Tablet Inline Nav (sm..lg) -->
+      <div class="hidden sm:flex lg:hidden items-center gap-4 text-xs">
+        <span class="text-groq-textMuted text-[11px]">Use mobile strip or widen window</span>
       </div>
+    </div>
 
-      <!-- Right: User Profile -->
-      <div class="flex items-center gap-2 sm:gap-3.5">
-
-        <!-- User Profile Dropdown (Shown when logged in) -->
-        <div id="user-profile-menu-container" class="relative hidden flex items-center gap-2">
-          <button onclick="toggleUserDropdown(event)" id="btn-user-avatar" class="w-7 h-7 rounded-full overflow-hidden border border-groq-grayBorder bg-groq-avatar text-white flex items-center justify-center text-xs font-semibold shadow-xs hover:ring-2 hover:ring-[#f0523d]/30 transition focus:outline-none cursor-pointer">
-            <span id="user-avatar-initials">P</span>
-            <img id="user-avatar-img" class="w-full h-full object-cover hidden" alt="Profile" />
+    <!-- Desktop Sidebar Navigation (Visible on >= lg) -->
+    <div class="hidden lg:flex flex-col flex-1 min-h-0 overflow-y-auto px-2.5 py-3 gap-4">
+      <nav class="flex flex-col gap-4 text-xs font-medium">
+        <div class="space-y-0.5">
+          <div class="sidebar-group-title px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-groq-textSubtle">Test</div>
+          <button onclick="switchView('playground')" id="nav-playground" title="Playground" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="flask-conical" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">Playground</span>
           </button>
-          
-          <div id="user-dropdown-menu" class="hidden absolute right-0 top-full mt-2.5 w-64 bg-white border border-groq-grayBorder rounded-2xl shadow-2xl p-2 z-[60] text-xs font-sans">
+          <button onclick="switchView('secure')" id="nav-secure" title="Secure" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">Secure</span>
+          </button>
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="sidebar-group-title px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-groq-textSubtle">Observability</div>
+          <button onclick="switchView('dashboard')" id="nav-dashboard" title="Dashboard" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[#fff5f3] text-[#f0523d] font-semibold transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">Dashboard</span>
+          </button>
+          <button onclick="switchView('logs')" id="nav-logs" title="Usage Logs" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="scroll-text" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">Usage Logs</span>
+          </button>
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="sidebar-group-title px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-groq-textSubtle">Access</div>
+          <button onclick="switchView('keys')" id="nav-keys" title="API Keys" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">API Keys</span>
+          </button>
+          <button onclick="switchView('admin-invites')" id="nav-admin-invites" title="Admin Invites" class="nav-item hidden w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-purple-600 font-semibold hover:text-purple-800 hover:bg-purple-50 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="ticket" class="w-4 h-4 shrink-0 text-purple-600"></i>
+            <span class="sidebar-label">Admin Invites</span>
+          </button>
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="sidebar-group-title px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-groq-textSubtle">Resources</div>
+          <button onclick="switchView('docs')" id="nav-docs" title="Docs" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">Docs</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom: User Profile (Anchored to bottom of sidebar on lg+) -->
+    <div class="sidebar-footer-row hidden lg:flex items-center justify-between px-3 py-2.5 border-t border-gray-100 shrink-0 mt-auto">
+      <div id="user-profile-menu-container" class="relative hidden flex items-center gap-2 w-full min-w-0">
+        <button onclick="toggleUserDropdown(event)" id="btn-user-avatar" class="w-7 h-7 rounded-full overflow-hidden border border-groq-grayBorder bg-groq-avatar text-white flex items-center justify-center text-xs font-semibold shadow-xs hover:ring-2 hover:ring-[#f0523d]/30 transition focus:outline-none cursor-pointer shrink-0">
+          <span id="user-avatar-initials">P</span>
+          <img id="user-avatar-img" class="w-full h-full object-cover hidden" alt="Profile" />
+        </button>
+        <span class="sidebar-label text-xs font-medium text-groq-dark truncate">Account</span>
+
+        <div id="user-dropdown-menu" class="hidden absolute right-0 top-full mt-2.5 lg:left-full lg:right-auto lg:top-auto lg:bottom-0 lg:ml-2 lg:mt-0 w-64 bg-white border border-groq-grayBorder rounded-2xl shadow-2xl p-2 z-[60] text-xs font-sans">
             <div class="px-3 py-2 border-b border-gray-100">
               <div class="flex items-center justify-between gap-1.5 mb-1">
                 <p id="user-menu-name" class="font-semibold text-groq-dark truncate">User</p>
@@ -459,10 +530,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Mobile Sub-Header Navigation Strip (Visible on mobile screens < sm) -->
-    <div class="sm:hidden px-2 py-1.5 bg-[#fafafa] border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll">
+    <!-- Mobile / Tablet Sub-Header Navigation Strip (Visible on < lg) -->
+    <div class="lg:hidden px-2 py-1.5 bg-[#fafafa] border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll">
       <button onclick="switchView('playground')" id="nav-mobile-playground" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Playground</button>
       <button onclick="switchView('secure')" id="nav-mobile-secure" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Secure</button>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
@@ -4725,13 +4795,13 @@ console.log(data.choices[0].message.content);</div>
       if (targetView) targetView.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.remove('text-[#f0523d]', 'font-semibold');
+        btn.classList.remove('text-[#f0523d]', 'font-semibold', 'bg-[#fff5f3]');
         btn.classList.add('text-groq-textMuted');
       });
 
       const activeBtn = document.getElementById('nav-' + viewName);
       if (activeBtn) {
-        activeBtn.classList.add('text-[#f0523d]', 'font-semibold');
+        activeBtn.classList.add('text-[#f0523d]', 'font-semibold', 'bg-[#fff5f3]');
         activeBtn.classList.remove('text-groq-textMuted');
       }
 
@@ -11854,6 +11924,19 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       window.__spgRenderUsageLogs();
     })();
+
+    function toggleSidebarCollapse() {
+      const hdr = document.getElementById('global-header');
+      if (!hdr) return;
+      const collapsed = hdr.classList.toggle('spg-sidebar-collapsed');
+      try { localStorage.setItem('spg_sidebar_collapsed_v1', collapsed ? '1' : '0'); } catch (_e) {}
+    }
+    try {
+      if (localStorage.getItem('spg_sidebar_collapsed_v1') === '1') {
+        const hdr = document.getElementById('global-header');
+        if (hdr) hdr.classList.add('spg-sidebar-collapsed');
+      }
+    } catch (_e) {}
   </script>
 </body>
 </html>`;
