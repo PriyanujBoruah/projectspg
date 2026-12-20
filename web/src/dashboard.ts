@@ -2476,7 +2476,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     <!-- ======================================================================= -->
     <!-- VIEW 2b: API USAGE LOGS (Local Storage Telemetry — Cloud Ready) -->
     <!-- ======================================================================= -->
-    <div id="view-logs" class="view-panel hidden flex-1 bg-white px-4 sm:px-8 md:px-10 py-6 md:py-8 w-full max-w-[1440px] mx-auto overflow-visible md:overflow-y-auto space-y-6">
+    <div id="view-logs" class="view-panel hidden flex-1 bg-white px-6 sm:px-12 md:px-16 lg:px-20 py-8 md:py-12 w-full max-w-[1440px] mx-auto overflow-visible md:overflow-y-auto space-y-7">
       <!-- Header Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
