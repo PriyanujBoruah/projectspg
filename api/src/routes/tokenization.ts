@@ -93,11 +93,13 @@ tokenizationApp.post("/tokenize", async (c) => {
     const policyAction: "mask" | "block" | "audit_only" =
       rawAction === "block" || rawAction === "audit_only" ? rawAction : "mask";
 
+    const tokStart = performance.now();
     const tokenResult = tokenize(body.text, {
       customKeywords: combinedKeywords,
       mode: body.mode || "structural",
       categories,
     });
+    const engineLatencyMs = Math.round((performance.now() - tokStart) * 100) / 100;
     const sessionId = `sess_tok_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const executionCtx = getExecutionCtx(c);
     const siemConfig = resolveSiemConfigFromHeaders((n) => c.req.header(n));
@@ -134,8 +136,12 @@ tokenizationApp.post("/tokenize", async (c) => {
           entitiesCount: tokenResult.count,
           entitiesDetected: tokenResult.entitiesDetected,
           categoriesApplied: tokenResult.categoriesApplied,
+          engineLatencyMs,
         },
-        403
+        403,
+        {
+          "X-SPG-Engine-Ms": String(engineLatencyMs),
+        }
       );
     }
 
@@ -208,10 +214,12 @@ tokenizationApp.post("/tokenize", async (c) => {
         categoriesApplied: tokenResult.categoriesApplied,
         expiresAt,
         isEncrypted,
+        engineLatencyMs,
       },
       200,
       {
         "X-Kms-Status": isEncrypted ? "encrypted" : "active",
+        "X-SPG-Engine-Ms": String(engineLatencyMs),
       }
     );
   } catch (err: any) {
@@ -451,17 +459,24 @@ tokenizationApp.post("/tokenize/batch", async (c) => {
       executionCtx
     );
 
-    return c.json({
-      object: "tokenization_batch",
-      totalItems: body.items.length,
-      totalEntitiesDetected,
-      entityTypeCounts,
-      categoriesApplied: appliedCategories,
-      mode,
-      stateless,
-      processingTimeMs,
-      results,
-    });
+    return c.json(
+      {
+        object: "tokenization_batch",
+        totalItems: body.items.length,
+        totalEntitiesDetected,
+        entityTypeCounts,
+        categoriesApplied: appliedCategories,
+        mode,
+        stateless,
+        processingTimeMs,
+        engineLatencyMs: processingTimeMs,
+        results,
+      },
+      200,
+      {
+        "X-SPG-Engine-Ms": String(processingTimeMs),
+      }
+    );
   } catch (err: any) {
     return c.json(
       { error: { type: "invalid_request_error", message: err?.message || "Failed to process batch tokenization request." } },

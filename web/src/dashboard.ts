@@ -2478,7 +2478,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <th class="py-2.5 px-3">Mode / Policy</th>
                 <th class="py-2.5 px-3 text-right">Entities</th>
                 <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
-                <th class="py-2.5 px-3 text-right">Latency</th>
+                <th class="py-2.5 px-3 text-right">Latency (Eng / RTT)</th>
                 <th class="py-2.5 px-3 text-right">Status</th>
               </tr>
             </thead>
@@ -9650,9 +9650,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             });
             const tokData = await tokRes.json();
             const ms = Math.round(performance.now() - t0);
+            const engMsRaw = tokData && tokData.engineLatencyMs !== undefined
+              ? Number(tokData.engineLatencyMs)
+              : Number(tokRes.headers.get("X-SPG-Engine-Ms"));
+            const engMs = Number.isFinite(engMsRaw) && tokRes.headers.get("X-SPG-Engine-Ms") !== null || (tokData && tokData.engineLatencyMs !== undefined)
+              ? engMsRaw
+              : null;
 
             els.mStatus.textContent = String(tokRes.status);
-            els.mLatency.textContent = ms + " ms";
+            els.mLatency.textContent = engMs !== null ? (engMs + " ms engine · " + ms + " ms RTT") : (ms + " ms");
             if (typeof window.__spgRecordUsageLog === "function") {
               const _tokMap = buildTokenMapFromEntities(tokData, text);
               const _protTok = Object.values(_tokMap).reduce((a, v) => a + Math.max(1, Math.ceil(String(v || "").length / 4)), 0);
@@ -9665,6 +9671,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
                 totalTokens: Math.max(1, Math.ceil(text.length / 4)),
                 protectedTokens: _protTok || (tokData.entitiesCount || 0),
                 latencyMs: ms,
+                engineLatencyMs: engMs,
                 status: tokRes.status,
                 sessionId: tokData.sessionId || "",
                 categories: tokData.categoriesApplied || cats
@@ -10334,12 +10341,18 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           });
           const data = await res.json();
           const ms = Math.round(performance.now() - t0);
+          const secEngRaw = data && data.engineLatencyMs !== undefined
+            ? Number(data.engineLatencyMs)
+            : Number(res.headers.get("X-SPG-Engine-Ms"));
+          const secEngMs = (data && data.engineLatencyMs !== undefined) || res.headers.get("X-SPG-Engine-Ms") !== null
+            ? secEngRaw
+            : null;
 
           if (mStatus) mStatus.textContent = String(res.status);
           if (mStatusDot) {
             mStatusDot.className = "w-2 h-2 rounded-full shrink-0 " + (res.ok ? "bg-emerald-500" : (res.status === 403 ? "bg-amber-500" : "bg-red-500"));
           }
-          if (mLatency) mLatency.textContent = ms + " ms";
+          if (mLatency) mLatency.textContent = secEngMs !== null ? (secEngMs + " ms engine · " + ms + " ms RTT") : (ms + " ms");
           if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
           if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
           if (typeof window.__spgRecordUsageLog === "function") {
@@ -10354,6 +10367,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               totalTokens: Math.max(1, Math.ceil(text.length / 4)),
               protectedTokens: _secProtTok || (data.entitiesCount || 0),
               latencyMs: ms,
+              engineLatencyMs: secEngMs,
               status: res.status,
               sessionId: data.sessionId || "",
               categories: data.categoriesApplied || cats
@@ -11530,6 +11544,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           entitiesCount: Number(r.cnt || 0),
           totalTokens: Number(r.ttk || 0),
           protectedTokens: Number(r.ptk || 0),
+          engineLatencyMs: r.ems !== undefined ? Number(r.ems) : null,
           latencyMs: Number(r.ms || 0),
           status: Number(r.st || 200),
           sessionId: r.sid || "",
@@ -11571,6 +11586,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           ms: Number(entry.latencyMs || 0),
           st: Number(entry.status || 200)
         };
+        if (entry.engineLatencyMs !== null && entry.engineLatencyMs !== undefined && Number.isFinite(Number(entry.engineLatencyMs))) {
+          compact.ems = Math.round(Number(entry.engineLatencyMs) * 100) / 100;
+        }
         if (entry.sessionId) compact.sid = String(entry.sessionId).slice(0, 24);
         list.unshift(compact);
         saveLogs(list);
@@ -11644,7 +11662,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
               '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
               '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
-              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
+              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (r.engineLatencyMs !== null && r.engineLatencyMs !== undefined ? ('<span class="text-emerald-700 font-semibold">' + r.engineLatencyMs + ' ms</span> / ') : '') + (Number(r.latencyMs) || 0) + ' ms</td>' +
               '<td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
             '</tr>'
           );
@@ -11678,9 +11696,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const rows = getFilteredLogs();
           if (!rows.length) return;
           const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,totalTokens,protectedTokens,latencyMs,status,sessionId"];
+          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,totalTokens,protectedTokens,engineLatencyMs,latencyMs,status,sessionId"];
           rows.forEach((r) => {
-            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.totalTokens, r.protectedTokens, r.latencyMs, r.status, esc(r.sessionId)].join(","));
+            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.totalTokens, r.protectedTokens, r.engineLatencyMs ?? "", r.latencyMs, r.status, esc(r.sessionId)].join(","));
           });
           dlLogs(lines.join("\\n"), "projectspg-usage-logs.csv", "text/csv;charset=utf-8");
         });
