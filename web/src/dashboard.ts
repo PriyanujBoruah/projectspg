@@ -2478,7 +2478,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <th class="py-2.5 px-3">Mode / Policy</th>
                 <th class="py-2.5 px-3 text-right">Entities</th>
                 <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
-                <th class="py-2.5 px-3 text-right">Latency (Eng / RTT)</th>
+                <th class="py-2.5 px-3 text-right">Latency</th>
                 <th class="py-2.5 px-3 text-right">Status</th>
               </tr>
             </thead>
@@ -9658,7 +9658,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               : null;
 
             els.mStatus.textContent = String(tokRes.status);
-            els.mLatency.textContent = engMs !== null ? (engMs + " ms engine · " + ms + " ms RTT") : (ms + " ms");
+            els.mLatency.textContent = ms + " ms";
             if (typeof window.__spgRecordUsageLog === "function") {
               const _tokMap = buildTokenMapFromEntities(tokData, text);
               const _protTok = Object.values(_tokMap).reduce((a, v) => a + Math.max(1, Math.ceil(String(v || "").length / 4)), 0);
@@ -10352,7 +10352,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (mStatusDot) {
             mStatusDot.className = "w-2 h-2 rounded-full shrink-0 " + (res.ok ? "bg-emerald-500" : (res.status === 403 ? "bg-amber-500" : "bg-red-500"));
           }
-          if (mLatency) mLatency.textContent = secEngMs !== null ? (secEngMs + " ms engine · " + ms + " ms RTT") : (ms + " ms");
+          if (mLatency) mLatency.textContent = ms + " ms";
           if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
           if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
           if (typeof window.__spgRecordUsageLog === "function") {
@@ -11662,7 +11662,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
               '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
               '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
-              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (r.engineLatencyMs !== null && r.engineLatencyMs !== undefined ? ('<span class="text-emerald-700 font-semibold">' + r.engineLatencyMs + ' ms</span> / ') : '') + (Number(r.latencyMs) || 0) + ' ms</td>' +
+              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
               '<td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
             '</tr>'
           );
