@@ -2500,7 +2500,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       </div>
 
       <!-- Filter by Status Strip -->
-      <div class="flex items-center gap-2 flex-wrap py-3 border-y border-gray-100">
+      <div class="flex items-center justify-end gap-2 flex-wrap py-3 border-y border-gray-100">
         <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
         <div class="inline-flex items-center gap-1" id="logs-status-pills">
           <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
