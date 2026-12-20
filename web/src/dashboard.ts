@@ -2473,18 +2473,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <thead class="sticky top-0 bg-groq-grayBg border-b border-groq-grayBorder text-[10px] uppercase tracking-wider text-groq-textMuted">
               <tr>
                 <th class="py-2.5 px-3">Timestamp</th>
-                <th class="py-2.5 px-3">Source</th>
                 <th class="py-2.5 px-3">Endpoint</th>
-                <th class="py-2.5 px-3">Mode / Policy</th>
-                <th class="py-2.5 px-3">Compliance</th>
-                <th class="py-2.5 px-3 text-right">Entities</th>
                 <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
-                <th class="py-2.5 px-3 text-right">Latency</th>
                 <th class="py-2.5 px-3 text-right">Status</th>
               </tr>
             </thead>
             <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
-              <tr><td colspan="9" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+              <tr><td colspan="4" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
             </tbody>
           </table>
         </div>
@@ -11687,35 +11682,132 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (!tbody) return;
         const rows = getFilteredLogs();
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
           return;
         }
-        tbody.innerHTML = rows.map((r) => {
+        window.__spgVisibleLogRows = rows;
+        tbody.innerHTML = rows.map((r, idx) => {
           const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : "—";
           const stCls = r.status === 403
             ? "bg-amber-50 text-amber-700 border-amber-200"
             : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
-          const actTxt = r.policyAction === "block" ? "Block" : (r.policyAction === "audit_only" ? "Audit" : "Mask");
-          const modeLabel = (r.mode === "fpe" ? "FPE" : "Structural") + " · " + actTxt;
-          const compList = Array.isArray(r.compliances) && r.compliances.length ? r.compliances : [];
-          const compHtml = compList.length
-            ? compList.map((name) => '<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] mr-1">' + escapeHtml(name) + '</span>').join("")
-            : '<span class="text-groq-textMuted">—</span>';
           return (
-            '<tr class="hover:bg-groq-grayBg/60 transition-colors">' +
-              '<td class="py-2 px-3 text-groq-textMuted whitespace-nowrap">' + escapeHtml(ts) + '</td>' +
-              '<td class="py-2 px-3 font-medium text-groq-dark whitespace-nowrap">' + escapeHtml(r.source) + (r.model ? ' <span class="text-[10px] text-groq-textMuted">(' + escapeHtml(r.model) + ')</span>' : '') + '</td>' +
-              '<td class="py-2 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
-              '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
-              '<td class="py-2 px-3 whitespace-nowrap">' + compHtml + '</td>' +
-              '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
-              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
-              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
-              '<td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
+            '<tr data-log-idx="' + idx + '" class="hover:bg-groq-grayBg/70 transition-colors cursor-pointer" title="Click to view full log details">' +
+              '<td class="py-2.5 px-3 text-groq-textMuted whitespace-nowrap">' + escapeHtml(ts) + '</td>' +
+              '<td class="py-2.5 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
+              '<td class="py-2.5 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
+              '<td class="py-2.5 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
             '</tr>'
           );
         }).join("");
+
+        tbody.querySelectorAll("[data-log-idx]").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            const idx = Number(tr.getAttribute("data-log-idx"));
+            const rec = (window.__spgVisibleLogRows || [])[idx];
+            if (rec) openLogDetailModal(rec);
+          });
+        });
       };
+
+      const logModal = document.createElement("div");
+      logModal.id = "logs-detail-modal";
+      logModal.className = "fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4";
+      logModal.setAttribute("role", "dialog");
+      logModal.setAttribute("aria-modal", "true");
+      logModal.innerHTML =
+        '<div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col">' +
+          '<div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<h3 class="text-xs font-bold text-groq-dark">Request Log Details</h3>' +
+              '<span id="ld-status" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border">200</span>' +
+            '</div>' +
+            '<button id="ld-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="p-4 space-y-3 font-mono text-xs">' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Timestamp</div>' +
+                '<div id="ld-ts" class="text-groq-dark font-medium">—</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Source</div>' +
+                '<div id="ld-source" class="text-groq-dark font-semibold">—</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Endpoint</div>' +
+                '<div id="ld-endpoint" class="text-sky-700 font-medium">—</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Mode / Policy</div>' +
+                '<div id="ld-mode" class="text-groq-dark font-medium">—</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Entities</div>' +
+                '<div id="ld-entities" class="text-groq-dark font-bold">0</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Latency</div>' +
+                '<div id="ld-latency" class="text-groq-dark font-medium">0 ms</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Tokens (Tot / Prot)</div>' +
+                '<div id="ld-tokens" class="text-groq-dark font-medium">0 / 0</div>' +
+              '</div>' +
+              '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+                '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-0.5">Session ID</div>' +
+                '<div id="ld-session" class="text-groq-dark truncate">—</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-2.5">' +
+              '<div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1.5">Compliance</div>' +
+              '<div id="ld-compliance" class="flex flex-wrap gap-1.5">—</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(logModal);
+
+      function openLogDetailModal(r) {
+        const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : "—";
+        const actTxt = r.policyAction === "block" ? "Block" : (r.policyAction === "audit_only" ? "Audit" : "Mask");
+        const modeLabel = (r.mode === "fpe" ? "FPE" : "Structural") + " · " + actTxt;
+        const stCls = r.status === 403
+          ? "bg-amber-50 text-amber-700 border-amber-200"
+          : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
+
+        const stEl = document.getElementById("ld-status");
+        if (stEl) {
+          stEl.textContent = String(r.status);
+          stEl.className = "text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border " + stCls;
+        }
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt("ld-ts", ts);
+        setTxt("ld-source", (r.source || "Playground") + (r.model ? " (" + r.model + ")" : ""));
+        setTxt("ld-endpoint", r.endpoint || "/v1/tokenize");
+        setTxt("ld-mode", modeLabel);
+        setTxt("ld-entities", String(Number(r.entitiesCount) || 0));
+        setTxt("ld-latency", (Number(r.latencyMs) || 0) + " ms");
+        setTxt("ld-session", r.sessionId || "—");
+        const tokEl = document.getElementById("ld-tokens");
+        if (tokEl) {
+          tokEl.innerHTML = (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span>';
+        }
+        const compEl = document.getElementById("ld-compliance");
+        if (compEl) {
+          const compList = Array.isArray(r.compliances) && r.compliances.length ? r.compliances : [];
+          compEl.innerHTML = compList.length
+            ? compList.map((name) => '<span class="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px]">' + escapeHtml(name) + '</span>').join("")
+            : '<span class="text-groq-textMuted">—</span>';
+        }
+        logModal.classList.remove("hidden");
+      }
+
+      const ldCloseBtn = document.getElementById("ld-close-btn");
+      if (ldCloseBtn) ldCloseBtn.addEventListener("click", () => logModal.classList.add("hidden"));
+      logModal.addEventListener("click", (e) => { if (e.target === logModal) logModal.classList.add("hidden"); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !logModal.classList.contains("hidden")) logModal.classList.add("hidden");
+      });
 
       if (searchEl) searchEl.addEventListener("input", window.__spgRenderUsageLogs);
       if (epFilterEl) epFilterEl.addEventListener("change", window.__spgRenderUsageLogs);
