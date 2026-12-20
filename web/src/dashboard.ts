@@ -2523,9 +2523,24 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Filter Strip (AI Studio style: segmented pills left + dropdown/search right) -->
+      <!-- Filter Strip (AI Studio style: Group by + Filter by left, dropdown/search right) -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-groq-textMuted font-medium mr-0.5">Group by</span>
+            <div class="inline-flex items-center gap-1" id="logs-group-pills">
+              <button type="button" data-log-group="request" class="logs-grp-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
+                <span class="grp-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+                <span>Request</span>
+              </button>
+              <button type="button" data-log-group="endpoint" class="logs-grp-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+                <span class="grp-dot hidden w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+                <span>Endpoint</span>
+              </button>
+            </div>
+          </div>
+          <span class="hidden sm:inline text-gray-200 select-none">|</span>
+          <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
           <div class="inline-flex items-center gap-1" id="logs-status-pills">
             <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
@@ -2551,6 +2566,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <option value="blocked">403 Policy Blocked</option>
             <option value="error">Errors (4xx/5xx)</option>
           </select>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
@@ -11795,6 +11811,28 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         return top.concat(rest);
       }
 
+      let logsGroupBy = "request";
+
+      function setLogsGroupMode(mode) {
+        logsGroupBy = mode === "endpoint" ? "endpoint" : "request";
+        document.querySelectorAll(".logs-grp-pill").forEach((p) => {
+          const active = p.getAttribute("data-log-group") === logsGroupBy;
+          p.classList.toggle("active", active);
+          p.classList.toggle("bg-gray-100", active);
+          p.classList.toggle("text-groq-dark", active);
+          p.classList.toggle("text-groq-textMuted", !active);
+          const dot = p.querySelector(".grp-dot");
+          if (dot) dot.classList.toggle("hidden", !active);
+        });
+      }
+
+      document.querySelectorAll(".logs-grp-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          setLogsGroupMode(pill.getAttribute("data-log-group") || "request");
+          window.__spgRenderUsageLogs();
+        });
+      });
+
       window.__spgRenderUsageLogs = function () {
         const all = loadLogs();
         const totalTok = all.reduce((acc, r) => acc + (Number(r.totalTokens) || 0), 0);
@@ -11813,6 +11851,73 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         const pinnedIds = loadPinnedIds();
         if (!rows.length) {
           tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          return;
+        }
+        if (logsGroupBy === "endpoint") {
+          const groups = {};
+          rows.forEach((r) => {
+            const key = r.endpoint || "/v1/tokenize";
+            if (!groups[key]) {
+              groups[key] = {
+                endpoint: key,
+                count: 0,
+                entities: 0,
+                totalTokens: 0,
+                protectedTokens: 0,
+                latencySum: 0,
+                errors: 0,
+                latestTs: ""
+              };
+            }
+            const g = groups[key];
+            g.count += 1;
+            g.entities += Number(r.entitiesCount) || 0;
+            g.totalTokens += Number(r.totalTokens) || 0;
+            g.protectedTokens += Number(r.protectedTokens) || 0;
+            g.latencySum += Number(r.latencyMs) || 0;
+            if (r.status >= 400) g.errors += 1;
+            if (!g.latestTs || (r.timestamp && r.timestamp > g.latestTs)) g.latestTs = r.timestamp || "";
+          });
+          const gList = Object.values(groups).sort((a, b) => b.count - a.count);
+          tbody.innerHTML = gList.map((g) => {
+            const d = g.latestTs ? new Date(g.latestTs) : null;
+            const dateStr = d ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
+            const timeStr = d ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+            const avgMs = g.count ? Math.round(g.latencySum / g.count) : 0;
+            const stCls = g.errors > 0
+              ? "bg-amber-50 text-amber-700 border-amber-200"
+              : "bg-emerald-50 text-emerald-700 border-emerald-200";
+            const stTxt = g.errors > 0 ? (g.errors + (g.errors === 1 ? " err" : " errs")) : "All 2xx";
+            return (
+              '<tr data-log-grp-ep="' + escapeHtml(g.endpoint) + '" class="group hover:bg-gray-50/90 transition-colors cursor-pointer" title="Click to view individual requests for this endpoint">' +
+                '<td class="py-3.5 pr-4 whitespace-nowrap">' +
+                  '<div class="text-groq-dark font-medium">' + escapeHtml(dateStr) + '</div>' +
+                  '<div class="text-[11px] text-groq-textMuted font-mono">' + escapeHtml(timeStr) + ' · avg ' + avgMs + ' ms</div>' +
+                '</td>' +
+                '<td class="py-3.5 px-4 whitespace-nowrap">' +
+                  '<div class="text-[#2663ea] font-mono font-medium group-hover:underline">' + escapeHtml(g.endpoint) + '</div>' +
+                  '<div class="text-[11px] text-groq-textSubtle font-mono">' + g.count.toLocaleString() + (g.count === 1 ? " request" : " requests") + ' · ' + g.entities.toLocaleString() + ' entities</div>' +
+                '</td>' +
+                '<td class="py-3.5 px-4 text-right whitespace-nowrap font-mono">' +
+                  '<div class="text-groq-dark">' + g.totalTokens.toLocaleString() + ' / <span class="text-[#f0523d] font-semibold">' + g.protectedTokens.toLocaleString() + '</span></div>' +
+                  '<div class="text-[11px] text-groq-textSubtle">total / protected</div>' +
+                '</td>' +
+                '<td class="py-3.5 px-4 text-right whitespace-nowrap">' +
+                  '<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-mono font-semibold ' + stCls + '">' + stTxt + '</span>' +
+                '</td>' +
+                '<td class="py-3.5 pl-2 text-right whitespace-nowrap text-gray-300 group-hover:text-gray-500 transition text-sm">›</td>' +
+              '</tr>'
+            );
+          }).join("");
+
+          tbody.querySelectorAll("[data-log-grp-ep]").forEach((tr) => {
+            tr.addEventListener("click", () => {
+              const ep = tr.getAttribute("data-log-grp-ep") || "all";
+              if (epFilterEl) epFilterEl.value = ep;
+              setLogsGroupMode("request");
+              window.__spgRenderUsageLogs();
+            });
+          });
           return;
         }
         window.__spgVisibleLogRows = rows;
