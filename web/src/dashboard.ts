@@ -2476,83 +2476,113 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     <!-- ======================================================================= -->
     <!-- VIEW 2b: API USAGE LOGS (Local Storage Telemetry — Cloud Ready) -->
     <!-- ======================================================================= -->
-    <div id="view-logs" class="view-panel hidden border-t border-l border-r border-groq-grayBorder rounded-t-2xl bg-white mx-0 sm:mx-2 lg:mx-3 flex-1 p-3.5 sm:p-6 md:p-8 max-w-[1440px] w-full overflow-visible md:overflow-y-auto shadow-xs space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <h1 class="text-[17px] font-bold text-groq-dark tracking-tight">API Usage Logs</h1>
-            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">Local Storage</span>
-          </div>
-          <p class="text-xs text-groq-textMuted">Request history across Playground &amp; Secure scans stored locally in your browser (zero raw PII stored).</p>
+    <div id="view-logs" class="view-panel hidden flex-1 bg-white px-4 sm:px-8 md:px-10 py-6 md:py-8 w-full max-w-[1440px] mx-auto overflow-visible md:overflow-y-auto space-y-6">
+      <!-- Header Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Usage Logs</h1>
+          <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-gray-100 text-groq-textMuted">Local</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="logs-export-csv" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-xs font-mono text-groq-dark transition cursor-pointer">Export CSV</button>
-          <button id="logs-export-json" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-xs font-mono text-groq-dark transition cursor-pointer">Export JSON</button>
-          <button id="logs-clear-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-50 text-xs font-medium text-red-600 transition cursor-pointer">Clear Logs</button>
+          <button id="logs-export-csv" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-100 transition cursor-pointer inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+          <button id="logs-clear-btn" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-red-600 hover:bg-red-50 transition cursor-pointer inline-flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear</span>
+          </button>
+          <button id="logs-export-json" type="button" class="px-4 py-1.5 rounded-full bg-groq-dark hover:bg-black text-white text-xs font-medium transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+            <i data-lucide="braces" class="w-3.5 h-3.5"></i>
+            <span>Export JSON</span>
+          </button>
         </div>
       </div>
 
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 font-mono">
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Total Requests</div>
-          <div id="logs-stat-total" class="text-lg font-bold text-groq-dark">0</div>
+      <!-- Minimal Hairline KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-y-4 gap-x-6 py-4 border-y border-gray-100">
+        <div>
+          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Total Requests</div>
+          <div id="logs-stat-total" class="text-lg font-semibold text-groq-dark font-mono">0</div>
         </div>
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Total Tokens</div>
-          <div id="logs-stat-total-tokens" class="text-lg font-bold text-groq-dark">0</div>
+        <div>
+          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Total Tokens</div>
+          <div id="logs-stat-total-tokens" class="text-lg font-semibold text-groq-dark font-mono">0</div>
         </div>
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Protected Tokens</div>
-          <div id="logs-stat-protected-tokens" class="text-lg font-bold text-[#f0523d]">0</div>
+        <div>
+          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Protected Tokens</div>
+          <div id="logs-stat-protected-tokens" class="text-lg font-semibold text-[#f0523d] font-mono">0</div>
         </div>
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Avg Latency</div>
-          <div id="logs-stat-latency" class="text-lg font-bold text-groq-dark">—</div>
+        <div>
+          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Avg Latency</div>
+          <div id="logs-stat-latency" class="text-lg font-semibold text-groq-dark font-mono">—</div>
         </div>
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Blocked / Errors</div>
-          <div id="logs-stat-blocked" class="text-lg font-bold text-groq-dark">0</div>
+        <div>
+          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Blocked / Errors</div>
+          <div id="logs-stat-blocked" class="text-lg font-semibold text-groq-dark font-mono">0</div>
         </div>
       </div>
 
-      <!-- Filters -->
+      <!-- Filter Strip (AI Studio style: segmented pills left + dropdown/search right) -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <input id="logs-search" type="text" placeholder="Filter by endpoint, mode, policy, or status..." class="w-full sm:w-72 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-3 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="logs-endpoint-filter" class="bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">
-            <option value="all">All Endpoints</option>
-            <option value="/v1/tokenize">/v1/tokenize</option>
-            <option value="/v1/tokenize/batch">/v1/tokenize/batch</option>
-            <option value="/v1/chat/completions">/v1/chat/completions</option>
-            <option value="/v1/detokenize">/v1/detokenize</option>
-          </select>
-          <select id="logs-status-filter" class="bg-white border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d] cursor-pointer">
-            <option value="all">All Statuses</option>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
+          <div class="inline-flex items-center gap-1" id="logs-status-pills">
+            <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+              <span>All</span>
+            </button>
+            <button type="button" data-log-status="ok" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>2xx OK</span>
+            </button>
+            <button type="button" data-log-status="blocked" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>403 Blocked</span>
+            </button>
+            <button type="button" data-log-status="error" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span>Errors</span>
+            </button>
+          </div>
+          <select id="logs-status-filter" class="hidden" aria-hidden="true">
+            <option value="all" selected>All Statuses</option>
             <option value="ok">2xx Success</option>
             <option value="blocked">403 Policy Blocked</option>
             <option value="error">Errors (4xx/5xx)</option>
           </select>
         </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline text-xs text-groq-textMuted">Endpoint</span>
+            <select id="logs-endpoint-filter" class="bg-gray-50 hover:bg-gray-100 border border-gray-200/80 rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-gray-400 cursor-pointer transition">
+              <option value="all">All endpoints</option>
+              <option value="/v1/tokenize">/v1/tokenize</option>
+              <option value="/v1/tokenize/batch">/v1/tokenize/batch</option>
+              <option value="/v1/chat/completions">/v1/chat/completions</option>
+              <option value="/v1/detokenize">/v1/detokenize</option>
+            </select>
+          </div>
+          <input id="logs-search" type="text" placeholder="Search logs..." class="w-44 sm:w-52 bg-gray-50 border border-gray-200/80 rounded-lg px-3 py-1.5 text-xs text-groq-dark placeholder:text-groq-textSubtle focus:outline-none focus:bg-white focus:border-gray-400 transition" />
+        </div>
       </div>
 
-      <!-- Logs Table -->
-      <div class="border border-groq-grayBorder rounded-2xl overflow-hidden bg-white shadow-2xs">
-        <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
-          <table class="w-full text-left border-collapse text-xs font-mono">
-            <thead class="sticky top-0 bg-groq-grayBg border-b border-groq-grayBorder text-[10px] uppercase tracking-wider text-groq-textMuted">
-              <tr>
-                <th class="py-2.5 px-3">Timestamp</th>
-                <th class="py-2.5 px-3">Endpoint</th>
-                <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
-                <th class="py-2.5 px-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
-              <tr><td colspan="4" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <!-- Borderless Hairline Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="border-b border-gray-200/80 text-[11px] font-medium text-groq-textMuted">
+            <tr>
+              <th class="py-3 pr-4 font-medium">Timestamp</th>
+              <th class="py-3 px-4 font-medium">Endpoint</th>
+              <th class="py-3 px-4 font-medium text-right">Tokens (Tot / Prot)</th>
+              <th class="py-3 pl-4 font-medium text-right w-28">Status</th>
+            </tr>
+          </thead>
+          <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
+            <tr><td colspan="4" class="py-12 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -11757,16 +11787,32 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
         window.__spgVisibleLogRows = rows;
         tbody.innerHTML = rows.map((r, idx) => {
-          const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : "—";
+          const d = r.timestamp ? new Date(r.timestamp) : null;
+          const dateStr = d ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
+          const timeStr = d ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
           const stCls = r.status === 403
             ? "bg-amber-50 text-amber-700 border-amber-200"
             : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
           return (
-            '<tr data-log-idx="' + idx + '" class="hover:bg-groq-grayBg/70 transition-colors cursor-pointer" title="Click to view full log details">' +
-              '<td class="py-2.5 px-3 text-groq-textMuted whitespace-nowrap">' + escapeHtml(ts) + '</td>' +
-              '<td class="py-2.5 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
-              '<td class="py-2.5 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
-              '<td class="py-2.5 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
+            '<tr data-log-idx="' + idx + '" class="group hover:bg-gray-50/90 transition-colors cursor-pointer" title="Click to view full log details">' +
+              '<td class="py-3.5 pr-4 whitespace-nowrap">' +
+                '<div class="text-groq-dark font-medium">' + escapeHtml(dateStr) + '</div>' +
+                '<div class="text-[11px] text-groq-textMuted font-mono">' + escapeHtml(timeStr) + '</div>' +
+              '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap">' +
+                '<div class="text-[#2663ea] font-mono font-medium group-hover:underline">' + escapeHtml(r.endpoint) + '</div>' +
+                '<div class="text-[11px] text-groq-textSubtle">Click for details</div>' +
+              '</td>' +
+              '<td class="py-3.5 px-4 text-right whitespace-nowrap font-mono">' +
+                '<div class="text-groq-dark">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></div>' +
+                '<div class="text-[11px] text-groq-textSubtle">total / protected</div>' +
+              '</td>' +
+              '<td class="py-3.5 pl-4 text-right whitespace-nowrap">' +
+                '<span class="inline-flex items-center gap-1.5">' +
+                  '<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-mono font-semibold ' + stCls + '">' + r.status + '</span>' +
+                  '<span class="text-gray-300 group-hover:text-gray-500 transition text-sm leading-none">›</span>' +
+                '</span>' +
+              '</td>' +
             '</tr>'
           );
         }).join("");
@@ -11779,6 +11825,23 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           });
         });
       };
+
+      document.querySelectorAll(".logs-st-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const val = pill.getAttribute("data-log-status") || "all";
+          if (stFilterEl) stFilterEl.value = val;
+          document.querySelectorAll(".logs-st-pill").forEach((p) => {
+            const active = p === pill;
+            p.classList.toggle("active", active);
+            p.classList.toggle("bg-gray-100", active);
+            p.classList.toggle("text-groq-dark", active);
+            p.classList.toggle("text-groq-textMuted", !active);
+            const dot = p.querySelector(".pill-dot");
+            if (dot) dot.classList.toggle("hidden", !active);
+          });
+          window.__spgRenderUsageLogs();
+        });
+      });
 
       const logModal = document.createElement("div");
       logModal.id = "logs-detail-modal";
