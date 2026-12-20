@@ -2499,73 +2499,48 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Minimal Hairline KPI Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-y-4 gap-x-6 py-4 border-y border-gray-100">
-        <div>
-          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Total Requests</div>
-          <div id="logs-stat-total" class="text-lg font-semibold text-groq-dark font-mono">0</div>
+      <!-- Filter by Status Strip -->
+      <div class="flex items-center gap-2 flex-wrap py-3 border-y border-gray-100">
+        <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
+        <div class="inline-flex items-center gap-1" id="logs-status-pills">
+          <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
+            <span class="pill-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+            <span>All</span>
+          </button>
+          <button type="button" data-log-status="ok" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>2xx OK</span>
+          </button>
+          <button type="button" data-log-status="blocked" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>403 Blocked</span>
+          </button>
+          <button type="button" data-log-status="error" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+            <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
+            <span>Errors</span>
+          </button>
         </div>
-        <div>
-          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Total Tokens</div>
-          <div id="logs-stat-total-tokens" class="text-lg font-semibold text-groq-dark font-mono">0</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Protected Tokens</div>
-          <div id="logs-stat-protected-tokens" class="text-lg font-semibold text-[#f0523d] font-mono">0</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Avg Latency</div>
-          <div id="logs-stat-latency" class="text-lg font-semibold text-groq-dark font-mono">—</div>
-        </div>
-        <div>
-          <div class="text-[11px] font-medium text-groq-textMuted mb-0.5">Blocked / Errors</div>
-          <div id="logs-stat-blocked" class="text-lg font-semibold text-groq-dark font-mono">0</div>
-        </div>
+        <select id="logs-status-filter" class="hidden" aria-hidden="true">
+          <option value="all" selected>All Statuses</option>
+          <option value="ok">2xx Success</option>
+          <option value="blocked">403 Policy Blocked</option>
+          <option value="error">Errors (4xx/5xx)</option>
+        </select>
       </div>
 
-      <!-- Filter Strip (AI Studio style: Group by + Filter by left, dropdown/search right) -->
+      <!-- Group by + Endpoint & Search Strip -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 flex-wrap">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-groq-textMuted font-medium mr-0.5">Group by</span>
-            <div class="inline-flex items-center gap-1" id="logs-group-pills">
-              <button type="button" data-log-group="request" class="logs-grp-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
-                <span class="grp-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
-                <span>Request</span>
-              </button>
-              <button type="button" data-log-group="endpoint" class="logs-grp-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-                <span class="grp-dot hidden w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
-                <span>Endpoint</span>
-              </button>
-            </div>
-          </div>
-          <span class="hidden sm:inline text-gray-200 select-none">|</span>
-          <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs text-groq-textMuted font-medium mr-1">Filter by</span>
-          <div class="inline-flex items-center gap-1" id="logs-status-pills">
-            <button type="button" data-log-status="all" class="logs-st-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
-              <span class="pill-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
-              <span>All</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs text-groq-textMuted font-medium mr-0.5">Group by</span>
+          <div class="inline-flex items-center gap-1" id="logs-group-pills">
+            <button type="button" data-log-group="request" class="logs-grp-pill active px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-groq-dark inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="grp-dot w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+              <span>Request</span>
             </button>
-            <button type="button" data-log-status="ok" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>2xx OK</span>
+            <button type="button" data-log-group="endpoint" class="logs-grp-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
+              <span class="grp-dot hidden w-1.5 h-1.5 rounded-full bg-groq-dark"></span>
+              <span>Endpoint</span>
             </button>
-            <button type="button" data-log-status="blocked" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span>403 Blocked</span>
-            </button>
-            <button type="button" data-log-status="error" class="logs-st-pill px-3 py-1.5 rounded-full text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center gap-1.5 transition cursor-pointer">
-              <span class="pill-dot hidden w-1.5 h-1.5 rounded-full bg-red-500"></span>
-              <span>Errors</span>
-            </button>
-          </div>
-          <select id="logs-status-filter" class="hidden" aria-hidden="true">
-            <option value="all" selected>All Statuses</option>
-            <option value="ok">2xx Success</option>
-            <option value="blocked">403 Policy Blocked</option>
-            <option value="error">Errors (4xx/5xx)</option>
-          </select>
           </div>
         </div>
 
