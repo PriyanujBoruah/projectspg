@@ -2576,11 +2576,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <th class="py-3 pr-4 font-medium">Timestamp</th>
               <th class="py-3 px-4 font-medium">Endpoint</th>
               <th class="py-3 px-4 font-medium text-right">Tokens (Tot / Prot)</th>
-              <th class="py-3 pl-4 font-medium text-right w-28">Status</th>
+              <th class="py-3 px-4 font-medium text-right w-24">Status</th>
+              <th class="py-3 pl-2 font-medium text-right w-28"></th>
             </tr>
           </thead>
           <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
-            <tr><td colspan="4" class="py-12 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+            <tr><td colspan="5" class="py-12 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
           </tbody>
         </table>
       </div>
@@ -11750,12 +11751,31 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const exportCsvBtn = document.getElementById("logs-export-csv");
       const exportJsonBtn = document.getElementById("logs-export-json");
 
+      const PINNED_KEY = "spg_pinned_logs_v1";
+
+      function loadPinnedIds() {
+        try {
+          const raw = localStorage.getItem(PINNED_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch (_e) {
+          return new Set();
+        }
+      }
+
+      function savePinnedIds(set) {
+        try {
+          localStorage.setItem(PINNED_KEY, JSON.stringify(Array.from(set)));
+        } catch (_e) {}
+      }
+
       function getFilteredLogs() {
         const all = loadLogs();
+        const pinned = loadPinnedIds();
         const q = (searchEl && searchEl.value || "").toLowerCase().trim();
         const ep = (epFilterEl && epFilterEl.value) || "all";
         const st = (stFilterEl && stFilterEl.value) || "all";
-        return all.filter((r) => {
+        const filtered = all.filter((r) => {
           if (ep !== "all" && r.endpoint !== ep) return false;
           if (st === "ok" && (r.status < 200 || r.status >= 300)) return false;
           if (st === "blocked" && r.status !== 403) return false;
@@ -11766,6 +11786,13 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           }
           return true;
         });
+        const top = [];
+        const rest = [];
+        filtered.forEach((r) => {
+          if (pinned.has(r.id)) top.push(r);
+          else rest.push(r);
+        });
+        return top.concat(rest);
       }
 
       window.__spgRenderUsageLogs = function () {
@@ -11783,41 +11810,100 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
         if (!tbody) return;
         const rows = getFilteredLogs();
+        const pinnedIds = loadPinnedIds();
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
           return;
         }
         window.__spgVisibleLogRows = rows;
         tbody.innerHTML = rows.map((r, idx) => {
+          const isPinned = pinnedIds.has(r.id);
           const d = r.timestamp ? new Date(r.timestamp) : null;
           const dateStr = d ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
           const timeStr = d ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
           const stCls = r.status === 403
             ? "bg-amber-50 text-amber-700 border-amber-200"
             : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
+          const pinBtnCls = isPinned
+            ? "text-[#f0523d] bg-[#fff5f3] hover:bg-[#ffe8e3]"
+            : "text-groq-textMuted hover:text-groq-dark hover:bg-gray-100";
+          const rowBg = isPinned ? "bg-[#fffaf9] hover:bg-[#fff3f0]" : "hover:bg-gray-50/90";
           return (
-            '<tr data-log-idx="' + idx + '" class="group hover:bg-gray-50/90 transition-colors cursor-pointer" title="Click to view full log details">' +
+            '<tr data-log-idx="' + idx + '" class="group ' + rowBg + ' transition-colors cursor-pointer">' +
               '<td class="py-3.5 pr-4 whitespace-nowrap">' +
                 '<div class="text-groq-dark font-medium">' + escapeHtml(dateStr) + '</div>' +
                 '<div class="text-[11px] text-groq-textMuted font-mono">' + escapeHtml(timeStr) + '</div>' +
               '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap">' +
                 '<div class="text-[#2663ea] font-mono font-medium group-hover:underline">' + escapeHtml(r.endpoint) + '</div>' +
-                '<div class="text-[11px] text-groq-textSubtle font-mono">' + escapeHtml(r.id || "—") + '</div>' +
+                '<div class="text-[11px] text-groq-textSubtle font-mono flex items-center gap-1.5">' +
+                  '<span>' + escapeHtml(r.id || "—") + '</span>' +
+                  (isPinned ? '<span class="text-[9px] font-sans font-semibold text-[#f0523d] bg-[#fff5f3] border border-[#f0523d]/25 px-1.5 py-0.2 rounded-full">Pinned</span>' : '') +
+                '</div>' +
               '</td>' +
               '<td class="py-3.5 px-4 text-right whitespace-nowrap font-mono">' +
                 '<div class="text-groq-dark">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></div>' +
                 '<div class="text-[11px] text-groq-textSubtle">total / protected</div>' +
               '</td>' +
-              '<td class="py-3.5 pl-4 text-right whitespace-nowrap">' +
-                '<span class="inline-flex items-center gap-1.5">' +
-                  '<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-mono font-semibold ' + stCls + '">' + r.status + '</span>' +
-                  '<span class="text-gray-300 group-hover:text-gray-500 transition text-sm leading-none">›</span>' +
-                '</span>' +
+              '<td class="py-3.5 px-4 text-right whitespace-nowrap">' +
+                '<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-mono font-semibold ' + stCls + '">' + r.status + '</span>' +
+              '</td>' +
+              '<td class="py-3.5 pl-2 text-right whitespace-nowrap">' +
+                '<div class="inline-flex items-center justify-end gap-1">' +
+                  '<button type="button" data-log-copy="' + idx + '" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-groq-textMuted hover:text-groq-dark hover:bg-gray-100 transition cursor-pointer" title="Copy log JSON" aria-label="Copy log">' +
+                    '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>' +
+                  '</button>' +
+                  '<button type="button" data-log-pin="' + idx + '" class="w-7 h-7 rounded-lg inline-flex items-center justify-center transition cursor-pointer ' + pinBtnCls + '" title="' + (isPinned ? "Unpin log" : "Pin log to top") + '" aria-label="Pin log">' +
+                    '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="' + (isPinned ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>' +
+                  '</button>' +
+                  '<button type="button" data-log-open="' + idx + '" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-groq-textMuted hover:text-groq-dark hover:bg-gray-100 transition cursor-pointer" title="Open log details" aria-label="Open log details">' +
+                    '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>' +
+                  '</button>' +
+                '</div>' +
               '</td>' +
             '</tr>'
           );
         }).join("");
+
+        tbody.querySelectorAll("[data-log-copy]").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute("data-log-copy"));
+            const rec = (window.__spgVisibleLogRows || [])[idx];
+            if (!rec || !navigator.clipboard) return;
+            await navigator.clipboard.writeText(JSON.stringify(rec, null, 2));
+            const prev = btn.innerHTML;
+            btn.classList.add("text-emerald-600");
+            btn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("text-emerald-600");
+              btn.innerHTML = prev;
+            }, 1100);
+          });
+        });
+
+        tbody.querySelectorAll("[data-log-pin]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute("data-log-pin"));
+            const rec = (window.__spgVisibleLogRows || [])[idx];
+            if (!rec || !rec.id) return;
+            const set = loadPinnedIds();
+            if (set.has(rec.id)) set.delete(rec.id);
+            else set.add(rec.id);
+            savePinnedIds(set);
+            window.__spgRenderUsageLogs();
+          });
+        });
+
+        tbody.querySelectorAll("[data-log-open]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute("data-log-open"));
+            const rec = (window.__spgVisibleLogRows || [])[idx];
+            if (rec) openLogDetailModal(rec);
+          });
+        });
 
         tbody.querySelectorAll("[data-log-idx]").forEach((tr) => {
           tr.addEventListener("click", () => {
