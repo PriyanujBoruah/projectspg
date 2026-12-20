@@ -2423,14 +2423,18 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       </div>
 
       <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 font-mono">
         <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
           <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Total Requests</div>
           <div id="logs-stat-total" class="text-lg font-bold text-groq-dark">0</div>
         </div>
         <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
-          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Entities Protected</div>
-          <div id="logs-stat-entities" class="text-lg font-bold text-[#f0523d]">0</div>
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Total Tokens</div>
+          <div id="logs-stat-total-tokens" class="text-lg font-bold text-groq-dark">0</div>
+        </div>
+        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
+          <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Protected Tokens</div>
+          <div id="logs-stat-protected-tokens" class="text-lg font-bold text-[#f0523d]">0</div>
         </div>
         <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3.5">
           <div class="text-[10px] uppercase tracking-wider text-groq-textMuted mb-1">Avg Latency</div>
@@ -2473,12 +2477,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <th class="py-2.5 px-3">Endpoint</th>
                 <th class="py-2.5 px-3">Mode / Policy</th>
                 <th class="py-2.5 px-3 text-right">Entities</th>
+                <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
                 <th class="py-2.5 px-3 text-right">Latency</th>
                 <th class="py-2.5 px-3 text-right">Status</th>
               </tr>
             </thead>
             <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
-              <tr><td colspan="7" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+              <tr><td colspan="8" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
             </tbody>
           </table>
         </div>
@@ -9649,12 +9654,16 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             els.mStatus.textContent = String(tokRes.status);
             els.mLatency.textContent = ms + " ms";
             if (typeof window.__spgRecordUsageLog === "function") {
+              const _tokMap = buildTokenMapFromEntities(tokData, text);
+              const _protTok = Object.values(_tokMap).reduce((a, v) => a + Math.max(1, Math.ceil(String(v || "").length / 4)), 0);
               window.__spgRecordUsageLog({
                 source: "Playground",
                 endpoint: "/v1/tokenize",
                 mode: state.maskingMode,
                 policyAction: tokData.policyAction || window.__spgActivePolicyAction || "mask",
                 entitiesCount: tokData.entitiesCount || 0,
+                totalTokens: Math.max(1, Math.ceil(text.length / 4)),
+                protectedTokens: _protTok || (tokData.entitiesCount || 0),
                 latencyMs: ms,
                 status: tokRes.status,
                 sessionId: tokData.sessionId || "",
@@ -9768,12 +9777,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             els.mStatus.textContent = String(res.status);
             els.mLatency.textContent = ms + " ms";
             if (typeof window.__spgRecordUsageLog === "function") {
+              const _entCnt = Number(res.headers.get("x-privacy-entities-intercepted") || 0);
               window.__spgRecordUsageLog({
                 source: "Playground (BYOK)",
                 endpoint: "/v1/chat/completions",
                 mode: state.maskingMode,
                 policyAction: "mask",
-                entitiesCount: Number(res.headers.get("x-privacy-entities-intercepted") || 0),
+                entitiesCount: _entCnt,
+                totalTokens: Math.max(1, Math.ceil(text.length / 4)),
+                protectedTokens: _entCnt,
                 latencyMs: ms,
                 status: res.status,
                 sessionId: res.headers.get("x-privacy-session-id") || "",
@@ -10331,12 +10343,16 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (mMode) mMode.textContent = secState.maskingMode === "fpe" ? "FPE" : "Structural";
           if (jsonPre) jsonPre.textContent = JSON.stringify(data, null, 2);
           if (typeof window.__spgRecordUsageLog === "function") {
+            const _secTokMap = typeof window.__spgBuildTokenMap === "function" ? window.__spgBuildTokenMap(data, text) : {};
+            const _secProtTok = Object.values(_secTokMap).reduce((a, v) => a + Math.max(1, Math.ceil(String(v || "").length / 4)), 0);
             window.__spgRecordUsageLog({
               source: "Secure",
               endpoint: "/v1/tokenize",
               mode: secState.maskingMode,
               policyAction: data.policyAction || window.__spgActivePolicyAction || "mask",
               entitiesCount: data.entitiesCount || 0,
+              totalTokens: Math.max(1, Math.ceil(text.length / 4)),
+              protectedTokens: _secProtTok || (data.entitiesCount || 0),
               latencyMs: ms,
               status: res.status,
               sessionId: data.sessionId || "",
@@ -10832,12 +10848,16 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (bulkExportCsv) bulkExportCsv.disabled = bulkState.results.length === 0;
           if (bulkExportJson) bulkExportJson.disabled = bulkState.results.length === 0;
           if (typeof window.__spgRecordUsageLog === "function" && bulkState.results.length > 0) {
+            const _bulkTotalTok = bulkState.results.reduce((a, r) => a + Math.max(1, Math.ceil(String(r.originalText || "").length / 4)), 0);
+            const _bulkProtTok = bulkState.results.reduce((a, r) => a + Object.values(r.tokenMap || {}).reduce((s, v) => s + Math.max(1, Math.ceil(String(v || "").length / 4)), 0), 0);
             window.__spgRecordUsageLog({
               source: "Secure Bulk (" + bulkState.results.length + " items)",
               endpoint: "/v1/tokenize/batch",
               mode: secState.maskingMode,
               policyAction: "mask",
               entitiesCount: totalEntities,
+              totalTokens: _bulkTotalTok,
+              protectedTokens: _bulkProtTok || totalEntities,
               latencyMs: Math.round(performance.now() - startTs),
               status: 200,
               categories: categories
@@ -11508,6 +11528,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           mode: r.m === 1 ? "fpe" : "structural",
           policyAction: ACT_DEC[r.act] || "mask",
           entitiesCount: Number(r.cnt || 0),
+          totalTokens: Number(r.ttk || 0),
+          protectedTokens: Number(r.ptk || 0),
           latencyMs: Number(r.ms || 0),
           status: Number(r.st || 200),
           sessionId: r.sid || "",
@@ -11544,6 +11566,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           m: entry.mode === "fpe" ? 1 : 0,
           act: ACT_ENC[entry.policyAction] !== undefined ? ACT_ENC[entry.policyAction] : 0,
           cnt: Number(entry.entitiesCount || 0),
+          ttk: Number(entry.totalTokens || 0),
+          ptk: Number(entry.protectedTokens || 0),
           ms: Number(entry.latencyMs || 0),
           st: Number(entry.status || 200)
         };
@@ -11560,7 +11584,8 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const epFilterEl = document.getElementById("logs-endpoint-filter");
       const stFilterEl = document.getElementById("logs-status-filter");
       const statTotal = document.getElementById("logs-stat-total");
-      const statEntities = document.getElementById("logs-stat-entities");
+      const statTotalTokens = document.getElementById("logs-stat-total-tokens");
+      const statProtectedTokens = document.getElementById("logs-stat-protected-tokens");
       const statLatency = document.getElementById("logs-stat-latency");
       const statBlocked = document.getElementById("logs-stat-blocked");
       const clearBtn = document.getElementById("logs-clear-btn");
@@ -11587,19 +11612,21 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       window.__spgRenderUsageLogs = function () {
         const all = loadLogs();
-        const totalEnt = all.reduce((acc, r) => acc + (Number(r.entitiesCount) || 0), 0);
+        const totalTok = all.reduce((acc, r) => acc + (Number(r.totalTokens) || 0), 0);
+        const protTok = all.reduce((acc, r) => acc + (Number(r.protectedTokens) || 0), 0);
         const avgLat = all.length ? Math.round(all.reduce((acc, r) => acc + (Number(r.latencyMs) || 0), 0) / all.length) : null;
         const blockedOrErr = all.filter((r) => r.status >= 400).length;
 
         if (statTotal) statTotal.textContent = all.length.toLocaleString();
-        if (statEntities) statEntities.textContent = totalEnt.toLocaleString();
+        if (statTotalTokens) statTotalTokens.textContent = totalTok.toLocaleString();
+        if (statProtectedTokens) statProtectedTokens.textContent = protTok.toLocaleString();
         if (statLatency) statLatency.textContent = avgLat !== null ? avgLat + " ms" : "—";
         if (statBlocked) statBlocked.textContent = blockedOrErr.toLocaleString();
 
         if (!tbody) return;
         const rows = getFilteredLogs();
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
           return;
         }
         tbody.innerHTML = rows.map((r) => {
@@ -11616,6 +11643,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               '<td class="py-2 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
               '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
               '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
+              '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
               '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
               '<td class="py-2 px-3 text-right whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ' + stCls + '">' + r.status + '</span></td>' +
             '</tr>'
@@ -11650,9 +11678,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const rows = getFilteredLogs();
           if (!rows.length) return;
           const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,latencyMs,status,sessionId"];
+          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,totalTokens,protectedTokens,latencyMs,status,sessionId"];
           rows.forEach((r) => {
-            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.latencyMs, r.status, esc(r.sessionId)].join(","));
+            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.totalTokens, r.protectedTokens, r.latencyMs, r.status, esc(r.sessionId)].join(","));
           });
           dlLogs(lines.join("\\n"), "projectspg-usage-logs.csv", "text/csv;charset=utf-8");
         });
