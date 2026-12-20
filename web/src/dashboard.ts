@@ -11672,6 +11672,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         }
         const tsMs = typeof r.ts === "number" ? r.ts * 1000 : Date.now();
         return {
+          id: r.id || ("lg_" + (Number(r.ts) || 0).toString(36) + (Number(r.ms) || 0).toString(36)),
           timestamp: new Date(tsMs).toISOString(),
           source: SRC_DEC[r.src] || r.src || "Playground",
           endpoint: EP_DEC[r.ep] || r.ep || "/v1/tokenize",
@@ -11712,6 +11713,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       window.__spgRecordUsageLog = function (entry) {
         const list = loadRawLogs();
         const compact = {
+          id: "lg_" + Math.random().toString(36).slice(2, 10),
           ts: Math.floor(Date.now() / 1000),
           ep: EP_ENC[entry.endpoint] || entry.endpoint || "tok",
           src: encodeSource(entry.source),
@@ -11759,7 +11761,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (st === "blocked" && r.status !== 403) return false;
           if (st === "error" && r.status < 400) return false;
           if (q) {
-            const hay = [r.source, r.endpoint, r.mode, r.policyAction, (r.compliances || []).join(" "), r.status, r.model, r.sessionId].join(" ").toLowerCase();
+            const hay = [r.id, r.source, r.endpoint, r.mode, r.policyAction, (r.compliances || []).join(" "), r.status, r.model, r.sessionId].join(" ").toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -11801,7 +11803,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap">' +
                 '<div class="text-[#2663ea] font-mono font-medium group-hover:underline">' + escapeHtml(r.endpoint) + '</div>' +
-                '<div class="text-[11px] text-groq-textSubtle">Click for details</div>' +
+                '<div class="text-[11px] text-groq-textSubtle font-mono">' + escapeHtml(r.id || "—") + '</div>' +
               '</td>' +
               '<td class="py-3.5 px-4 text-right whitespace-nowrap font-mono">' +
                 '<div class="text-groq-dark">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></div>' +
@@ -11853,6 +11855,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           '<div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">' +
             '<div class="flex items-center gap-2 min-w-0">' +
               '<h3 class="text-xs font-bold text-groq-dark">Request Log Details</h3>' +
+              '<span id="ld-id" class="text-[10px] font-mono text-groq-textMuted bg-white border border-groq-grayBorder px-1.5 py-0.5 rounded cursor-pointer hover:text-groq-dark" title="Click to copy Log ID">—</span>' +
               '<span id="ld-status" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border">200</span>' +
             '</div>' +
             '<button id="ld-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>' +
@@ -11914,6 +11917,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           stEl.className = "text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border " + stCls;
         }
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt("ld-id", r.id || "—");
         setTxt("ld-ts", ts);
         setTxt("ld-source", (r.source || "Playground") + (r.model ? " (" + r.model + ")" : ""));
         setTxt("ld-endpoint", r.endpoint || "/v1/tokenize");
@@ -11937,6 +11941,17 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       const ldCloseBtn = document.getElementById("ld-close-btn");
       if (ldCloseBtn) ldCloseBtn.addEventListener("click", () => logModal.classList.add("hidden"));
+      const ldIdEl = document.getElementById("ld-id");
+      if (ldIdEl) {
+        ldIdEl.addEventListener("click", async () => {
+          const val = ldIdEl.textContent || "";
+          if (!val || val === "—" || !navigator.clipboard) return;
+          await navigator.clipboard.writeText(val);
+          const prev = val;
+          ldIdEl.textContent = "Copied!";
+          setTimeout(() => { ldIdEl.textContent = prev; }, 1000);
+        });
+      }
       logModal.addEventListener("click", (e) => { if (e.target === logModal) logModal.classList.add("hidden"); });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !logModal.classList.contains("hidden")) logModal.classList.add("hidden");
@@ -11969,9 +11984,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const rows = getFilteredLogs();
           if (!rows.length) return;
           const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-          const lines = ["timestamp,source,endpoint,mode,policyAction,compliances,entitiesCount,totalTokens,protectedTokens,engineLatencyMs,latencyMs,status,sessionId"];
+          const lines = ["logId,timestamp,source,endpoint,mode,policyAction,compliances,entitiesCount,totalTokens,protectedTokens,engineLatencyMs,latencyMs,status,sessionId"];
           rows.forEach((r) => {
-            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), esc((r.compliances || []).join(";")), r.entitiesCount, r.totalTokens, r.protectedTokens, r.engineLatencyMs ?? "", r.latencyMs, r.status, esc(r.sessionId)].join(","));
+            lines.push([esc(r.id), esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), esc((r.compliances || []).join(";")), r.entitiesCount, r.totalTokens, r.protectedTokens, r.engineLatencyMs ?? "", r.latencyMs, r.status, esc(r.sessionId)].join(","));
           });
           dlLogs(lines.join("\\n"), "projectspg-usage-logs.csv", "text/csv;charset=utf-8");
         });
