@@ -2476,6 +2476,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 <th class="py-2.5 px-3">Source</th>
                 <th class="py-2.5 px-3">Endpoint</th>
                 <th class="py-2.5 px-3">Mode / Policy</th>
+                <th class="py-2.5 px-3">Compliance</th>
                 <th class="py-2.5 px-3 text-right">Entities</th>
                 <th class="py-2.5 px-3 text-right">Tokens (Tot / Prot)</th>
                 <th class="py-2.5 px-3 text-right">Latency</th>
@@ -2483,7 +2484,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </tr>
             </thead>
             <tbody id="logs-table-body" class="divide-y divide-gray-100 text-groq-dark">
-              <tr><td colspan="8" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
+              <tr><td colspan="9" class="py-10 text-center text-groq-textMuted">No local API usage logs recorded yet. Run a scan in Playground or Secure.</td></tr>
             </tbody>
           </table>
         </div>
@@ -9674,7 +9675,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
                 engineLatencyMs: engMs,
                 status: tokRes.status,
                 sessionId: tokData.sessionId || "",
-                categories: tokData.categoriesApplied || cats
+                categories: cats
               });
             }
 
@@ -10370,7 +10371,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
               engineLatencyMs: secEngMs,
               status: res.status,
               sessionId: data.sessionId || "",
-              categories: data.categoriesApplied || cats
+              categories: cats
             });
           }
 
@@ -11520,6 +11521,43 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const SRC_DEC = { p: "Playground", pb: "Playground (BYOK)", s: "Secure", b: "Secure Bulk", a: "API" };
       const ACT_ENC = { mask: 0, block: 1, audit_only: 2 };
       const ACT_DEC = ["mask", "block", "audit_only"];
+      const PACK_ENC = {
+        global_privacy: "gp",
+        all: "all",
+        hipaa: "hp",
+        pci_dss: "pci",
+        soc2: "s2",
+        sg_mas: "mas",
+        sg_healthcare: "hcs",
+        gdpr: "gdpr",
+        sg_pdpa: "pdpa"
+      };
+      const PACK_DEC = {
+        gp: "Global Data Privacy",
+        all: "All Frameworks",
+        hp: "HIPAA",
+        pci: "PCI-DSS",
+        s2: "SOC 2",
+        mas: "SG MAS",
+        hcs: "SG HCSA",
+        gdpr: "GDPR",
+        pdpa: "SG PDPA"
+      };
+
+      function encodeCompliances(cats) {
+        if (!Array.isArray(cats) || !cats.length) return ["gp"];
+        const out = [];
+        cats.forEach((id) => {
+          const code = PACK_ENC[id];
+          if (code && out.indexOf(code) === -1) out.push(code);
+        });
+        return out.length ? out : ["gp"];
+      }
+
+      function decodeCompliances(codes) {
+        if (!Array.isArray(codes) || !codes.length) return [];
+        return codes.map((c) => PACK_DEC[c] || c);
+      }
 
       function encodeSource(src) {
         const s = String(src || "");
@@ -11533,7 +11571,10 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       function expandLog(r) {
         if (!r || typeof r !== "object") return null;
         // Backwards-compatible with older verbose records
-        if (r.endpoint && r.timestamp) return r;
+        if (r.endpoint && r.timestamp) {
+          if (!Array.isArray(r.compliances)) r.compliances = decodeCompliances(encodeCompliances(r.categories));
+          return r;
+        }
         const tsMs = typeof r.ts === "number" ? r.ts * 1000 : Date.now();
         return {
           timestamp: new Date(tsMs).toISOString(),
@@ -11541,6 +11582,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           endpoint: EP_DEC[r.ep] || r.ep || "/v1/tokenize",
           mode: r.m === 1 ? "fpe" : "structural",
           policyAction: ACT_DEC[r.act] || "mask",
+          compliances: decodeCompliances(r.c),
           entitiesCount: Number(r.cnt || 0),
           totalTokens: Number(r.ttk || 0),
           protectedTokens: Number(r.ptk || 0),
@@ -11580,6 +11622,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           src: encodeSource(entry.source),
           m: entry.mode === "fpe" ? 1 : 0,
           act: ACT_ENC[entry.policyAction] !== undefined ? ACT_ENC[entry.policyAction] : 0,
+          c: encodeCompliances(entry.categories),
           cnt: Number(entry.entitiesCount || 0),
           ttk: Number(entry.totalTokens || 0),
           ptk: Number(entry.protectedTokens || 0),
@@ -11621,7 +11664,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           if (st === "blocked" && r.status !== 403) return false;
           if (st === "error" && r.status < 400) return false;
           if (q) {
-            const hay = [r.source, r.endpoint, r.mode, r.policyAction, r.status, r.model, r.sessionId].join(" ").toLowerCase();
+            const hay = [r.source, r.endpoint, r.mode, r.policyAction, (r.compliances || []).join(" "), r.status, r.model, r.sessionId].join(" ").toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -11644,7 +11687,7 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (!tbody) return;
         const rows = getFilteredLogs();
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-groq-textMuted">No local API usage logs matching filter.</td></tr>';
           return;
         }
         tbody.innerHTML = rows.map((r) => {
@@ -11654,12 +11697,17 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             : (r.status >= 400 ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200");
           const actTxt = r.policyAction === "block" ? "Block" : (r.policyAction === "audit_only" ? "Audit" : "Mask");
           const modeLabel = (r.mode === "fpe" ? "FPE" : "Structural") + " · " + actTxt;
+          const compList = Array.isArray(r.compliances) && r.compliances.length ? r.compliances : [];
+          const compHtml = compList.length
+            ? compList.map((name) => '<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] mr-1">' + escapeHtml(name) + '</span>').join("")
+            : '<span class="text-groq-textMuted">—</span>';
           return (
             '<tr class="hover:bg-groq-grayBg/60 transition-colors">' +
               '<td class="py-2 px-3 text-groq-textMuted whitespace-nowrap">' + escapeHtml(ts) + '</td>' +
               '<td class="py-2 px-3 font-medium text-groq-dark whitespace-nowrap">' + escapeHtml(r.source) + (r.model ? ' <span class="text-[10px] text-groq-textMuted">(' + escapeHtml(r.model) + ')</span>' : '') + '</td>' +
               '<td class="py-2 px-3 text-sky-700 whitespace-nowrap">' + escapeHtml(r.endpoint) + '</td>' +
               '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(modeLabel) + '</td>' +
+              '<td class="py-2 px-3 whitespace-nowrap">' + compHtml + '</td>' +
               '<td class="py-2 px-3 text-right font-semibold">' + (Number(r.entitiesCount) || 0) + '</td>' +
               '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.totalTokens) || 0) + ' / <span class="text-[#f0523d] font-semibold">' + (Number(r.protectedTokens) || 0) + '</span></td>' +
               '<td class="py-2 px-3 text-right text-groq-textMuted whitespace-nowrap">' + (Number(r.latencyMs) || 0) + ' ms</td>' +
@@ -11696,9 +11744,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
           const rows = getFilteredLogs();
           if (!rows.length) return;
           const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-          const lines = ["timestamp,source,endpoint,mode,policyAction,entitiesCount,totalTokens,protectedTokens,engineLatencyMs,latencyMs,status,sessionId"];
+          const lines = ["timestamp,source,endpoint,mode,policyAction,compliances,entitiesCount,totalTokens,protectedTokens,engineLatencyMs,latencyMs,status,sessionId"];
           rows.forEach((r) => {
-            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), r.entitiesCount, r.totalTokens, r.protectedTokens, r.engineLatencyMs ?? "", r.latencyMs, r.status, esc(r.sessionId)].join(","));
+            lines.push([esc(r.timestamp), esc(r.source), esc(r.endpoint), esc(r.mode), esc(r.policyAction), esc((r.compliances || []).join(";")), r.entitiesCount, r.totalTokens, r.protectedTokens, r.engineLatencyMs ?? "", r.latencyMs, r.status, esc(r.sessionId)].join(","));
           });
           dlLogs(lines.join("\\n"), "projectspg-usage-logs.csv", "text/csv;charset=utf-8");
         });
