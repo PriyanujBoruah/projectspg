@@ -2216,7 +2216,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(250px,300px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+            <div class="px-4 pt-3.5 pb-1 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
                 <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
                 <span>Raw Input Prompt</span>
@@ -2273,7 +2273,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
           <!-- 2. Secured Output (Zero Raw PII) -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
+            <div class="px-4 pt-3.5 pb-1 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
                 <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
                 <span class="truncate">Secured Output (Zero Raw PII)</span>
