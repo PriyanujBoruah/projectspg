@@ -2216,12 +2216,17 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(250px,300px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 pt-3.5 pb-1 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark">
-                <span class="w-5 h-5 rounded-md bg-[#fff5f3] border border-[#f0523d]/30 text-[#f0523d] inline-flex items-center justify-center text-[11px] font-bold">1</span>
-                <span>Raw Input Prompt</span>
+            <div class="px-4 pt-4 pb-1 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-[#fff5f3] text-[#f0523d] inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="file-input" class="w-[18px] h-[18px]"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[14px] font-medium text-groq-dark leading-tight truncate">Raw Input Prompt</div>
+                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Untrusted input</div>
+                </div>
               </div>
-              <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
+              <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted shrink-0">0 chars</span>
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
               <textarea id="sec-raw-input" class="flex-1 min-h-[215px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
@@ -2273,10 +2278,15 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
           <!-- 2. Secured Output (Zero Raw PII) -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
-            <div class="px-4 pt-3.5 pb-1 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-xs font-bold text-groq-dark min-w-0">
-                <span class="w-5 h-5 rounded-md bg-sky-50 border border-sky-200 text-sky-600 inline-flex items-center justify-center text-[11px] font-bold shrink-0">2</span>
-                <span class="truncate">Secured Output (Zero Raw PII)</span>
+            <div class="px-4 pt-4 pb-1 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[14px] font-medium text-groq-dark leading-tight truncate">Secured Output</div>
+                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Zero raw PII</div>
+                </div>
               </div>
               <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
             </div>
