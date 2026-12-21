@@ -2184,19 +2184,25 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
         <!-- Compliance & Utility Controls -->
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
-            <div id="sec-pack-dropdown" class="relative">
-              <button id="sec-pack-dropdown-btn" type="button" class="bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1.5 flex items-center gap-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
-                <span id="sec-pack-summary">Global Data Privacy</span>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
-              </button>
-              <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
-                <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
-                  <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+          <div class="flex items-center gap-3 flex-wrap min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="sec-custom-keywords" class="text-xs text-groq-textMuted font-medium shrink-0">Keywords</label>
+              <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-56 sm:w-64 bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200/80 rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-gray-400 transition" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
+              <div id="sec-pack-dropdown" class="relative">
+                <button id="sec-pack-dropdown-btn" type="button" class="bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1.5 flex items-center gap-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
+                  <span id="sec-pack-summary">Global Data Privacy</span>
+                  <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
+                </button>
+                <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                  <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
+                    <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+                  </div>
+                  <div id="sec-pack-grid" class="space-y-0.5"></div>
                 </div>
-                <div id="sec-pack-grid" class="space-y-0.5"></div>
               </div>
             </div>
           </div>
@@ -2220,11 +2226,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-              <textarea id="sec-raw-input" class="flex-1 min-h-[190px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
-              <div class="flex items-center gap-2">
-                <label for="sec-custom-keywords" class="text-[11px] font-medium text-groq-textMuted shrink-0">Keywords</label>
-                <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="flex-1 min-w-0 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-              </div>
+              <textarea id="sec-raw-input" class="flex-1 min-h-[215px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
               <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
                 <button id="sec-run-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
                   <span>Scan &amp; Secure</span>
