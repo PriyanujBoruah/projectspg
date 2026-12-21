@@ -2116,83 +2116,80 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     <!-- ======================================================================= -->
     <!-- VIEW 1B: SECURE (Prompt Redaction & PII Security Testing Tab)           -->
     <!-- ======================================================================= -->
-    <div id="view-secure" class="view-panel hidden border-t border-l border-r border-groq-grayBorder rounded-t-2xl bg-white mx-0 sm:mx-2 lg:mx-3 flex-1 flex flex-col overflow-x-hidden overflow-y-visible lg:overflow-hidden shadow-xs w-full sm:w-auto min-w-0 max-w-full">
-      <!-- Sub-Toolbar -->
-      <div class="h-auto min-h-[54px] py-2 sm:py-0 border-b border-groq-grayBorder bg-white px-2 sm:px-4 flex flex-wrap items-center justify-between gap-2 shrink-0 w-full min-w-0 max-w-full">
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
-          <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">Secure</h2>
-          <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security Testing</span>
-          <span class="hidden sm:inline text-gray-200 select-none">|</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Compliance:</span>
-            <div id="sec-pack-dropdown" class="relative">
-              <button id="sec-pack-dropdown-btn" type="button" class="bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1 flex items-center gap-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                <span id="sec-pack-summary">Global Data Privacy</span>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
-              </button>
-              <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
-                <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
-                  <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+    <div id="view-secure" class="view-panel hidden flex-1 bg-white overflow-x-hidden overflow-y-auto w-full min-w-0 max-w-full">
+      <!-- Full-Width Security Testing Workspace -->
+      <section class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-6 md:py-10 space-y-6 bg-white min-w-0">
+        <!-- Row 1: Open Page Header (aligned with Usage Logs) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Secure</h1>
+            <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button id="sec-org-policy-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
+              <span id="sec-org-policy-label">Policy: Enterprise Default</span>
+            </button>
+            <button id="sec-siem-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
+              <span id="sec-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+              <span id="sec-siem-label">SIEM: Off</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="sec-single-workspace" class="space-y-4">
+        <!-- Row 2: Single Compact Controls Strip -->
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 flex-wrap min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
+              <div id="sec-pack-dropdown" class="relative">
+                <button id="sec-pack-dropdown-btn" type="button" class="bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-2 py-1.5 flex items-center gap-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
+                  <span id="sec-pack-summary">Global Data Privacy</span>
+                  <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
+                </button>
+                <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                  <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
+                    <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
+                  </div>
+                  <div id="sec-pack-grid" class="space-y-0.5"></div>
                 </div>
-                <div id="sec-pack-grid" class="space-y-0.5"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
+              <span class="text-xs text-groq-textMuted font-medium">Masking</span>
+              <div class="inline-flex bg-gray-50 border border-gray-200/80 rounded-lg p-0.5 gap-0.5">
+                <button type="button" class="sec-seg-btn active px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-mode="structural">Structural</button>
+                <button type="button" class="sec-seg-btn px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="sec-preset-select" class="text-xs text-groq-textMuted font-medium">Preset</label>
+              <div class="relative">
+                <select id="sec-preset-select" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
+                  <option value="pii" selected>Mixed PII + Card</option>
+                  <option value="patient">Patient Record</option>
+                  <option value="singapore">Singapore PDPA / NRIC</option>
+                  <option value="healthcare">Healthcare / HIPAA</option>
+                  <option value="sql">SQL / Code (FPE)</option>
+                  <option value="secrets">API Keys &amp; Secrets</option>
+                </select>
+                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
               </div>
             </div>
           </div>
-          <span class="hidden sm:inline text-gray-200 select-none">|</span>
-          <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Masking:</span>
-            <div class="inline-flex bg-groq-grayBg border border-groq-grayBorder rounded-lg p-0.5 gap-0.5">
-              <button type="button" class="sec-seg-btn active px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-mode="structural">Structural</button>
-              <button type="button" class="sec-seg-btn px-2 py-0.5 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
-            </div>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <button id="sec-org-policy-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
-            <span id="sec-org-policy-label">Policy: Enterprise Default</span>
-          </button>
-          <button id="sec-siem-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 shadow-2xs transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
-            <span id="sec-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
-            <span id="sec-siem-label">SIEM: Off</span>
-          </button>
-          <div class="flex items-center gap-1.5">
-            <label for="sec-custom-keywords" class="hidden md:inline text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Keywords:</label>
-            <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-40 sm:w-52 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Full-Width Security Testing Workspace -->
-      <section class="flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto bg-white min-w-0">
-        <div id="sec-single-workspace" class="space-y-4">
-        <!-- Preset + Copy Strip -->
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-2 shrink-0">
-            <label for="sec-preset-select" class="text-[11px] font-bold uppercase tracking-wider text-groq-textMuted">Preset:</label>
-            <div class="relative">
-              <select id="sec-preset-select" class="appearance-none bg-white border border-groq-grayBorder hover:border-gray-300 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-[#f0523d] cursor-pointer">
-                <option value="pii" selected>Mixed PII + Card</option>
-                <option value="patient">Patient Record</option>
-                <option value="singapore">Singapore PDPA / NRIC</option>
-                <option value="healthcare">Healthcare / HIPAA</option>
-                <option value="sql">SQL / Code (FPE)</option>
-                <option value="secrets">API Keys &amp; Secrets</option>
-              </select>
-              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
-            </div>
-          </div>
-
-          <button id="sec-copy-sanitized-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-mono font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy secured prompt">
+          <button id="sec-copy-sanitized-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy secured prompt">
             <i data-lucide="copy" class="w-3 h-3 text-sky-600"></i>
             <span>Copy Secured Prompt</span>
           </button>
         </div>
 
         <!-- Compact Security Telemetry Bar -->
-        <div class="bg-groq-grayBg border border-groq-grayBorder rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono">
+        <div class="bg-gray-50/80 border border-gray-200/70 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
             <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
               <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
@@ -2225,7 +2222,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(280px,340px)_1fr] items-stretch gap-3 lg:gap-0">
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(250px,300px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
           <section class="bg-white border border-groq-grayBorder rounded-2xl shadow-2xs flex flex-col min-h-[340px]">
             <div class="px-4 py-3 border-b border-groq-grayBorder flex items-center justify-between gap-2">
@@ -2236,7 +2233,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted">0 chars</span>
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
-              <textarea id="sec-raw-input" class="flex-1 min-h-[215px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
+              <textarea id="sec-raw-input" class="flex-1 min-h-[190px] w-full bg-groq-grayBg border border-groq-grayBorder rounded-xl p-3 font-mono text-xs leading-relaxed text-groq-dark resize-none focus:outline-none focus:border-[#f0523d]" placeholder="Paste any prompt, log, or document to verify PII & secret redaction...">Hi, I am John Carter (john.carter@acme.io), SSN 123-45-6789. Please charge Visa 4532-0151-9988-1234 for ProjectApollo onboarding.</textarea>
+              <div class="flex items-center gap-2">
+                <label for="sec-custom-keywords" class="text-[11px] font-medium text-groq-textMuted shrink-0">Keywords</label>
+                <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="flex-1 min-w-0 bg-groq-grayBg border border-groq-grayBorder rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-[#f0523d]" />
+              </div>
               <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
                 <button id="sec-run-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#f0523d] hover:bg-[#e0422d] text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 flex items-center gap-1.5">
                   <span>Scan &amp; Secure</span>
