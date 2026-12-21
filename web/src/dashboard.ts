@@ -2152,31 +2152,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <div id="sec-single-workspace" class="space-y-4">
-        <!-- Row 2: Single Compact Controls Strip -->
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-3 flex-wrap min-w-0">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <label for="sec-preset-select" class="text-xs text-groq-textMuted font-medium">Preset</label>
-              <div class="relative">
-                <select id="sec-preset-select" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
-                  <option value="pii" selected>Mixed PII + Card</option>
-                  <option value="patient">Patient Record</option>
-                  <option value="singapore">Singapore PDPA / NRIC</option>
-                  <option value="healthcare">Healthcare / HIPAA</option>
-                  <option value="sql">SQL / Code (FPE)</option>
-                  <option value="secrets">API Keys &amp; Secrets</option>
-                </select>
-                <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-2 pointer-events-none"></i>
-              </div>
-            </div>
-          </div>
-
-          <button id="sec-copy-sanitized-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50 text-groq-dark text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy secured prompt">
-            <i data-lucide="copy" class="w-3 h-3 text-sky-600"></i>
-            <span>Copy Secured Prompt</span>
-          </button>
-        </div>
-
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
         <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(250px,300px)_1fr] items-stretch gap-3 lg:gap-0">
           <!-- 1. Raw Input Prompt -->
@@ -2249,8 +2224,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
               <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
             </div>
-            <div class="p-3.5 flex-1 flex flex-col min-h-0">
-              <div id="sec-sanitized-output" class="flex-1 min-h-[255px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Click "Scan &amp; Secure" to verify which entities are detected and masked...</div>
+            <div class="p-3.5 flex-1 flex flex-col gap-3 min-h-0">
+              <div id="sec-sanitized-output" class="flex-1 min-h-[215px] max-h-[320px] overflow-auto bg-[#f8fafc] border border-slate-200 rounded-xl p-3 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">Click "Scan &amp; Secure" to verify which entities are detected and masked...</div>
+              <div class="pt-1 flex items-center justify-end gap-2 shrink-0">
+                <button id="sec-copy-sanitized-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-groq-grayBorder hover:bg-groq-grayBg text-groq-dark text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Copy secured prompt">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-600"></i>
+                  <span>Copy Secured Prompt</span>
+                </button>
+              </div>
             </div>
           </section>
         </div>
