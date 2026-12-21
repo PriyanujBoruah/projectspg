@@ -2118,7 +2118,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     <!-- ======================================================================= -->
     <div id="view-secure" class="view-panel hidden flex-1 bg-white overflow-x-hidden overflow-y-auto w-full min-w-0 max-w-full">
       <!-- Full-Width Security Testing Workspace -->
-      <section class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-6 md:py-10 space-y-6 bg-white min-w-0">
+      <section class="w-full max-w-[1440px] mx-auto px-6 sm:px-12 md:px-16 lg:px-20 py-8 md:py-12 space-y-7 bg-white min-w-0">
         <!-- Row 1: Open Page Header (aligned with Usage Logs) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
