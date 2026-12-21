@@ -2184,11 +2184,11 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
         <!-- Compliance & Utility Controls -->
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-3 flex-wrap min-w-0">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <label for="sec-custom-keywords" class="text-xs text-groq-textMuted font-medium shrink-0">Keywords</label>
-              <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-56 sm:w-64 bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200/80 rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-gray-400 transition" />
-            </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label for="sec-custom-keywords" class="text-xs text-groq-textMuted font-medium shrink-0">Keywords</label>
+            <input id="sec-custom-keywords" type="text" placeholder="Custom keywords (comma-separated)" class="w-56 sm:w-64 bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200/80 rounded-lg px-2.5 py-1.5 text-xs text-groq-dark focus:outline-none focus:border-gray-400 transition" />
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap shrink-0">
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
               <div id="sec-pack-dropdown" class="relative">
@@ -2196,7 +2196,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   <span id="sec-pack-summary">Global Data Privacy</span>
                   <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle shrink-0"></i>
                 </button>
-                <div id="sec-pack-dropdown-menu" class="hidden absolute left-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
+                <div id="sec-pack-dropdown-menu" class="hidden absolute right-0 top-full mt-1.5 z-40 w-64 bg-white border border-groq-grayBorder rounded-xl shadow-lg p-1.5 space-y-0.5">
                   <div class="px-2 py-1 flex items-center justify-between border-b border-gray-100 mb-1">
                     <span class="text-[10px] font-semibold uppercase tracking-wider text-groq-textMuted">Compliance Packs</span>
                     <span class="text-[9px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Global Active</span>
@@ -2205,8 +2205,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
             <button id="sec-info-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Last Scan Info" aria-label="Last Scan Info">
               <i data-lucide="info" class="w-4 h-4"></i>
             </button>
