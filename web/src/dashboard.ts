@@ -385,8 +385,189 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       #global-header.spg-sidebar-collapsed #sidebar-collapse-icon {
         transform: rotate(180deg);
       }
+      #global-header.spg-sidebar-collapsed #theme-toggle-btn {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    /* ========================================================================= */
+    /* Dark Mode Palette (toggled via html.dark, persisted in spg_theme_v1)      */
+    /* ========================================================================= */
+    html.dark {
+      color-scheme: dark;
+    }
+    html.dark,
+    html.dark body {
+      background-color: #0b0f17 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark #global-header {
+      background-color: #0f1623 !important;
+      border-color: #1f2b3d !important;
+    }
+    html.dark .bg-white,
+    html.dark .bg-white\/95,
+    html.dark .bg-white\/90,
+    html.dark .bg-white\/80 {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-\[\#fafafa\],
+    html.dark .bg-\[\#f8fafc\],
+    html.dark .bg-\[\#f3f4f6\],
+    html.dark .bg-groq-grayBg,
+    html.dark .bg-gray-50,
+    html.dark .bg-gray-50\/80,
+    html.dark .bg-gray-50\/90,
+    html.dark .bg-gray-50\/70,
+    html.dark .bg-gray-50\/60,
+    html.dark .bg-slate-50 {
+      background-color: #172030 !important;
+    }
+    html.dark .bg-gray-100,
+    html.dark .bg-gray-100\/90,
+    html.dark .bg-gray-100\/80,
+    html.dark .bg-gray-200\/70,
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    html.dark .hover\:bg-gray-50:hover,
+    html.dark .hover\:bg-gray-50\/70:hover,
+    html.dark .hover\:bg-gray-100:hover,
+    html.dark .hover\:bg-gray-100\/80:hover,
+    html.dark .hover\:bg-gray-200\/70:hover,
+    html.dark .hover\:bg-groq-grayBg:hover {
+      background-color: #243044 !important;
+    }
+    html.dark .border-gray-100,
+    html.dark .border-gray-200,
+    html.dark .border-gray-200\/70,
+    html.dark .border-gray-200\/80,
+    html.dark .border-gray-200\/90,
+    html.dark .border-gray-300,
+    html.dark .border-slate-200,
+    html.dark .border-slate-300,
+    html.dark .border-groq-grayBorder {
+      border-color: #263244 !important;
+    }
+    html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    html.dark .text-groq-dark,
+    html.dark .text-gray-950,
+    html.dark .text-gray-900,
+    html.dark .text-gray-800,
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-groq-textMuted,
+    html.dark .text-gray-700,
+    html.dark .text-gray-600,
+    html.dark .text-gray-500,
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-groq-textSubtle,
+    html.dark .text-gray-400,
+    html.dark .text-slate-400 {
+      color: #64748b !important;
+    }
+    html.dark .text-gray-300 {
+      color: #334155 !important;
+    }
+    html.dark .hover\:text-groq-dark:hover {
+      color: #ffffff !important;
+    }
+    html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    html.dark textarea,
+    html.dark select {
+      background-color: #0f1623 !important;
+      border-color: #263244 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark select option {
+      background-color: #0f1623;
+      color: #f1f5f9;
+    }
+    html.dark .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .bg-sky-50 {
+      background-color: rgba(14, 165, 233, 0.14) !important;
+    }
+    html.dark .border-sky-200,
+    html.dark .border-sky-200\/70 {
+      border-color: rgba(14, 165, 233, 0.35) !important;
+    }
+    html.dark .text-sky-700,
+    html.dark .text-sky-800 {
+      color: #7dd3fc !important;
+    }
+    html.dark .bg-\[\#fff5f3\],
+    html.dark .bg-orange-50 {
+      background-color: rgba(240, 82, 61, 0.15) !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    html.dark .border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .text-amber-900,
+    html.dark .text-amber-800 {
+      color: #fcd34d !important;
+    }
+    html.dark .bg-purple-50 {
+      background-color: rgba(168, 85, 247, 0.14) !important;
+    }
+    html.dark .border-purple-200 {
+      border-color: rgba(168, 85, 247, 0.35) !important;
+    }
+    html.dark .text-purple-700 {
+      color: #d8b4fe !important;
+    }
+    html.dark .bg-red-50 {
+      background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    html.dark .border-red-200 {
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    html.dark .text-red-700,
+    html.dark .text-red-800 {
+      color: #fca5a5 !important;
+    }
+    html.dark .shadow-2xs,
+    html.dark .shadow-xs,
+    html.dark .shadow-lg,
+    html.dark .shadow-xl,
+    html.dark .shadow-2xl {
+      box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.dark .bg-groq-avatar {
+      background-color: #334155 !important;
     }
   </style>
+  <script>
+    try {
+      if (localStorage.getItem('spg_theme_v1') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (_e) {}
+  </script>
 </head>
 
 <body class="min-h-screen flex flex-col lg:flex-row bg-white text-groq-dark antialiased overflow-y-auto overflow-x-hidden w-full max-w-full selection:bg-[#f0523d]/20 selection:text-[#f0523d]">
@@ -428,9 +609,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <i id="sidebar-collapse-icon" data-lucide="panel-left-close" class="w-4 h-4 transition-transform duration-200"></i>
       </button>
 
-      <!-- Tablet Inline Nav (sm..lg) -->
-      <div class="hidden sm:flex lg:hidden items-center gap-4 text-xs">
-        <span class="text-groq-textMuted text-[11px]">Use mobile strip or widen window</span>
+      <!-- Mobile / Tablet Theme Toggle -->
+      <div class="flex lg:hidden items-center gap-2 shrink-0">
+        <button id="theme-toggle-btn-mobile" type="button" onclick="toggleDarkMode()" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center transition cursor-pointer" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <svg class="spg-theme-icon-moon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="spg-theme-icon-sun hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
       </div>
     </div>
 
@@ -483,8 +667,15 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       </nav>
     </div>
 
-    <!-- Bottom: User Profile (Anchored to bottom of sidebar on lg+) -->
-    <div class="sidebar-footer-row hidden lg:flex items-center justify-between px-3 py-2.5 border-t border-gray-100 shrink-0 mt-auto">
+    <!-- Bottom: Theme Toggle & User Profile (Anchored to bottom of sidebar on lg+) -->
+    <div class="hidden lg:block px-2.5 pt-2 pb-1 border-t border-gray-100 shrink-0 mt-auto">
+      <button id="theme-toggle-btn" type="button" onclick="toggleDarkMode()" title="Toggle Dark Mode" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+        <svg class="spg-theme-icon-moon w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="spg-theme-icon-sun hidden w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <span id="theme-toggle-label" class="sidebar-label">Dark mode</span>
+      </button>
+    </div>
+    <div class="sidebar-footer-row hidden lg:flex items-center justify-between px-3 py-2.5 border-t border-gray-100 shrink-0">
       <div id="user-profile-menu-container" class="relative hidden flex items-center gap-2 w-full min-w-0">
         <button onclick="toggleUserDropdown(event)" id="btn-user-avatar" class="w-7 h-7 rounded-full overflow-hidden border border-groq-grayBorder bg-groq-avatar text-white flex items-center justify-center text-xs font-semibold shadow-xs hover:ring-2 hover:ring-[#f0523d]/30 transition focus:outline-none cursor-pointer shrink-0">
           <span id="user-avatar-initials">P</span>
@@ -12464,6 +12655,20 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
 
       window.__spgRenderUsageLogs();
     })();
+
+    function syncThemeToggleUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('.spg-theme-icon-moon').forEach((el) => el.classList.toggle('hidden', isDark));
+      document.querySelectorAll('.spg-theme-icon-sun').forEach((el) => el.classList.toggle('hidden', !isDark));
+      const lbl = document.getElementById('theme-toggle-label');
+      if (lbl) lbl.textContent = isDark ? 'Light mode' : 'Dark mode';
+    }
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('spg_theme_v1', isDark ? 'dark' : 'light'); } catch (_e) {}
+      syncThemeToggleUI();
+    }
+    syncThemeToggleUI();
 
     function toggleSidebarCollapse() {
       const hdr = document.getElementById('global-header');
