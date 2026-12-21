@@ -2291,6 +2291,49 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </section>
         </div>
+
+        <!-- Example Test Presets (3x2 grid) -->
+        <div class="pt-3 space-y-2.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-groq-textMuted">Or Open an Example</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button type="button" data-preset="pii" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">Mixed PII + Card</span>
+            </button>
+            <button type="button" data-preset="patient" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">Patient Record</span>
+            </button>
+            <button type="button" data-preset="singapore" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">Singapore PDPA / NRIC</span>
+            </button>
+            <button type="button" data-preset="healthcare" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">Healthcare / HIPAA</span>
+            </button>
+            <button type="button" data-preset="sql" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="code-2" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">SQL / Code (FPE)</span>
+            </button>
+            <button type="button" data-preset="secrets" class="sec-preset-card group flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:bg-gray-50/70 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg bg-gray-100/90 group-hover:bg-gray-200/70 inline-flex items-center justify-center text-groq-textMuted shrink-0 transition">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[13px] font-medium text-groq-dark truncate">API Keys &amp; Secrets</span>
+            </button>
+          </div>
+        </div>
         </div>
 
         <!-- Secure Settings Modal Popup -->
@@ -10615,27 +10658,40 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         });
       });
 
-      if (presetSel) {
-        presetSel.addEventListener("change", () => {
-          const p = SEC_PRESETS[presetSel.value];
-          if (!p) return;
-          rawInput.value = p.text;
-          if (customKw) customKw.value = p.keywords || "";
-          secState.selectedPacks = new Set(p.packs || ["all"]);
-          secState.maskingMode = p.mode || "structural";
-          document.querySelectorAll(".sec-seg-btn").forEach((b) => {
-            const active = b.getAttribute("data-mode") === secState.maskingMode;
-            b.classList.toggle("active", active);
-            b.classList.toggle("bg-white", active);
-            b.classList.toggle("text-[#f0523d]", active);
-            b.classList.toggle("font-semibold", active);
-            b.classList.toggle("shadow-2xs", active);
-            b.classList.toggle("text-groq-textMuted", !active);
-          });
-          renderSecPacks();
-          updateSecBytes();
+      function applySecPreset(key) {
+        const p = SEC_PRESETS[key];
+        if (!p) return;
+        rawInput.value = p.text;
+        if (customKw) customKw.value = p.keywords || "";
+        secState.selectedPacks = new Set(p.packs || ["all"]);
+        secState.maskingMode = p.mode || "structural";
+        document.querySelectorAll(".sec-seg-btn").forEach((b) => {
+          const active = b.getAttribute("data-mode") === secState.maskingMode;
+          b.classList.toggle("active", active);
+          b.classList.toggle("bg-white", active);
+          b.classList.toggle("text-[#f0523d]", active);
+          b.classList.toggle("font-semibold", active);
+          b.classList.toggle("shadow-2xs", active);
+          b.classList.toggle("text-groq-textMuted", !active);
         });
+        document.querySelectorAll(".sec-preset-card").forEach((card) => {
+          const isActive = card.getAttribute("data-preset") === key;
+          card.classList.toggle("border-[#f0523d]/40", isActive);
+          card.classList.toggle("bg-[#fff5f3]/60", isActive);
+          card.classList.toggle("border-gray-200/90", !isActive);
+          card.classList.toggle("bg-white", !isActive);
+        });
+        renderSecPacks();
+        updateSecBytes();
       }
+      if (presetSel) {
+        presetSel.addEventListener("change", () => applySecPreset(presetSel.value));
+      }
+      document.querySelectorAll(".sec-preset-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          applySecPreset(card.getAttribute("data-preset") || "");
+        });
+      });
 
       rawInput.addEventListener("input", updateSecBytes);
       rawInput.addEventListener("keydown", (e) => {
