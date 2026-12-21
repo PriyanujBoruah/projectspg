@@ -2170,6 +2170,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </div>
               </div>
             </div>
+            <button id="sec-settings-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Security Settings" aria-label="Security Settings">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
 
@@ -2200,9 +2203,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           <div class="flex items-center gap-2 shrink-0">
             <button id="sec-info-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Last Scan Info" aria-label="Last Scan Info">
               <i data-lucide="info" class="w-4 h-4"></i>
-            </button>
-            <button id="sec-settings-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Security Settings" aria-label="Security Settings">
-              <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
