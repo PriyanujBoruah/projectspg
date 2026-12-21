@@ -2126,6 +2126,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <button id="sec-info-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Last Scan Info" aria-label="Last Scan Info">
+              <i data-lucide="info" class="w-4 h-4"></i>
+            </button>
             <button id="sec-settings-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Security Settings" aria-label="Security Settings">
               <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
@@ -2293,40 +2296,50 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
 
-              <!-- Last Scan Telemetry -->
-              <div class="pt-4 border-t border-gray-100 space-y-2">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-groq-textMuted">Last Scan Telemetry</div>
-                <div class="bg-gray-50/80 border border-gray-200/70 rounded-xl px-3.5 py-2.5 space-y-2.5 text-[11px] font-mono">
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
-                    <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
-                      <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
-                      <span id="sec-m-status">—</span>
-                    </span>
-                    <span class="text-gray-300 select-none">|</span>
-                    <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
-                      <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
-                      <span>masked</span>
-                      <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
-                    </span>
-                    <span class="text-gray-300 select-none">|</span>
-                    <span class="inline-flex items-center gap-1 text-groq-textMuted">
-                      <span>Scan Latency:</span>
-                      <span id="sec-m-latency" class="font-semibold text-groq-dark">—</span>
-                    </span>
-                    <span class="text-gray-300 select-none">|</span>
-                    <span class="inline-flex items-center gap-1 text-groq-textMuted">
-                      <span>Mode:</span>
-                      <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
-                    </span>
-                  </div>
-                  <div class="pt-2 border-t border-gray-200/70 flex items-center justify-between gap-2">
-                    <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
-                    <button id="sec-json-open-btn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[10px] font-medium text-groq-dark transition cursor-pointer shadow-2xs">
-                      <i data-lucide="braces" class="w-3 h-3 text-groq-textMuted"></i>
-                      <span>Raw JSON</span>
-                    </button>
-                  </div>
+        <!-- Secure Info Modal Popup -->
+        <div id="sec-info-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sec-info-modal-title">
+          <div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-lg flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-groq-grayBorder flex items-center justify-between gap-2 bg-groq-grayBg/60">
+              <div class="flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-groq-textMuted"></i>
+                <h3 id="sec-info-modal-title" class="text-xs font-bold text-groq-dark">Last Scan Telemetry</h3>
+              </div>
+              <button id="sec-info-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>
+            </div>
+            <div class="p-5">
+              <div class="bg-gray-50/80 border border-gray-200/70 rounded-xl px-3.5 py-2.5 space-y-2.5 text-[11px] font-mono">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                  <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
+                    <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+                    <span id="sec-m-status">—</span>
+                  </span>
+                  <span class="text-gray-300 select-none">|</span>
+                  <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
+                    <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
+                    <span>masked</span>
+                    <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
+                  </span>
+                  <span class="text-gray-300 select-none">|</span>
+                  <span class="inline-flex items-center gap-1 text-groq-textMuted">
+                    <span>Scan Latency:</span>
+                    <span id="sec-m-latency" class="font-semibold text-groq-dark">—</span>
+                  </span>
+                  <span class="text-gray-300 select-none">|</span>
+                  <span class="inline-flex items-center gap-1 text-groq-textMuted">
+                    <span>Mode:</span>
+                    <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
+                  </span>
+                </div>
+                <div class="pt-2 border-t border-gray-200/70 flex items-center justify-between gap-2">
+                  <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
+                  <button id="sec-json-open-btn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[10px] font-medium text-groq-dark transition cursor-pointer shadow-2xs">
+                    <i data-lucide="braces" class="w-3 h-3 text-groq-textMuted"></i>
+                    <span>Raw JSON</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -10314,6 +10327,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const mEntitiesPill = document.getElementById("sec-m-entities-pill");
       const mLatency = document.getElementById("sec-m-latency");
       const mMode = document.getElementById("sec-m-mode");
+      const infoModal = document.getElementById("sec-info-modal");
+      const infoOpenBtn = document.getElementById("sec-info-btn");
+      const infoCloseBtn = document.getElementById("sec-info-close-btn");
       const settingsModal = document.getElementById("sec-settings-modal");
       const settingsOpenBtn = document.getElementById("sec-settings-btn");
       const settingsCloseBtn = document.getElementById("sec-settings-close-btn");
@@ -10615,6 +10631,26 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             span.textContent = "Copied!";
             setTimeout(() => { span.textContent = "Copy Secured Prompt"; }, 1200);
           }
+        });
+      }
+      if (infoOpenBtn && infoModal) {
+        infoOpenBtn.addEventListener("click", () => {
+          infoModal.classList.remove("hidden");
+        });
+      }
+      if (infoCloseBtn && infoModal) {
+        infoCloseBtn.addEventListener("click", () => {
+          infoModal.classList.add("hidden");
+        });
+      }
+      if (infoModal) {
+        infoModal.addEventListener("click", (e) => {
+          if (e.target === infoModal) infoModal.classList.add("hidden");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || infoModal.classList.contains("hidden")) return;
+          if (jsonModal && !jsonModal.classList.contains("hidden")) return;
+          infoModal.classList.add("hidden");
         });
       }
       if (settingsOpenBtn && settingsModal) {
