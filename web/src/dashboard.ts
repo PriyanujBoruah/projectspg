@@ -2126,12 +2126,49 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap shrink-0">
-            <div class="relative shrink-0">
-              <select id="sec-test-mode-select" aria-label="Test Mode" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
-                <option value="prompt" selected>Prompt Test</option>
-                <option value="bulk">Bulk Test</option>
-              </select>
-              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <div id="sec-test-mode-dropdown" class="relative shrink-0">
+              <button id="sec-test-mode-btn" type="button" aria-haspopup="listbox" aria-expanded="false" class="h-8 px-3 rounded-full bg-gray-100/90 hover:bg-gray-200/70 border border-gray-200/90 text-groq-dark text-xs font-medium inline-flex items-center gap-1.5 focus:outline-none cursor-pointer transition">
+                <i id="sec-test-mode-icon" data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                <span id="sec-test-mode-label">Prompt Test</span>
+                <svg id="sec-test-mode-chevron" class="w-3.5 h-3.5 text-groq-textMuted shrink-0 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="sec-test-mode-menu" role="listbox" class="hidden absolute right-0 top-full mt-2 z-40 w-[316px] bg-white border border-gray-200/90 rounded-2xl shadow-xl p-2">
+                <div class="px-2.5 pt-1 pb-2 flex items-center justify-between text-[11px] text-groq-textMuted">
+                  <span class="font-medium">Test Mode</span>
+                  <span class="font-mono text-[10px]">endpoint</span>
+                </div>
+                <div class="space-y-1">
+                  <button type="button" role="option" data-test-mode="prompt" aria-selected="true" class="sec-test-mode-opt w-full text-left rounded-xl px-3 py-2.5 bg-gray-50/90 hover:bg-gray-100/80 transition cursor-pointer">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[13px] font-semibold text-groq-dark">Prompt Test</span>
+                          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70">Default</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-groq-textMuted mt-0.5">POST /v1/tokenize</div>
+                        <div class="text-[11px] text-groq-textMuted leading-snug mt-1">Inspect a single prompt with live token-by-token privacy tracing and raw JSON output.</div>
+                      </div>
+                      <svg class="sec-test-mode-check w-4 h-4 text-sky-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </div>
+                  </button>
+                  <button type="button" role="option" data-test-mode="bulk" aria-selected="false" class="sec-test-mode-opt w-full text-left rounded-xl px-3 py-2.5 hover:bg-gray-50 transition cursor-pointer">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[13px] font-semibold text-groq-dark">Bulk Test</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-groq-textMuted mt-0.5">POST /v1/tokenize/batch</div>
+                        <div class="text-[11px] text-groq-textMuted leading-snug mt-1">Scan up to 10,000 items across text, CSV, JSON, or JSONL with auto-detected format.</div>
+                      </div>
+                      <svg class="sec-test-mode-check hidden w-4 h-4 text-sky-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </div>
+                  </button>
+                </div>
+                <div class="mt-2 pt-2.5 pb-1 px-2.5 border-t border-gray-100 flex items-start gap-2 text-[11px] text-groq-textMuted leading-snug">
+                  <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                  <span>Both modes run against your active Compliance pack and masking policy.</span>
+                </div>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
@@ -10697,13 +10734,49 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const BULK_CHUNK_SIZE = 250;
       const singleWorkspace = document.getElementById("sec-single-workspace");
       const bulkWorkspace = document.getElementById("sec-bulk-workspace");
-      const testModeSelect = document.getElementById("sec-test-mode-select");
-      if (testModeSelect && singleWorkspace && bulkWorkspace) {
-        testModeSelect.addEventListener("change", () => {
-          const isBulk = testModeSelect.value === "bulk";
-          singleWorkspace.classList.toggle("hidden", isBulk);
-          bulkWorkspace.classList.toggle("hidden", !isBulk);
-          if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+      const testModeDropdown = document.getElementById("sec-test-mode-dropdown");
+      const testModeBtn = document.getElementById("sec-test-mode-btn");
+      const testModeMenu = document.getElementById("sec-test-mode-menu");
+      const testModeLabel = document.getElementById("sec-test-mode-label");
+      const testModeChevron = document.getElementById("sec-test-mode-chevron");
+      const testModeOpts = document.querySelectorAll(".sec-test-mode-opt");
+      function setTestModeOpen(open) {
+        if (!testModeMenu || !testModeBtn) return;
+        testModeMenu.classList.toggle("hidden", !open);
+        testModeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (testModeChevron) testModeChevron.style.transform = open ? "rotate(180deg)" : "";
+      }
+      function applyTestMode(mode) {
+        const isBulk = mode === "bulk";
+        if (singleWorkspace) singleWorkspace.classList.toggle("hidden", isBulk);
+        if (bulkWorkspace) bulkWorkspace.classList.toggle("hidden", !isBulk);
+        if (testModeLabel) testModeLabel.textContent = isBulk ? "Bulk Test" : "Prompt Test";
+        testModeOpts.forEach((opt) => {
+          const active = opt.getAttribute("data-test-mode") === mode;
+          opt.setAttribute("aria-selected", active ? "true" : "false");
+          opt.classList.toggle("bg-gray-50/90", active);
+          const chk = opt.querySelector(".sec-test-mode-check");
+          if (chk) chk.classList.toggle("hidden", !active);
+        });
+        setTestModeOpen(false);
+        if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+      }
+      if (testModeBtn && testModeMenu) {
+        testModeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setTestModeOpen(testModeMenu.classList.contains("hidden"));
+        });
+        testModeOpts.forEach((opt) => {
+          opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            applyTestMode(opt.getAttribute("data-test-mode") || "prompt");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if (testModeDropdown && !testModeDropdown.contains(e.target)) setTestModeOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !testModeMenu.classList.contains("hidden")) setTestModeOpen(false);
         });
       }
       const bulkInput = document.getElementById("sec-bulk-input");
