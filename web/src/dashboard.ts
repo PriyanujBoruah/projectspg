@@ -2125,14 +2125,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Secure</h1>
             <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
           </div>
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <button id="sec-org-policy-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
-              <span id="sec-org-policy-label">Policy: Enterprise Default</span>
-            </button>
-            <button id="sec-siem-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
-              <span id="sec-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
-              <span id="sec-siem-label">SIEM: Off</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="sec-settings-btn" type="button" class="w-8 h-8 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-groq-textMuted hover:text-groq-dark hover:bg-gray-50 inline-flex items-center justify-center transition cursor-pointer shrink-0" title="Security Settings" aria-label="Security Settings">
+              <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -2158,14 +2153,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0" title="Masking Mode (x-tokenization-mode)">
-              <span class="text-xs text-groq-textMuted font-medium">Masking</span>
-              <div class="inline-flex bg-gray-50 border border-gray-200/80 rounded-lg p-0.5 gap-0.5">
-                <button type="button" class="sec-seg-btn active px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-mode="structural">Structural</button>
-                <button type="button" class="sec-seg-btn px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
-              </div>
-            </div>
-
             <div class="flex items-center gap-1.5 shrink-0">
               <label for="sec-preset-select" class="text-xs text-groq-textMuted font-medium">Preset</label>
               <div class="relative">
@@ -2186,39 +2173,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <i data-lucide="copy" class="w-3 h-3 text-sky-600"></i>
             <span>Copy Secured Prompt</span>
           </button>
-        </div>
-
-        <!-- Compact Security Telemetry Bar -->
-        <div class="bg-gray-50/80 border border-gray-200/70 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-[11px] font-mono">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
-            <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
-              <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
-              <span id="sec-m-status">—</span>
-            </span>
-            <span class="text-gray-300 select-none">|</span>
-            <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
-              <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
-              <span>masked</span>
-              <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
-            </span>
-            <span class="text-gray-300 select-none">|</span>
-            <span class="inline-flex items-center gap-1 text-groq-textMuted">
-              <span>Scan Latency:</span>
-              <span id="sec-m-latency" class="font-semibold text-groq-dark">—</span>
-            </span>
-            <span class="text-gray-300 select-none">|</span>
-            <span class="inline-flex items-center gap-1 text-groq-textMuted">
-              <span>Mode:</span>
-              <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
-            <button id="sec-json-open-btn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[10px] font-medium text-groq-dark transition cursor-pointer shadow-2xs">
-              <i data-lucide="braces" class="w-3 h-3 text-groq-textMuted"></i>
-              <span>Raw JSON</span>
-            </button>
-          </div>
         </div>
 
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
@@ -2300,6 +2254,85 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         </div>
 
         <!-- Raw /v1/tokenize JSON Modal -->
+        <!-- Secure Settings Modal Popup -->
+        <div id="sec-settings-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sec-settings-modal-title">
+          <div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-lg flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-groq-grayBorder flex items-center justify-between gap-2 bg-groq-grayBg/60">
+              <div class="flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4 text-groq-textMuted"></i>
+                <h3 id="sec-settings-modal-title" class="text-xs font-bold text-groq-dark">Secure Tab Settings</h3>
+              </div>
+              <button id="sec-settings-close-btn" type="button" class="w-7 h-7 rounded-lg bg-white border border-groq-grayBorder hover:bg-gray-50 text-groq-textMuted hover:text-groq-dark inline-flex items-center justify-center text-sm font-semibold transition cursor-pointer" aria-label="Close">×</button>
+            </div>
+            <div class="p-5 space-y-5">
+              <!-- Policies & SIEM -->
+              <div class="space-y-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-groq-textMuted">Policies &amp; SIEM</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="sec-org-policy-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Manage Saved Organization Policies (localStorage)">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#f0523d]"></i>
+                    <span id="sec-org-policy-label">Policy: Enterprise Default</span>
+                  </button>
+                  <button id="sec-siem-btn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-gray-200/90 hover:border-gray-300 text-xs font-medium text-groq-dark hover:bg-gray-50 flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Configure SIEM Webhook Streaming (Datadog, Splunk, HTTPS)">
+                    <span id="sec-siem-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+                    <span id="sec-siem-label">SIEM: Off</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Masking Mode -->
+              <div class="pt-4 border-t border-gray-100 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-groq-textMuted">Masking Mode</div>
+                    <div class="text-[11px] text-groq-textMuted mt-0.5">Choose token replacement strategy (<code class="text-[10px] text-groq-dark">x-tokenization-mode</code>)</div>
+                  </div>
+                  <div class="inline-flex bg-gray-50 border border-gray-200/80 rounded-lg p-0.5 gap-0.5 shrink-0">
+                    <button type="button" class="sec-seg-btn active px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer bg-white text-[#f0523d] font-semibold shadow-2xs" data-mode="structural">Structural</button>
+                    <button type="button" class="sec-seg-btn px-2.5 py-1 text-[11px] rounded-md text-groq-textMuted hover:text-groq-dark transition cursor-pointer" data-mode="fpe">FPE</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Last Scan Telemetry -->
+              <div class="pt-4 border-t border-gray-100 space-y-2">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-groq-textMuted">Last Scan Telemetry</div>
+                <div class="bg-gray-50/80 border border-gray-200/70 rounded-xl px-3.5 py-2.5 space-y-2.5 text-[11px] font-mono">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                    <span class="inline-flex items-center gap-1.5 text-groq-dark font-semibold">
+                      <span id="sec-m-status-dot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+                      <span id="sec-m-status">—</span>
+                    </span>
+                    <span class="text-gray-300 select-none">|</span>
+                    <span class="inline-flex items-center gap-1.5 text-groq-textMuted">
+                      <span id="sec-m-entities" class="font-bold text-groq-dark">0</span>
+                      <span>masked</span>
+                      <span id="sec-m-entities-pill" class="hidden text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Entities Protected</span>
+                    </span>
+                    <span class="text-gray-300 select-none">|</span>
+                    <span class="inline-flex items-center gap-1 text-groq-textMuted">
+                      <span>Scan Latency:</span>
+                      <span id="sec-m-latency" class="font-semibold text-groq-dark">—</span>
+                    </span>
+                    <span class="text-gray-300 select-none">|</span>
+                    <span class="inline-flex items-center gap-1 text-groq-textMuted">
+                      <span>Mode:</span>
+                      <span id="sec-m-mode" class="font-semibold text-groq-dark">Structural</span>
+                    </span>
+                  </div>
+                  <div class="pt-2 border-t border-gray-200/70 flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-groq-textMuted">Endpoint: <code class="text-groq-dark">POST /v1/tokenize</code></span>
+                    <button id="sec-json-open-btn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-groq-grayBorder hover:bg-gray-50 text-[10px] font-medium text-groq-dark transition cursor-pointer shadow-2xs">
+                      <i data-lucide="braces" class="w-3 h-3 text-groq-textMuted"></i>
+                      <span>Raw JSON</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div id="sec-json-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sec-json-modal-title">
           <div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col">
             <div class="px-4 py-3 bg-groq-grayBg border-b border-groq-grayBorder flex items-center justify-between gap-3">
@@ -10281,6 +10314,9 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const mEntitiesPill = document.getElementById("sec-m-entities-pill");
       const mLatency = document.getElementById("sec-m-latency");
       const mMode = document.getElementById("sec-m-mode");
+      const settingsModal = document.getElementById("sec-settings-modal");
+      const settingsOpenBtn = document.getElementById("sec-settings-btn");
+      const settingsCloseBtn = document.getElementById("sec-settings-close-btn");
       const jsonModal = document.getElementById("sec-json-modal");
       const jsonOpenBtn = document.getElementById("sec-json-open-btn");
       const jsonCloseBtn = document.getElementById("sec-json-close-btn");
@@ -10579,6 +10615,30 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
             span.textContent = "Copied!";
             setTimeout(() => { span.textContent = "Copy Secured Prompt"; }, 1200);
           }
+        });
+      }
+      if (settingsOpenBtn && settingsModal) {
+        settingsOpenBtn.addEventListener("click", () => {
+          settingsModal.classList.remove("hidden");
+        });
+      }
+      if (settingsCloseBtn && settingsModal) {
+        settingsCloseBtn.addEventListener("click", () => {
+          settingsModal.classList.add("hidden");
+        });
+      }
+      if (settingsModal) {
+        settingsModal.addEventListener("click", (e) => {
+          if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || settingsModal.classList.contains("hidden")) return;
+          if (jsonModal && !jsonModal.classList.contains("hidden")) return;
+          const orgModal = document.getElementById("org-policies-modal");
+          if (orgModal && !orgModal.classList.contains("hidden")) return;
+          const siemModal = document.getElementById("siem-webhook-modal");
+          if (siemModal && !siemModal.classList.contains("hidden")) return;
+          settingsModal.classList.add("hidden");
         });
       }
       if (jsonOpenBtn && jsonModal) {
