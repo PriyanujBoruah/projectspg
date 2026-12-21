@@ -439,13 +439,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <nav class="flex flex-col gap-4 text-xs font-medium">
         <div class="space-y-0.5">
           <div class="sidebar-group-title px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-groq-textSubtle">Test</div>
-          <button onclick="switchView('playground')" id="nav-playground" title="Playground" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+          <button onclick="switchView('secure')" id="nav-secure" title="Playground" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
             <i data-lucide="flask-conical" class="w-4 h-4 shrink-0"></i>
             <span class="sidebar-label">Playground</span>
           </button>
-          <button onclick="switchView('secure')" id="nav-secure" title="Secure" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
-            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-label">Secure</span>
+          <button onclick="switchView('playground')" id="nav-playground" title="LLM Proxy" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-groq-textMuted hover:text-groq-dark hover:bg-gray-100/80 transition whitespace-nowrap cursor-pointer">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label">LLM Proxy</span>
           </button>
         </div>
 
@@ -533,8 +533,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
 
     <!-- Mobile / Tablet Sub-Header Navigation Strip (Visible on < lg) -->
     <div class="lg:hidden px-2 py-1.5 bg-[#fafafa] border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll">
-      <button onclick="switchView('playground')" id="nav-mobile-playground" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Playground</button>
-      <button onclick="switchView('secure')" id="nav-mobile-secure" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Secure</button>
+      <button onclick="switchView('secure')" id="nav-mobile-secure" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Playground</button>
+      <button onclick="switchView('playground')" id="nav-mobile-playground" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">LLM Proxy</button>
       <button onclick="switchView('keys')" id="nav-mobile-keys" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">API Keys</button>
       <button onclick="switchView('dashboard')" id="nav-mobile-dashboard" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer text-[#f0523d] bg-orange-50 border border-[#f0523d]/30 shadow-2xs">Dashboard</button>
       <button onclick="switchView('logs')" id="nav-mobile-logs" class="nav-mobile-item flex-1 py-1.5 px-2 text-center rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer text-groq-textMuted bg-white border border-gray-200/70 shadow-2xs">Usage Logs</button>
@@ -1741,7 +1741,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       <!-- Sub-Toolbar (54px height) -->
       <div class="h-auto min-h-[54px] py-2 sm:py-0 border-b border-groq-grayBorder bg-white px-2 sm:px-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 shrink-0 w-full min-w-0 max-w-full">
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
-          <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">Playground</h2>
+          <h2 class="text-[15px] font-semibold text-groq-dark tracking-tight">LLM Proxy</h2>
           <div class="bg-[#f3f4f6] p-0.5 rounded-lg flex items-center text-xs select-none">
             <button id="btn-tier-free" onclick="switchPlaygroundTier('free')" class="px-2.5 sm:px-3 py-1 rounded-md bg-white text-groq-dark font-medium shadow-xs text-xs transition cursor-pointer" title="Test Privacy Layer without an LLM API key">Simulated AI</button>
             <button id="btn-tier-byok" onclick="switchPlaygroundTier('byok')" class="px-2.5 sm:px-3 py-1 rounded-md text-groq-textMuted hover:text-groq-dark text-xs transition cursor-pointer flex items-center gap-1" title="Use your own OpenAI, Groq, Gemini, or Mistral API key">
@@ -2122,7 +2122,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
         <!-- Row 1: Open Page Header (aligned with Usage Logs) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
-            <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Secure</h1>
+            <h1 class="text-[22px] font-semibold text-groq-dark tracking-tight">Playground</h1>
             <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap shrink-0">
