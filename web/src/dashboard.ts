@@ -2126,6 +2126,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Prompt Security</span>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+            <div class="relative shrink-0">
+              <select id="sec-test-mode-select" aria-label="Test Mode" class="appearance-none bg-gray-50 hover:bg-gray-100 border border-gray-200/80 text-groq-dark text-xs font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-gray-400 cursor-pointer transition">
+                <option value="prompt" selected>Prompt Test</option>
+                <option value="bulk">Bulk Test</option>
+              </select>
+              <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-groq-textSubtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
               <div id="sec-pack-dropdown" class="relative">
@@ -2235,8 +2242,8 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </section>
         </div>
+        </div>
 
-        <!-- Raw /v1/tokenize JSON Modal -->
         <!-- Secure Settings Modal Popup -->
         <div id="sec-settings-modal" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sec-settings-modal-title">
           <div class="bg-white border border-groq-grayBorder rounded-2xl shadow-xl w-full max-w-lg flex flex-col overflow-hidden">
@@ -2343,10 +2350,9 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
             </div>
           </div>
         </div>
-        </div>
 
         <!-- Bulk Testing Section (Auto-Detect: Multi-line Text / CSV / JSON, up to 10,000 items) -->
-        <div id="sec-bulk-workspace" class="pt-4 mt-2 border-t border-groq-grayBorder space-y-4">
+        <div id="sec-bulk-workspace" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold text-groq-dark">Bulk Security Test</span>
@@ -10691,6 +10697,15 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
       const BULK_CHUNK_SIZE = 250;
       const singleWorkspace = document.getElementById("sec-single-workspace");
       const bulkWorkspace = document.getElementById("sec-bulk-workspace");
+      const testModeSelect = document.getElementById("sec-test-mode-select");
+      if (testModeSelect && singleWorkspace && bulkWorkspace) {
+        testModeSelect.addEventListener("change", () => {
+          const isBulk = testModeSelect.value === "bulk";
+          singleWorkspace.classList.toggle("hidden", isBulk);
+          bulkWorkspace.classList.toggle("hidden", !isBulk);
+          if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons();
+        });
+      }
       const bulkInput = document.getElementById("sec-bulk-input");
       const bulkFile = document.getElementById("sec-bulk-file");
       const bulkUploadBtn = document.getElementById("sec-bulk-upload-btn");
