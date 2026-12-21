@@ -2201,6 +2201,12 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
         </div>
 
+        <!-- Workspace Intro Heading -->
+        <div class="pt-1 space-y-1">
+          <h2 id="sec-hero-title" class="text-[26px] sm:text-[28px] font-semibold text-groq-dark tracking-tight leading-tight">Prompt Security Playground</h2>
+          <p id="sec-hero-subtitle" class="text-sm text-groq-textMuted leading-relaxed">Scan any prompt, log, or document to detect and mask PII, secrets, and regulated terms before they leave your environment.</p>
+        </div>
+
         <div id="sec-single-workspace" class="space-y-4">
         <!-- 2-Card + Center Privacy Flowchart Pipeline -->
         <div class="grid grid-cols-1 lg:grid-cols-[1fr_minmax(250px,300px)_1fr] items-stretch gap-3 lg:gap-0">
@@ -10757,6 +10763,12 @@ response = llm.invoke(<span class="syn-string">"Verify order for Alice"</span>)
         if (singleWorkspace) singleWorkspace.classList.toggle("hidden", isBulk);
         if (bulkWorkspace) bulkWorkspace.classList.toggle("hidden", !isBulk);
         if (testModeLabel) testModeLabel.textContent = isBulk ? "Bulk Test" : "Prompt Test";
+        const heroTitle = document.getElementById("sec-hero-title");
+        const heroSubtitle = document.getElementById("sec-hero-subtitle");
+        if (heroTitle) heroTitle.textContent = isBulk ? "Bulk Security Testing" : "Prompt Security Playground";
+        if (heroSubtitle) heroSubtitle.textContent = isBulk
+          ? "Validate up to 10,000 items across text, CSV, JSON, or JSONL with auto-detected format and policy enforcement."
+          : "Scan any prompt, log, or document to detect and mask PII, secrets, and regulated terms before they leave your environment.";
         testModeOpts.forEach((opt) => {
           const active = opt.getAttribute("data-test-mode") === mode;
           opt.setAttribute("aria-selected", active ? "true" : "false");
