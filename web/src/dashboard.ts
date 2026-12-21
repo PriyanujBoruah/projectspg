@@ -2173,7 +2173,13 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- Row 2: Compliance & Utility Controls -->
+        <!-- Workspace Intro Heading -->
+        <div class="pt-1 space-y-1">
+          <h2 id="sec-hero-title" class="text-[26px] sm:text-[28px] font-semibold text-groq-dark tracking-tight leading-tight">Prompt Security Playground</h2>
+          <p id="sec-hero-subtitle" class="text-sm text-groq-textMuted leading-relaxed">Scan any prompt, log, or document to detect and mask PII, secrets, and regulated terms before they leave your environment.</p>
+        </div>
+
+        <!-- Compliance & Utility Controls -->
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-xs text-groq-textMuted font-medium">Compliance</span>
@@ -2199,12 +2205,6 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
               <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
-        </div>
-
-        <!-- Workspace Intro Heading -->
-        <div class="pt-1 space-y-1">
-          <h2 id="sec-hero-title" class="text-[26px] sm:text-[28px] font-semibold text-groq-dark tracking-tight leading-tight">Prompt Security Playground</h2>
-          <p id="sec-hero-subtitle" class="text-sm text-groq-textMuted leading-relaxed">Scan any prompt, log, or document to detect and mask PII, secrets, and regulated terms before they leave your environment.</p>
         </div>
 
         <div id="sec-single-workspace" class="space-y-4">
