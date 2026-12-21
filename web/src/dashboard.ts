@@ -2223,7 +2223,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </span>
                 <div class="min-w-0">
                   <div class="text-[14px] font-medium text-groq-dark leading-tight truncate">Raw Input Prompt</div>
-                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Untrusted input</div>
+                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Unprotected</div>
                 </div>
               </div>
               <span id="sec-input-bytes" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-groq-grayBg border border-groq-grayBorder text-groq-textMuted shrink-0">0 chars</span>
@@ -2285,7 +2285,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
                 </span>
                 <div class="min-w-0">
                   <div class="text-[14px] font-medium text-groq-dark leading-tight truncate">Secured Output</div>
-                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Zero raw PII</div>
+                  <div class="text-[11px] font-mono text-groq-textMuted leading-tight mt-0.5 truncate">Secured</div>
                 </div>
               </div>
               <span id="sec-stage2-badge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 shrink-0">Idle</span>
