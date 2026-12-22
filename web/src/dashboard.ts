@@ -408,43 +408,43 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       border-color: #1f2b3d !important;
     }
     html.dark .bg-white,
-    html.dark .bg-white\/95,
-    html.dark .bg-white\/90,
-    html.dark .bg-white\/80 {
+    html.dark [class~="bg-white/95"],
+    html.dark [class~="bg-white/90"],
+    html.dark [class~="bg-white/80"] {
       background-color: #111827 !important;
     }
-    html.dark .bg-\[\#fafafa\],
-    html.dark .bg-\[\#f8fafc\],
-    html.dark .bg-\[\#f3f4f6\],
+    html.dark [class~="bg-[#fafafa]"],
+    html.dark [class~="bg-[#f8fafc]"],
+    html.dark [class~="bg-[#f3f4f6]"],
     html.dark .bg-groq-grayBg,
     html.dark .bg-gray-50,
-    html.dark .bg-gray-50\/80,
-    html.dark .bg-gray-50\/90,
-    html.dark .bg-gray-50\/70,
-    html.dark .bg-gray-50\/60,
+    html.dark [class~="bg-gray-50/80"],
+    html.dark [class~="bg-gray-50/90"],
+    html.dark [class~="bg-gray-50/70"],
+    html.dark [class~="bg-gray-50/60"],
     html.dark .bg-slate-50 {
       background-color: #172030 !important;
     }
     html.dark .bg-gray-100,
-    html.dark .bg-gray-100\/90,
-    html.dark .bg-gray-100\/80,
-    html.dark .bg-gray-200\/70,
+    html.dark [class~="bg-gray-100/90"],
+    html.dark [class~="bg-gray-100/80"],
+    html.dark [class~="bg-gray-200/70"],
     html.dark .bg-slate-100 {
       background-color: #1e293b !important;
     }
-    html.dark .hover\:bg-gray-50:hover,
-    html.dark .hover\:bg-gray-50\/70:hover,
-    html.dark .hover\:bg-gray-100:hover,
-    html.dark .hover\:bg-gray-100\/80:hover,
-    html.dark .hover\:bg-gray-200\/70:hover,
-    html.dark .hover\:bg-groq-grayBg:hover {
+    html.dark [class~="hover:bg-gray-50"]:hover,
+    html.dark [class~="hover:bg-gray-50/70"]:hover,
+    html.dark [class~="hover:bg-gray-100"]:hover,
+    html.dark [class~="hover:bg-gray-100/80"]:hover,
+    html.dark [class~="hover:bg-gray-200/70"]:hover,
+    html.dark [class~="hover:bg-groq-grayBg"]:hover {
       background-color: #243044 !important;
     }
     html.dark .border-gray-100,
     html.dark .border-gray-200,
-    html.dark .border-gray-200\/70,
-    html.dark .border-gray-200\/80,
-    html.dark .border-gray-200\/90,
+    html.dark [class~="border-gray-200/70"],
+    html.dark [class~="border-gray-200/80"],
+    html.dark [class~="border-gray-200/90"],
     html.dark .border-gray-300,
     html.dark .border-slate-200,
     html.dark .border-slate-300,
@@ -478,7 +478,7 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
     html.dark .text-gray-300 {
       color: #334155 !important;
     }
-    html.dark .hover\:text-groq-dark:hover {
+    html.dark [class~="hover:text-groq-dark"]:hover {
       color: #ffffff !important;
     }
     html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -510,14 +510,14 @@ export const DASHBOARD_HTML = `<!DOCTYPE html>
       background-color: rgba(14, 165, 233, 0.14) !important;
     }
     html.dark .border-sky-200,
-    html.dark .border-sky-200\/70 {
+    html.dark [class~="border-sky-200/70"] {
       border-color: rgba(14, 165, 233, 0.35) !important;
     }
     html.dark .text-sky-700,
     html.dark .text-sky-800 {
       color: #7dd3fc !important;
     }
-    html.dark .bg-\[\#fff5f3\],
+    html.dark [class~="bg-[#fff5f3]"],
     html.dark .bg-orange-50 {
       background-color: rgba(240, 82, 61, 0.15) !important;
     }
